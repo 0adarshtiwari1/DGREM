@@ -1,0 +1,838 @@
+# PHASE 3 DEBUGGING AUDIT
+
+Phase 3 implementation has been completed.
+
+Do NOT regenerate Phase 3.
+
+Do NOT redesign architecture.
+
+Do NOT rewrite modules from scratch.
+
+Do NOT modify Phase 1 or Phase 2.
+
+The architecture remains frozen.
+
+The mathematical specification remains frozen.
+
+Continue from the current implementation state in this same thread.
+
+You already have access to:
+
+* Phase 1 implementation
+* Phase 1 cleanup report
+* Phase 2 implementation
+* Phase 2 debug report
+* Phase 3 implementation
+* Phase 3 report
+* authority hierarchy
+* architectural decisions
+* prior corrections
+
+Use filesystem MCP whenever necessary to inspect source files and reports.
+
+---
+
+## AUTHORITY HIERARCHY
+
+1. DGREM_Mathematical_Definitions_v1.0.md
+2. DGREM_Resolution_Report.md
+3. DGREM_Architecture.md
+4. DGREM.py
+
+Do not infer equations from memory.
+
+Verify every suspected issue against the frozen specification before proposing fixes.
+
+---
+
+# TASK
+
+Perform a debugging audit of the completed Phase 3 implementation.
+
+The Mathematica runtime verification results are authoritative.
+
+Your task is:
+
+1. Analyze every failed verification.
+2. Determine the mathematical root cause.
+3. Trace the failure to the exact implementation location.
+4. Identify the smallest possible patch.
+5. Produce a patch plan BEFORE modifying code.
+6. Explicitly distinguish:
+
+   * implementation bug
+   * invariant-check bug
+   * specification ambiguity
+   * DGREM.py vs frozen-spec discrepancy
+
+Do not edit files.
+
+First produce a debugging report.
+
+---
+
+# EXPECTED STATUS
+
+## Constitutive
+
+Expected:
+
+* Route = FromEB
+* TraceOK = True
+* DSymmetryOK = True
+* Schwarzschild tr(D)=0
+* FLRW tr(D)!=0
+* Coefficient127 = +1/2
+
+## Fields
+
+Expected:
+
+* ShapesOK = True
+* FrameConsistentOK = True
+* ColonIsOperatorQ = False
+* Route bookkeeping preserved
+
+## Matter
+
+Expected:
+
+* Vacuum projections vanish
+* Vacuum conservation vanishes
+
+## Charges
+
+Expected:
+
+* UniformWeightRhoOK = True
+* UniformWeightSOK = True
+* UsesIiObjectQ = False
+
+## Regression
+
+Expected:
+
+* All Phase-2 invariant checks remain unchanged
+
+---
+
+# OBSERVED RESULTS
+
+## PASSED
+
+Constitutive:
+
+TraceOK -> True
+
+DSymmetryOK -> True
+
+Schwarzschild:
+tr(D)=0
+
+FLRW:
+tr(D)=-6 a'(t)/a(t)
+
+Coefficient127:
+"+1/2 (corrected)"
+
+Fields:
+
+ShapesOK -> True
+
+FrameConsistentOK -> True
+
+ColonIsOperatorQ -> False
+
+DHRoute:
+FromEB / FromU preserved
+
+Matter:
+
+Vacuum projections -> 0
+
+Vacuum conservation -> 0
+
+Charges:
+
+UniformWeightRhoOK -> True
+
+UniformWeightSOK -> True
+
+UsesIiObjectQ -> False
+
+Regression:
+
+FieldStrengthInvariantCheck -> all True
+
+SpinConnectionInvariantCheck -> all True
+
+GeometryInvariantCheck -> TorsionFreeOK True
+
+---
+
+# FAILED RESULTS
+
+## Sparling
+
+DGREMSparlingInvariantCheck
+
+returned
+
+QuadVsBilinearRhoOK -> False
+
+QuadVsBilinearSOK -> False
+
+Residual:
+
+QuadVsBilinearRhoResidual
+
+= { (2 M)/r^3 , 0 , 0 , 0 }
+
+Nonzero.
+
+Current residual also nonzero.
+
+---
+
+## Stress symmetry
+
+DGREMSparlingInvariantCheck
+
+returned
+
+StressSymmetryResidual != 0
+
+containing terms of the form
+
+Cot[theta]/(...)
+
+---
+
+# VERIFICATION ARCHITECTURE AND OUTPUTS FOR AUDITS:
+MATHEMATICA__
+'''In[211]:= SetDirectory["/Users/adarshmac/Projects/DGREM/Mathematica"];
+Get["DGREMCore.wl"]; Get["DGREMMetric.wl"]; Get["DGREMFoliation.wl"]; \
+Get["DGREMTetrad.wl"];
+Get["DGREMFieldStrength.wl"]; Get["DGREMSpinConnection.wl"]; \
+Get["DGREMGeometry.wl"]; Get["DGREMNesterWitten.wl"];
+Get["DGREMConstitutive.wl"]; Get["DGREMFields.wl"];
+Get["DGREMSparling.wl"]; Get["DGREMMatter.wl"]; Get["DGREMCharges.wl"];
+
+(*----------Schwarzschild (static:tr D=0)----------*)
+met = DGREMMetric["Schwarzschild", "Spherical"];
+fol = DGREMFoliation[met];
+tet = DGREMTetrad[met, fol, "Natural"];
+fs = DGREMFieldStrength[met, fol, tet];
+
+con = DGREMConstitutiveFields[fs, tet];
+con["Route"]                                   (*expect "FromEB"*)
+DGREMConstitutiveInvariantCheck[con]           \
+(*expect TraceOK->True,DSymmetryOK->True*)
+FullSimplify[Sum[con["D"][[l + 1, l]], {l, 3}], 
+ Assumptions -> (Global`M > 0 && Global`r > 2 Global`M && 
+    0 < Global`theta < Pi)]
+(*expect tr D=0 for the static case*)
+
+(*constitutive closure pair (125),(127) with corrected+1/2*)
+pair = DGREMConstitutivePair[con];
+pair["Coefficient127"]                         (*expect "+1/2 \
+(corrected)"*)
+
+(*gravito-permittivity/permeability kernels (constant tetrad-\
+frame rank-4)*)
+Dimensions[DGREMGravitoPermittivity[con]]      (*expect {3,3,3,3}*)
+Dimensions[DGREMGravitoPermeability[con]]      (*expect {3,3,3,3}*)
+
+(*----------Field bundle+algebra----------*)
+flds = DGREMFields[fs, con, "Invariants" -> True];
+DGREMFieldsInvariantCheck[flds]                \
+(*expect ShapesOK& FrameConsistentOK->True;ColonIsOperatorQ->False*)
+flds["DHRoute"]                                (*expect "FromEB"*)
+DGREMFieldBundle[flds]                          (*the four 4x3 blocks*)
+DGREMDot[flds["E"], flds["D"]]                 (*scalar E.D*)
+DGREMCross[fol["Shift"], 
+ flds["B"]]            (*beta x B^{alpha-hat},a 4x3 block*)
+DGREMFieldInvariants[flds]                     \
+(*EE,BB,DD,HH,ED,BH,EB,L,Pontryagin*)
+
+(*substitute the Nester-Witten u-route D,\
+H for comparison (route stays distinguishable)*)
+nw = DGREMNesterWitten[DGREMSpinConnection[tet, fs], fol];
+fldsU = DGREMFields[fs, con, "DHFrom" -> nw];
+fldsU["DHRoute"]                               (*expect "FromU"*)
+
+(*----------FLRW (non-static:tr D!=0,exercises corrected (127))----------*)
+metC = DGREMMetric["FLRW", "Cartesian"];
+folC = DGREMFoliation[metC];
+tetC = DGREMTetrad[metC, folC, "Natural"];
+fsC = DGREMFieldStrength[metC, folC, tetC];
+conC = DGREMConstitutiveFields[fsC, tetC];
+DGREMConstitutiveInvariantCheck[conC]          \
+(*expect TraceOK->True (tr D=2 tr E holds)*)
+FullSimplify[
+ Sum[conC["D"][[l + 1, l]], {l, 
+   3}]] (*tr D (may be nonzero->exercises corrected coefficient)*)
+
+(*----------Source layer:Sparling/Matter/Charges (Schwarzschild)----------*)
+sc = DGREMSpinConnection[tet, fs];
+nw = DGREMNesterWitten[sc, fol];
+spar = DGREMSparling[flds, "Connection" -> sc, "NesterWitten" -> nw];
+spar["Rho"]                                    \
+(*gravitational charge density rho_{alpha-hat}*)
+spar["S"]                                      \
+(*gravitational current s^{i-hat}_{alpha-hat} (4x3)*)
+DGREMSparlingInvariantCheck[spar]              \
+(*stress-symmetry (on-shell);QuadVsBilinear*residuals->0 expected on-\
+shell*)
+
+mat = DGREMMatterProjections[DGREMVacuum[], fol];
+mat["P"]                                       \
+(*expect {0,0,0,0} (vacuum)*)
+DGREMMatterConservation[mat, met, tet, sc]     \
+(*expect {0,0,0,0} (vacuum)*)
+
+chg = DGREMCharges[spar, fol];
+DGREMChargesInvariantCheck[chg]                \
+(*expect UniformWeightRhoOK& UniformWeightSOK->True;UsesIiObjectQ->\
+False*)
+DGREMSpacetimeCharge[chg]                      \
+(*q_{alpha-hat}=Sqrt[gamma] rho*)
+DGREMSpacetimeCurrent[chg]                     \
+(*j_{alpha-hat}=Sqrt[gamma] s*)
+DGREMLorentzForce[flds, chg]                   \
+(*diagnostic F_{i-hat};dominant term q_{0-hat} E^{0-hat}_{i-hat}*)
+DGREMExchangeTerm[flds, mat]                   \
+(*expect {0,0,0,0} (vacuum)*)
+
+(*----------Regression:Phase 2 baseline unchanged----------*)
+DGREMFieldStrengthInvariantCheck[fs, met, fol]                 \
+(*all True*)
+DGREMSpinConnectionInvariantCheck[sc, tet, fs]                 \
+(*all True*)
+DGREMGeometryInvariantCheck[
+ DGREMCurvatureForms[met, tet, sc], met] (*TorsionFreeOK True*)
+
+Out[221]= "FromEB"
+
+Out[222]= <|"TraceResidual" -> 0, "TraceOK" -> True, 
+ "DSymmetryResidual" -> {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, 
+ "DSymmetryOK" -> True|>
+
+Out[223]= 0
+
+Out[225]= "+1/2 (corrected)"
+
+Out[226]= {3, 3, 3, 3}
+
+Out[227]= {3, 3, 3, 3}
+
+Out[229]= <|"ShapesOK" -> True, "FrameTag" -> "Tetrad", 
+ "FrameConsistentOK" -> True, "ColonIsOperatorQ" -> False|>
+
+Out[230]= "FromEB"
+
+Out[231]= <|"E" -> {{(M Sqrt[1/(1 - (2 M)/r)])/r^2, 0, 0}, {0, 0, 
+    0}, {0, 0, 0}, {0, 0, 0}}, 
+ "B" -> {{0, 0, 0}, {0, 0, 0}, {0, 
+    0, -(1/(Sqrt[1/(1 - (2 M)/r)] r))}, {-((
+     Sqrt[1/(1 - (2 M)/r)] Sqrt[1 - (2 M)/r] Cot[theta])/
+     r), ((2 - (4 M)/r) Sqrt[1/(1 - (2 M)/r)])/(2 r), 0}}, 
+ "D" -> {{1/(
+     Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+      1 - (2 M)/r)])/(2 r), (
+    Sqrt[1/(1 - (2 M)/r)] Sqrt[1 - (2 M)/r] Cot[theta])/r, 0}, {0, 0, 
+    0}, {0, 0, 0}, {0, 0, 0}}, 
+ "H" -> {{0, 0, 0}, {0, 0, (
+    Sqrt[1/(1 - (2 M)/r)] Sqrt[1 - (2 M)/r] Cot[theta])/r}, {0, 
+    0, -((M Sqrt[1/(1 - (2 M)/r)])/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+      1 - (2 M)/r)])/(2 r)}, {0, (M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+     Sqrt[1/(1 - (2 M)/r)] r), 0}}|>
+
+Out[232]= (M Sqrt[1/(
+ 1 - (2 M)/
+  r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+    1 - (2 M)/r)])/(2 r)))/r^2
+
+Out[233]= {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}}
+
+Out[234]= <|"EE" -> M^2/((1 - (2 M)/r) r^4), 
+ "BB" -> (2 - (4 M)/r)^2/(4 (1 - (2 M)/r) r^2) + (1 - (2 M)/r)/r^2 + 
+   Cot[theta]^2/r^2, 
+ "DD" -> (1/(
+     Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+      1 - (2 M)/r)])/(2 r))^2 + Cot[theta]^2/r^2, 
+ "HH" -> ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+     Sqrt[1/(1 - (2 M)/r)] r))^2 + (-((M Sqrt[1/(1 - (2 M)/r)])/
+      r^2) - ((2 - (4 M)/r) Sqrt[1/(1 - (2 M)/r)])/(2 r))^2 + 
+   Cot[theta]^2/r^2, 
+ "ED" -> (
+  M Sqrt[1/(
+   1 - (2 M)/
+    r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+      1 - (2 M)/r)])/(2 r)))/r^2, 
+ "BH" -> ((2 - (4 M)/r) Sqrt[1/(
+    1 - (2 M)/
+     r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+      Sqrt[1/(1 - (2 M)/r)] r)))/(
+   2 r) - (-((M Sqrt[1/(1 - (2 M)/r)])/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+     1 - (2 M)/r)])/(2 r))/(Sqrt[1/(1 - (2 M)/r)] r), "EB" -> 0, 
+ "L" -> M^2/((1 - (2 M)/r) r^4) - (2 - (4 M)/r)^2/(
+   4 (1 - (2 M)/r) r^2) - (1 - (2 M)/r)/r^2 - Cot[theta]^2/r^2, 
+ "Pontryagin" -> 0|>
+
+Out[237]= "FromU"
+
+Out[243]= <|"TraceResidual" -> 0, "TraceOK" -> True, 
+ "DSymmetryResidual" -> {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, 
+ "DSymmetryOK" -> True|>
+
+Out[244]= -((6 Derivative[1][a][t])/a[t])
+
+Out[248]= {1/
+  2 (-((M Sqrt[1/(
+      1 - (2 M)/
+       r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+         1 - (2 M)/r)])/(2 r)))/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+     1 - (2 M)/
+      r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+       Sqrt[1/(1 - (2 M)/r)] r)))/(
+    2 r) + (-((M Sqrt[1/(1 - (2 M)/r)])/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+      1 - (2 M)/r)])/(2 r))/(Sqrt[1/(1 - (2 M)/r)] r)), 0, 0, 0}
+
+Out[249]= {{0, 0, 
+  0}, {1/2 (-((
+       M Sqrt[1/(
+        1 - (2 M)/
+         r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+           1 - (2 M)/r)])/(2 r)))/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+       1 - (2 M)/
+        r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+         Sqrt[1/(1 - (2 M)/r)] r)))/(
+      2 r) + (-((M Sqrt[1/(1 - (2 M)/r)])/r^2) - ((2 - (4 M)/r) Sqrt[
+        1/(1 - (2 M)/r)])/(2 r))/(Sqrt[1/(1 - (2 M)/r)] r)) + (
+   M Sqrt[1/(
+    1 - (2 M)/
+     r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+       1 - (2 M)/r)])/(2 r)))/r^2, (M Cot[theta])/(
+  Sqrt[1 - (2 M)/r] r^3), 
+  0}, {-((Sqrt[1/(1 - (2 M)/r)] Sqrt[
+    1 - (2 M)/
+     r] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+      Sqrt[1/(1 - (2 M)/r)] r)) Cot[theta])/r), 
+  1/2 (-((M Sqrt[1/(
+        1 - (2 M)/
+         r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+           1 - (2 M)/r)])/(2 r)))/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+       1 - (2 M)/
+        r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+         Sqrt[1/(1 - (2 M)/r)] r)))/(
+      2 r) + (-((M Sqrt[1/(1 - (2 M)/r)])/r^2) - ((2 - (4 M)/r) Sqrt[
+        1/(1 - (2 M)/r)])/(2 r))/(Sqrt[1/(1 - (2 M)/r)] r)) + ((2 - (
+      4 M)/r) Sqrt[1/(
+    1 - (2 M)/
+     r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+      Sqrt[1/(1 - (2 M)/r)] r)))/(2 r), 0}, {0, 0, 
+  1/2 (-((M Sqrt[1/(
+        1 - (2 M)/
+         r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+           1 - (2 M)/r)])/(2 r)))/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+       1 - (2 M)/
+        r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+         Sqrt[1/(1 - (2 M)/r)] r)))/(
+      2 r) + (-((M Sqrt[1/(1 - (2 M)/r)])/r^2) - ((2 - (4 M)/r) Sqrt[
+        1/(1 - (2 M)/r)])/(2 r))/(Sqrt[1/(1 - (2 M)/r)] r)) - (-((
+     M Sqrt[1/(1 - (2 M)/r)])/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+     1 - (2 M)/r)])/(2 r))/(Sqrt[1/(1 - (2 M)/r)] r)}}
+
+Out[250]= <|"StressSymmetryResidual" -> {{0, Cot[theta]/(
+    Sqrt[1 - (2 M)/r] r^2), 
+    0}, {-(Cot[theta]/(Sqrt[1 - (2 M)/r] r^2)), 0, 0}, {0, 0, 0}}, 
+ "StressSymmetryNote" -> 
+  "vanishes ONLY on constraint-satisfying (on-shell) data, C1; not \
+asserted", "QuadVsBilinearRhoResidual" -> {(2 M)/r^3, 0, 0, 0}, 
+ "QuadVsBilinearRhoOK" -> False, 
+ "QuadVsBilinearSResidual" -> {{0, 0, 
+    0}, {-((2 M)/r^3), -((2 M Cot[theta])/(Sqrt[1 - (2 M)/r] r^3)), 
+    0}, {0, (2 M)/r^3, 0}, {0, 0, (2 M)/r^3}}, 
+ "QuadVsBilinearSOK" -> False|>
+
+Out[252]= {0, 0, 0, 0}
+
+Out[253]= {0, 0, 0, 0}
+
+Out[255]= <|"UniformWeightRhoResidual" -> {{0, 0, 0, 0}, {0, 0, 0, 
+    0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, "UniformWeightRhoOK" -> True, 
+ "UniformWeightSResidual" -> {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0,
+      0}}, {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {{0, 0, 
+     0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}, {0, 
+     0, 0}, {0, 0, 0}}}, "UniformWeightSOK" -> True, 
+ "UsesIiObjectQ" -> False|>
+
+Out[256]= {1/2 Sqrt[1/(
+  1 - (2 M)/
+   r)] (-((M Sqrt[1/(
+      1 - (2 M)/
+       r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+         1 - (2 M)/r)])/(2 r)))/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+     1 - (2 M)/
+      r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+       Sqrt[1/(1 - (2 M)/r)] r)))/(
+    2 r) + (-((M Sqrt[1/(1 - (2 M)/r)])/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+      1 - (2 M)/r)])/(2 r))/(Sqrt[1/(1 - (2 M)/r)] r)) r^2 Sin[
+   theta], 0, 0, 0}
+
+Out[257]= {{0, 0, 
+  0}, {(1/2 (-((
+         M Sqrt[1/(
+          1 - (2 M)/
+           r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+             1 - (2 M)/r)])/(2 r)))/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+         1 - (2 M)/
+          r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+           Sqrt[1/(1 - (2 M)/r)] r)))/(
+        2 r) + (-((M Sqrt[1/(1 - (2 M)/r)])/
+          r^2) - ((2 - (4 M)/r) Sqrt[1/(1 - (2 M)/r)])/(2 r))/(
+        Sqrt[1/(1 - (2 M)/r)] r)) + (
+     M Sqrt[1/(
+      1 - (2 M)/
+       r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+         1 - (2 M)/r)])/(2 r)))/r^2) Sqrt[1/(1 - (2 M)/r)]
+    r^2 Sin[theta], (M Sqrt[1/(1 - (2 M)/r)] Cos[theta])/(
+  Sqrt[1 - (2 M)/r] r), 
+  0}, {-((((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+      Sqrt[1/(1 - (2 M)/r)] r)) r Cos[theta])/Sqrt[1 - (2 M)/r]), 
+  Sqrt[1/(1 - (2 M)/
+    r)] (1/2 (-((
+         M Sqrt[1/(
+          1 - (2 M)/
+           r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+             1 - (2 M)/r)])/(2 r)))/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+         1 - (2 M)/
+          r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+           Sqrt[1/(1 - (2 M)/r)] r)))/(
+        2 r) + (-((M Sqrt[1/(1 - (2 M)/r)])/
+          r^2) - ((2 - (4 M)/r) Sqrt[1/(1 - (2 M)/r)])/(2 r))/(
+        Sqrt[1/(1 - (2 M)/r)] r)) + ((2 - (4 M)/r) Sqrt[1/(
+      1 - (2 M)/
+       r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+        Sqrt[1/(1 - (2 M)/r)] r)))/(2 r)) r^2 Sin[theta], 0}, {0, 0, 
+  Sqrt[1/(1 - (2 M)/
+    r)] (1/2 (-((
+         M Sqrt[1/(
+          1 - (2 M)/
+           r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+             1 - (2 M)/r)])/(2 r)))/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+         1 - (2 M)/
+          r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+           Sqrt[1/(1 - (2 M)/r)] r)))/(
+        2 r) + (-((M Sqrt[1/(1 - (2 M)/r)])/
+          r^2) - ((2 - (4 M)/r) Sqrt[1/(1 - (2 M)/r)])/(2 r))/(
+        Sqrt[1/(1 - (2 M)/r)] r)) - (-((M Sqrt[1/(1 - (2 M)/r)])/
+       r^2) - ((2 - (4 M)/r) Sqrt[1/(1 - (2 M)/r)])/(2 r))/(
+     Sqrt[1/(1 - (2 M)/r)] r)) r^2 Sin[theta]}}
+
+Out[258]= {(
+  M (-((M Sqrt[1/(
+       1 - (2 M)/
+        r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+          1 - (2 M)/r)])/(2 r)))/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+      1 - (2 M)/
+       r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+        Sqrt[1/(1 - (2 M)/r)] r)))/(
+     2 r) + (-((M Sqrt[1/(1 - (2 M)/r)])/r^2) - ((2 - (4 M)/r) Sqrt[
+       1/(1 - (2 M)/r)])/(2 r))/(Sqrt[1/(1 - (2 M)/r)] r)) Sin[
+    theta])/(
+  2 (1 - (2 M)/
+     r)) + (1/
+      2 (-((M Sqrt[1/(
+          1 - (2 M)/
+           r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+             1 - (2 M)/r)])/(2 r)))/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+         1 - (2 M)/
+          r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+           Sqrt[1/(1 - (2 M)/r)] r)))/(
+        2 r) + (-((M Sqrt[1/(1 - (2 M)/r)])/
+          r^2) - ((2 - (4 M)/r) Sqrt[1/(1 - (2 M)/r)])/(2 r))/(
+        Sqrt[1/(1 - (2 M)/r)] r)) + ((2 - (4 M)/r) Sqrt[1/(
+      1 - (2 M)/
+       r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+        Sqrt[1/(1 - (2 M)/r)] r)))/(2 r)) r Sin[theta] + 1/(
+  2 (1 - (2 M)/r))(2 - (4 M)/
+     r) (1/2 (-((
+         M Sqrt[1/(
+          1 - (2 M)/
+           r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+             1 - (2 M)/r)])/(2 r)))/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+         1 - (2 M)/
+          r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+           Sqrt[1/(1 - (2 M)/r)] r)))/(
+        2 r) + (-((M Sqrt[1/(1 - (2 M)/r)])/
+          r^2) - ((2 - (4 M)/r) Sqrt[1/(1 - (2 M)/r)])/(2 r))/(
+        Sqrt[1/(1 - (2 M)/r)] r)) - (-((M Sqrt[1/(1 - (2 M)/r)])/
+       r^2) - ((2 - (4 M)/r) Sqrt[1/(1 - (2 M)/r)])/(2 r))/(
+     Sqrt[1/(1 - (2 M)/r)] r)) r Sin[theta], 
+ Sqrt[1/(1 - (2 M)/r)] Sqrt[
+   1 - (2 M)/
+    r] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+     Sqrt[1/(1 - (2 M)/r)] r)) Cos[theta] + 1/Sqrt[
+  1 - (2 M)/
+   r](1/2 (-((
+         M Sqrt[1/(
+          1 - (2 M)/
+           r)] (1/(Sqrt[1/(1 - (2 M)/r)] r) + ((2 - (4 M)/r) Sqrt[1/(
+             1 - (2 M)/r)])/(2 r)))/r^2) - ((2 - (4 M)/r) Sqrt[1/(
+         1 - (2 M)/
+          r)] ((M Sqrt[1/(1 - (2 M)/r)])/r^2 + 1/(
+           Sqrt[1/(1 - (2 M)/r)] r)))/(
+        2 r) + (-((M Sqrt[1/(1 - (2 M)/r)])/
+          r^2) - ((2 - (4 M)/r) Sqrt[1/(1 - (2 M)/r)])/(2 r))/(
+        Sqrt[1/(1 - (2 M)/r)] r)) - (-((M Sqrt[1/(1 - (2 M)/r)])/
+       r^2) - ((2 - (4 M)/r) Sqrt[1/(1 - (2 M)/r)])/(2 r))/(
+     Sqrt[1/(1 - (2 M)/r)] r)) r Cos[theta], 0}
+
+Out[259]= {0, 0, 0, 0}
+
+Out[260]= <|"AntisymmetryResidual" -> {{{0, 0, 0, 0}, {0, 0, 0, 
+     0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0,
+      0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 
+     0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0,
+      0, 0, 0}}}, "AntisymmetryOK" -> True, 
+ "DoubleDualResidual" -> {{{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 
+     0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0,
+      0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 
+     0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}}, 
+ "DoubleDualOK" -> True, 
+ "ReconstructionResidual" -> {{{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 
+     0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0,
+      0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 
+     0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}}, 
+ "ReconstructionOK" -> True|>
+
+Out[261]= <|"MetricityAntisymmetryResidual" -> {{{0, 0, 0, 0}, {0, 0, 
+     0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 
+     0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0,
+      0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 
+     0}, {0, 0, 0, 0}}}, "MetricityAntisymmetryOK" -> True, 
+ "CartanRouteResidual" -> {{{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 
+     0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0,
+      0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 
+     0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}}, 
+ "CartanRouteOK" -> True|>
+
+Out[262]= <|"TorsionResidual" -> {{{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 
+     0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 
+     0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0,
+      0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 
+     0}}}, "TorsionFreeOK" -> True, 
+ "RiemannFormAntisymmetryResidual" -> {{{{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}}, {{{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}}, {{{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}}, {{{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 
+      0}, {0, 0, 0, 0}, {0, 0, 0, 0}}}}, 
+ "RiemannFormAntisymmetryOK" -> True|>'''
+
+# REQUIRED ANALYSIS
+
+---
+
+## SECTION A
+
+DGREMChargeDensity
+
+Verify implementation of:
+
+equations (134)-(135)
+
+Check:
+
+* index ordering
+* tetrad-frame conventions
+* sign conventions
+* trace terms
+* collection-label treatment
+
+Determine whether:
+
+rho is implemented correctly.
+
+---
+
+## SECTION B
+
+DGREMCurrent
+
+Verify implementation of:
+
+equations (136)-(137)
+
+Check carefully:
+
+* electric term
+* magnetic term
+* trace subtraction
+* index placement
+* transpose structure
+
+The frozen specification explicitly warns that (137) contains unusual index placement.
+
+Determine whether implementation reproduces frozen equations verbatim.
+
+---
+
+## SECTION C
+
+DGREMSparlingForm
+
+Verify implementation of:
+
+equations (132)-(133)
+
+Check:
+
+* omega insertion
+* commutation coefficients
+* Hodge-star conventions
+* quadratic contractions
+
+Determine whether:
+
+quadratic Sparling form is mathematically correct.
+
+---
+
+## SECTION D
+
+Quad-vs-Bilinear Consistency Test
+
+The runtime discrepancy is
+
+rho residual = 2M/r^3
+
+Determine whether:
+
+1. Sparling form is wrong
+
+or
+
+2. Bilinear formulas are wrong
+
+or
+
+3. Invariant check is invalid
+
+or
+
+4. Equivalence only holds under additional constraints not imposed by the runtime test
+
+Provide mathematical justification.
+
+---
+
+## SECTION E
+
+Stress Symmetry Test
+
+Determine whether:
+
+StressSymmetryResidual != 0
+
+indicates:
+
+* implementation bug
+
+or
+
+* expected off-shell behaviour
+
+or
+
+* incorrect invariant check
+
+The frozen specification states symmetry is expected only on-shell.
+
+Verify whether the invariant check is overreaching.
+
+---
+
+## SECTION F
+
+Constitutive Layer Audit
+
+Re-verify:
+
+equations (122)-(127)
+
+especially:
+
+(125)
+
+and corrected
+
+(127)
+
+Confirm whether any Phase-3 failure could originate from constitutive data rather than Sparling.
+
+---
+
+## SECTION G
+
+Charges Layer Audit
+
+Verify:
+
+q = sqrt(gamma) rho
+
+j = sqrt(gamma) s
+
+Check:
+
+* density weights
+* uniform application
+* absence of Ii object
+
+Confirm runtime evidence supports implementation correctness.
+
+---
+
+# DELIVERABLE
+
+Produce:
+
+DGREM_Phase3_Debug_Report.md
+
+Include:
+
+1. Failure summary
+2. Mathematical diagnosis
+3. File-by-file diagnosis
+4. Exact code locations
+5. Minimal patch strategy
+6. Risk assessment
+7. Architecture-compliance assessment
+8. Recommended patch order
+
+For every proposed modification:
+
+* identify exact function
+* identify exact equation
+* identify exact reason
+
+Do not modify code.
+
+Do not redesign architecture.
+
+Do not begin Phase 4.
+
+Focus exclusively on debugging the current Phase-3 implementation.

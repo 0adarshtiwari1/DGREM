@@ -1,0 +1,377 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 14.3' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     14163,        367]
+NotebookOptionsPosition[     11947,        333]
+NotebookOutlinePosition[     12342,        349]
+CellTagsIndexPosition[     12299,        346]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"--", 
+      RowBox[{"--", "load"}]}], " ", "the", " ", "full", " ", "Phase", " ", 
+     "1"}], "+", 
+    RowBox[{"Phase", " ", "2", " ", "stack", " ", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{"dependency", " ", "order"}], ")"}], "--"}], "--"}]}]}], 
+   "*)"}], 
+  RowBox[{
+   RowBox[{
+    RowBox[{
+    "SetDirectory", "[", "\"\</Users/adarshmac/Projects/DGREM/Mathematica\>\"",
+      "]"}], ";", " "}], 
+   RowBox[{"(*", 
+    RowBox[{"or", " ", "the", " ", "folder", " ", "holding", " ", 
+     RowBox[{"the", ".", "wl"}], " ", "files"}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"Get", "[", "\"\<DGREMCore.wl\>\"", "]"}], ";", 
+    RowBox[{"Get", "[", "\"\<DGREMMetric.wl\>\"", "]"}], ";", 
+    RowBox[{"Get", "[", "\"\<DGREMFoliation.wl\>\"", "]"}], ";", 
+    RowBox[{"Get", "[", "\"\<DGREMTetrad.wl\>\"", "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Get", "[", "\"\<DGREMFieldStrength.wl\>\"", "]"}], ";", 
+    RowBox[{"Get", "[", "\"\<DGREMSpinConnection.wl\>\"", "]"}], ";"}], "\n", 
+   
+   RowBox[{
+    RowBox[{"Get", "[", "\"\<DGREMGeometry.wl\>\"", "]"}], ";", 
+    RowBox[{"Get", "[", "\"\<DGREMNesterWitten.wl\>\"", "]"}], ";"}], 
+   "\n"}]}]], "Input",
+ CellChangeTimes->{{3.9905278563276587`*^9, 3.990527856330594*^9}, {
+  3.990527891672183*^9, 3.990527936184826*^9}, {3.990527983654972*^9, 
+  3.990527984398765*^9}, {3.990528290412677*^9, 3.9905283305668488`*^9}, {
+  3.990528372657084*^9, 3.990528378546871*^9}},
+ CellLabel->"In[66]:=",ExpressionUUID->"d3374299-79fc-4cbe-befb-124c5be41907"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"--", 
+      RowBox[{"--", "build"}]}], " ", "the", " ", "Schwarzschild", " ", 
+     "geometry", " ", 
+     RowBox[{
+      RowBox[{
+       RowBox[{
+        RowBox[{
+         RowBox[{
+          RowBox[{
+           RowBox[{
+            RowBox[{
+             RowBox[{
+              RowBox[{"chain", "--"}], "--"}], "--"}], "--"}], "--"}], "--"}],
+          "--"}], "--"}], "--"}], "--"}]}], "-"}], "*)"}], 
+  "\[IndentingNewLine]", 
+  RowBox[{"met", "=", 
+   RowBox[{"DGREMMetric", "[", 
+    RowBox[{"\"\<Schwarzschild\>\"", ",", "\"\<Spherical\>\""}], 
+    "]"}]}]}]], "Input",
+ CellChangeTimes->{{3.990528367631093*^9, 3.990528382731567*^9}, 
+   3.990535425772126*^9},
+ NumberMarks->False,ExpressionUUID->"1b1e2796-a59f-43b3-9cf8-e1dca39bb0ec"],
+
+Cell[BoxData[
+ RowBox[{"fol", "=", 
+  RowBox[{"DGREMFoliation", "[", "met", "]"}]}]], "Input",
+ CellChangeTimes->{{3.9905283972358713`*^9, 3.9905283972396917`*^9}, 
+   3.990535461425585*^9},ExpressionUUID->"2eebd5c9-345f-41eb-8919-\
+5c1cd81eed4e"],
+
+Cell[BoxData[
+ RowBox[{"tet", "=", 
+  RowBox[{"DGREMTetrad", "[", 
+   RowBox[{"met", ",", "fol", ",", "\"\<Natural\>\""}], "]"}]}]], "Input",
+ CellChangeTimes->{{3.9905284086678467`*^9, 3.9905284086711683`*^9}, 
+   3.990535462923263*^9},ExpressionUUID->"f033bc38-92d4-417f-90c3-\
+07fa771511e0"],
+
+Cell[BoxData[
+ RowBox[{"fs", "=", 
+  RowBox[{"DGREMFieldStrength", "[", 
+   RowBox[{"met", ",", "fol", ",", "tet"}], "]"}]}]], "Input",
+ CellChangeTimes->{{3.990528426629752*^9, 3.990528426634057*^9}, 
+   3.990535464107851*^9},ExpressionUUID->"8a6de394-49ec-46a6-9b87-\
+8196d9352606"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"Coulomb", " ", "electric", " ", 
+     RowBox[{"field", ":", 
+      RowBox[{"expect", " ", 
+       RowBox[{"E", "^", 
+        RowBox[{"{", 
+         RowBox[{"t", "-", "hat"}], "}"}]}], "_R"}]}]}], "=", 
+    RowBox[{
+     RowBox[{"M", "/", 
+      RowBox[{"R", "^", "2"}]}], " ", 
+     RowBox[{"(", 
+      RowBox[{"B25", " ", 
+       RowBox[{"(", "30", ")"}]}], ")"}]}]}], "*)"}], 
+  RowBox[{"FullSimplify", "[", 
+   RowBox[{
+    RowBox[{"DGREMElectricField", "[", "fs", "]"}], ",", 
+    RowBox[{"Assumptions", "->", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"Global`M", ">", "0"}], "&&", 
+       RowBox[{"Global`r", ">", 
+        RowBox[{"2", " ", "Global`M"}]}]}], ")"}]}]}], "]"}]}]], "Input",
+ CellChangeTimes->{{3.990528489881982*^9, 3.9905284953232822`*^9}, {
+  3.990528529763135*^9, 3.990528548091796*^9}},
+ CellLabel->"In[12]:=",ExpressionUUID->"334a4486-307e-4ba9-82cc-a87a67b32db6"],
+
+Cell[BoxData[
+ RowBox[{"FullSimplify", "[", 
+  RowBox[{
+   RowBox[{"DGREMMagneticField", "[", "fs", "]"}], ",", 
+   RowBox[{"Assumptions", "->", 
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"Global`M", ">", "0"}], "&&", 
+      RowBox[{"Global`r", ">", 
+       RowBox[{"2", " ", "Global`M"}]}]}], ")"}]}]}], "]"}]], "Input",
+ CellChangeTimes->{{3.99052949301224*^9, 3.990529500914343*^9}},
+ CellLabel->"In[13]:=",ExpressionUUID->"2fd3d6b3-b10e-4cd8-9f38-4416435f5f98"],
+
+Cell[BoxData[
+ RowBox[{"DGREMFieldStrengthInvariantCheck", "[", 
+  RowBox[{"fs", ",", "met", ",", "fol"}], "]"}]], "Input",
+ CellChangeTimes->{{3.9905296648057947`*^9, 3.9905296648083563`*^9}},
+ CellLabel->"In[14]:=",ExpressionUUID->"9c908736-797e-4d6f-a0bf-aa5abde1d4bb"],
+
+Cell[BoxData[
+ RowBox[{"sc", "=", 
+  RowBox[{"DGREMSpinConnection", "[", 
+   RowBox[{"tet", ",", "fs"}], "]"}]}]], "Input",
+ CellChangeTimes->{{3.9905297537229633`*^9, 3.9905297537265377`*^9}, 
+   3.990535479332575*^9},ExpressionUUID->"f7f69fcb-f8bc-4a67-8d9a-\
+77f153067dec"],
+
+Cell[BoxData[
+ RowBox[{"DGREMSpinConnectionInvariantCheck", "[", 
+  RowBox[{"sc", ",", "tet", ",", "fs"}], "]"}]], "Input",
+ CellChangeTimes->{{3.9905297689802227`*^9, 3.990529768984434*^9}},
+ CellLabel->"In[17]:=",ExpressionUUID->"f04a2f2e-214a-4c1b-9484-7205d04ffee6"],
+
+Cell[BoxData[
+ RowBox[{"geo", "=", 
+  RowBox[{"DGREMCurvatureForms", "[", 
+   RowBox[{"met", ",", "tet", ",", "sc"}], "]"}]}]], "Input",
+ CellChangeTimes->{{3.9905297908302717`*^9, 3.990529790835018*^9}, 
+   3.9905355068046513`*^9},ExpressionUUID->"e25a8a8f-6e0b-4669-a0b3-\
+50992cf6b3f6"],
+
+Cell[BoxData[
+ RowBox[{"DGREMGeometryInvariantCheck", "[", 
+  RowBox[{"geo", ",", "met"}], "]"}]], "Input",
+ CellChangeTimes->{{3.99052981188967*^9, 3.990529811893362*^9}},
+ CellLabel->"In[20]:=",ExpressionUUID->"f3758093-8101-4174-98fb-c6e7ce9eb329"],
+
+Cell[BoxData[
+ RowBox[{"FullSimplify", "[", 
+  RowBox[{"DGREMRicciTensor", "[", 
+   RowBox[{"geo", ",", "tet"}], "]"}], "]"}]], "Input",
+ CellChangeTimes->{{3.990529832164124*^9, 3.9905298321671886`*^9}},
+ CellLabel->"In[21]:=",ExpressionUUID->"35033258-c895-401d-a46f-70100798a51c"],
+
+Cell[BoxData[
+ RowBox[{"gem", "=", 
+  RowBox[{"DGREMGEMFields", "[", 
+   RowBox[{"met", ",", "fol", ",", "tet", ",", "sc"}], "]"}]}]], "Input",
+ CellChangeTimes->{{3.990529874192202*^9, 3.990529874195459*^9}, 
+   3.9905355055211906`*^9},ExpressionUUID->"700f0b28-f985-4d41-a68b-\
+fa0d66f32e0d"],
+
+Cell[BoxData[
+ RowBox[{"gem", "[", "\"\<DoNotEvolve\>\"", "]"}]], "Input",
+ CellChangeTimes->{{3.990529899115799*^9, 3.990529899119649*^9}},
+ CellLabel->"In[25]:=",ExpressionUUID->"c9b6fa4a-bd0c-4d09-877f-88bab445fb13"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"gem", "[", "\"\<CodeGenMeta\>\"", "]"}], "[", "\"\<DoNotEvolve\>\"",
+   "]"}]], "Input",
+ CellChangeTimes->{{3.99052990656026*^9, 3.990529906563999*^9}},
+ CellLabel->"In[26]:=",ExpressionUUID->"d45ca023-e145-4776-8edd-c7a5d00c1d19"],
+
+Cell[BoxData[
+ RowBox[{"nw", "=", 
+  RowBox[{"DGREMNesterWitten", "[", 
+   RowBox[{"sc", ",", "fol"}], "]"}]}]], "Input",
+ CellChangeTimes->{{3.990529915602415*^9, 3.9905299156061687`*^9}, 
+   3.990535552608191*^9},ExpressionUUID->"972f7da5-b91d-4c14-91ce-\
+cef7efc9eaf3"],
+
+Cell[BoxData[
+ RowBox[{"DGREMNesterWittenInvariantCheck", "[", 
+  RowBox[{"nw", ",", "sc"}], "]"}]], "Input",
+ CellChangeTimes->{{3.990529927776029*^9, 3.990529927780058*^9}},
+ CellLabel->
+  "In[147]:=",ExpressionUUID->"9ece4492-1a25-480e-9170-8b7b840dcf2d"],
+
+Cell[BoxData[
+ RowBox[{"DGREMRotationGauge", "[", "nw", "]"}]], "Input",
+ CellChangeTimes->{{3.990529938007429*^9, 3.990529938011354*^9}},
+ CellLabel->"In[28]:=",ExpressionUUID->"39576fd5-7d28-411a-9060-ef3b3b9a7270"],
+
+Cell[BoxData[
+ RowBox[{"With", "[", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"du", "=", 
+      RowBox[{"nw", "[", "\"\<DualU\>\"", "]"}]}], ",", 
+     RowBox[{"om", "=", 
+      RowBox[{"sc", "[", "\"\<Omega\>\"", "]"}]}], ",", 
+     RowBox[{"eta", "=", 
+      RowBox[{"DiagonalMatrix", "[", 
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"-", "1"}], ",", "1", ",", "1", ",", "1"}], "}"}], "]"}]}]}],
+     "}"}], ",", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"omU", ",", "tr"}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"omU", "=", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"Sum", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"eta", "[", 
+             RowBox[{"[", 
+              RowBox[{"b", ",", "x"}], "]"}], "]"}], " ", 
+            RowBox[{"eta", "[", 
+             RowBox[{"[", 
+              RowBox[{"c", ",", "y"}], "]"}], "]"}], " ", 
+            RowBox[{"om", "[", 
+             RowBox[{"[", 
+              RowBox[{"x", ",", "y", ",", "a"}], "]"}], "]"}]}], ",", 
+           RowBox[{"{", 
+            RowBox[{"x", ",", "4"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"y", ",", "4"}], "}"}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"a", ",", "4"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"b", ",", "4"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"c", ",", "4"}], "}"}]}], "]"}]}], ";", 
+      "\[IndentingNewLine]", 
+      RowBox[{
+       RowBox[{"tr", "[", "k_", "]"}], ":=", 
+       RowBox[{"Sum", "[", 
+        RowBox[{
+         RowBox[{"du", "[", 
+          RowBox[{"[", 
+           RowBox[{"d", ",", "k", ",", "d"}], "]"}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"d", ",", "4"}], "}"}]}], "]"}]}], ";", 
+      "\[IndentingNewLine]", 
+      RowBox[{"FullSimplify", "[", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"omU", "[", 
+           RowBox[{"[", 
+            RowBox[{"a", ",", "b", ",", "c"}], "]"}], "]"}], "-", 
+          RowBox[{"(", 
+           RowBox[{
+            RowBox[{"du", "[", 
+             RowBox[{"[", 
+              RowBox[{"a", ",", "b", ",", "c"}], "]"}], "]"}], "+", 
+            RowBox[{
+             RowBox[{"1", "/", "2"}], " ", 
+             RowBox[{"KroneckerDelta", "[", 
+              RowBox[{"a", ",", "b"}], "]"}], " ", 
+             RowBox[{"tr", "[", "c", "]"}]}], "-", 
+            RowBox[{
+             RowBox[{"1", "/", "2"}], " ", 
+             RowBox[{"KroneckerDelta", "[", 
+              RowBox[{"a", ",", "c"}], "]"}], " ", 
+             RowBox[{"tr", "[", "b", "]"}]}]}], ")"}]}], ",", 
+         RowBox[{"{", 
+          RowBox[{"a", ",", "4"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"b", ",", "4"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"c", ",", "4"}], "}"}]}], "]"}], "]"}]}]}], "]"}]}], 
+  "]"}]], "Input",
+ CellChangeTimes->{{3.9905299572405443`*^9, 3.990529992005248*^9}, {
+   3.990530027866991*^9, 3.9905300330106916`*^9}, {3.9905300871149817`*^9, 
+   3.9905301065064363`*^9}, {3.990534296148085*^9, 3.990534304103734*^9}, 
+   3.99053439446392*^9},
+ CellLabel->"In[34]:=",ExpressionUUID->"c4aa4000-9c73-450c-aed9-84f646c3cffd"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"Quit", "[", "]"}], "\[IndentingNewLine]"}]], "Input",
+ CellChangeTimes->{{3.990533598273719*^9, 3.990533601660954*^9}},
+ CellLabel->
+  "In[150]:=",ExpressionUUID->"3f6ed239-fb8e-4969-b3dd-4e16e49954a0"]
+},
+WindowSize->{Full, Full},
+WindowMargins->{{451, Automatic}, {Automatic, 50}},
+FrontEndVersion->"14.3 for Mac OS X ARM (64-bit) (July 8, 2025)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"a440d39d-0395-4b96-97c4-b0dfa21a946b"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 1609, 39, 426, "Input",ExpressionUUID->"d3374299-79fc-4cbe-befb-124c5be41907"],
+Cell[2166, 61, 822, 26, 99, "Input",ExpressionUUID->"1b1e2796-a59f-43b3-9cf8-e1dca39bb0ec"],
+Cell[2991, 89, 247, 5, 58, "Input",ExpressionUUID->"2eebd5c9-345f-41eb-8919-5c1cd81eed4e"],
+Cell[3241, 96, 294, 6, 58, "Input",ExpressionUUID->"f033bc38-92d4-417f-90c3-07fa771511e0"],
+Cell[3538, 104, 284, 6, 58, "Input",ExpressionUUID->"8a6de394-49ec-46a6-9b87-8196d9352606"],
+Cell[3825, 112, 963, 27, 99, "Input",ExpressionUUID->"334a4486-307e-4ba9-82cc-a87a67b32db6"],
+Cell[4791, 141, 469, 11, 58, "Input",ExpressionUUID->"2fd3d6b3-b10e-4cd8-9f38-4416435f5f98"],
+Cell[5263, 154, 272, 4, 58, "Input",ExpressionUUID->"9c908736-797e-4d6f-a0bf-aa5abde1d4bb"],
+Cell[5538, 160, 276, 6, 58, "Input",ExpressionUUID->"f7f69fcb-f8bc-4a67-8d9a-77f153067dec"],
+Cell[5817, 168, 270, 4, 58, "Input",ExpressionUUID->"f04a2f2e-214a-4c1b-9484-7205d04ffee6"],
+Cell[6090, 174, 289, 6, 58, "Input",ExpressionUUID->"e25a8a8f-6e0b-4669-a0b3-50992cf6b3f6"],
+Cell[6382, 182, 251, 4, 58, "Input",ExpressionUUID->"f3758093-8101-4174-98fb-c6e7ce9eb329"],
+Cell[6636, 188, 283, 5, 58, "Input",ExpressionUUID->"35033258-c895-401d-a46f-70100798a51c"],
+Cell[6922, 195, 294, 6, 58, "Input",ExpressionUUID->"700f0b28-f985-4d41-a68b-fa0d66f32e0d"],
+Cell[7219, 203, 219, 3, 58, "Input",ExpressionUUID->"c9b6fa4a-bd0c-4d09-877f-88bab445fb13"],
+Cell[7441, 208, 267, 5, 58, "Input",ExpressionUUID->"d45ca023-e145-4776-8edd-c7a5d00c1d19"],
+Cell[7711, 215, 272, 6, 58, "Input",ExpressionUUID->"972f7da5-b91d-4c14-91ce-cef7efc9eaf3"],
+Cell[7986, 223, 258, 5, 58, "Input",ExpressionUUID->"9ece4492-1a25-480e-9170-8b7b840dcf2d"],
+Cell[8247, 230, 217, 3, 58, "Input",ExpressionUUID->"39576fd5-7d28-411a-9060-ef3b3b9a7270"],
+Cell[8467, 235, 3236, 89, 303, "Input",ExpressionUUID->"c4aa4000-9c73-450c-aed9-84f646c3cffd"],
+Cell[11706, 326, 237, 5, 99, "Input",ExpressionUUID->"3f6ed239-fb8e-4969-b3dd-4e16e49954a0"]
+}
+]
+*)
+
+(* End of internal cache information *)
+

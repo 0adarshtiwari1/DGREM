@@ -1,0 +1,367 @@
+Phase 3 Sparling audit gate is now passed.
+
+I executed the route-consistent test proposed in the debug report.
+
+Using:
+
+nw    = DGREMNesterWitten[DGREMSpinConnection[tet,fs], fol];
+fldsU = DGREMFields[fs, con, "DHFrom" -> nw];
+sparU = DGREMSparling[fldsU,
+          "Connection" -> DGREMSpinConnection[tet,fs],
+          "NesterWitten" -> nw];
+
+
+I evaluated:
+
+-T^0{}_a - rho_a
+
+
+and
+
+T^i{}_a - s^i{}_a
+
+
+with Schwarzschild assumptions.
+
+Results:
+
+{0,0,0,0}
+
+
+and
+
+ConstantArray[0,{4,3}]
+
+
+respectively. Exact live test outputs are as follows: 
+
+Mathematica__
+''' In[273]:= nw = DGREMNesterWitten[DGREMSpinConnection[tet, fs], fol]
+fldsU = DGREMFields[fs, con, "DHFrom" -> nw]
+sparU = DGREMSparling[fldsU, 
+  "Connection" -> DGREMSpinConnection[tet, fs], "NesterWitten" -> nw]
+
+Out[273]= <|"Type" -> DGREMNesterWittenObject, 
+ "U" -> {{{0, 0, 0, 0}, {0, 0, 0, Cot[theta]/r}, {0, 0, 
+     0, -((2 Sqrt[1 - (2 M)/r])/r)}, {0, -(Cot[theta]/r), (
+     2 Sqrt[1 - (2 M)/r])/r, 0}}, {{0, 0, 0, Cot[theta]/r}, {0, 0, 0, 
+     0}, {0, 0, 0, 0}, {-(Cot[theta]/r), 0, 0, 0}}, {{0, 0, 0, 
+     1/2 (-((2 M)/(Sqrt[1 - (2 M)/r] r^2)) - (2 Sqrt[1 - (2 M)/r])/
+        r)}, {0, 0, 0, 0}, {0, 0, 0, 
+     0}, {1/2 ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/
+        r), 0, 0, 0}}, {{0, 0, 
+     1/2 ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/r), 
+     0}, {0, 0, 0, 
+     0}, {1/2 (-((2 M)/(Sqrt[1 - (2 M)/r] r^2)) - (
+        2 Sqrt[1 - (2 M)/r])/r), 0, 0, 0}, {0, 0, 0, 0}}}, 
+ "DualU" -> {{{0, (2 Sqrt[1 - (2 M)/r])/r, Cot[theta]/r, 
+     0}, {-((2 Sqrt[1 - (2 M)/r])/r), 0, 0, 0}, {-(Cot[theta]/r), 0, 
+     0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0, 0, Cot[theta]/r, 
+     0}, {0, -(Cot[theta]/r), 0, 0}, {0, 0, 0, 0}}, {{0, 0, 0, 0}, {0,
+      0, -(M/(Sqrt[1 - (2 M)/r] r^2)) - Sqrt[1 - (2 M)/r]/r, 0}, {0, 
+     M/(Sqrt[1 - (2 M)/r] r^2) + Sqrt[1 - (2 M)/r]/r, 0, 0}, {0, 0, 0,
+      0}}, {{0, 0, 0, 0}, {0, 0, 
+     0, -(M/(Sqrt[1 - (2 M)/r] r^2)) - Sqrt[1 - (2 M)/r]/r}, {0, 0, 0,
+      0}, {0, M/(Sqrt[1 - (2 M)/r] r^2) + Sqrt[1 - (2 M)/r]/r, 0, 0}}},
+  "D" -> {{-((2 Sqrt[1 - (2 M)/r])/r), -(Cot[theta]/r), 0}, {0, 0, 
+    0}, {0, 0, 0}, {0, 0, 0}}, 
+ "H" -> {{0, 0, 0}, {0, 0, Cot[theta]/r}, {0, 0, 
+    1/2 (-((2 M)/(Sqrt[1 - (2 M)/r] r^2)) - (2 Sqrt[1 - (2 M)/r])/
+       r)}, {0, 
+    1/2 ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/r), 0}},
+  "H0Free" -> {0, 0, 0}, 
+ "MetricAssumptions" -> M > 0 && r > 0 && 0 < theta < \[Pi], 
+ "TetradAssumptions" -> 
+  1 - (2 M)/r > 0 && 1/(1 - (2 M)/r) > 0 && r^2 > 0 && 
+   r^2 Sin[theta]^2 > 0, 
+ "Provenance" -> <|"Metric" -> "Schwarzschild", 
+   "Coordinates" -> "Spherical", "Tetrad" -> None, 
+   "Observer" -> "Eulerian", "FieldStrength" -> "TetradRoute(F=dA)", 
+   "SpinConnection" -> "TwoFormRoute(110)", 
+   "NesterWitten" -> "uRoute(93)-(73)"|>, 
+ "Frame" -> <|"FieldLabel" -> "CollectionLabel(Tetrad)", 
+   "Spatial" -> "Tetrad"|>, 
+ "Validation" -> <|"Passed" -> True, "Residuals" -> <||>, 
+   "Checks" -> {"\[Star]u shape 4x4x4", 
+     "(94) contraction & (74) reconstruction deferred to \
+InvariantCheck"}|>, 
+ "CodeGenMeta" -> <|"D" -> "PrimaryEvolvedVariable", 
+   "H0Free" -> "RotationGaugeInput", 
+   "Signs" -> "u-sector (73)-(75); NOT F-sector"|>|>
+
+Out[274]= <|"Type" -> DGREMFieldsObject, 
+ "E" -> {{(M Sqrt[1/(1 - (2 M)/r)])/r^2, 0, 0}, {0, 0, 0}, {0, 0, 
+    0}, {0, 0, 0}}, 
+ "B" -> {{0, 0, 0}, {0, 0, 0}, {0, 
+    0, -(1/(Sqrt[1/(1 - (2 M)/r)] r))}, {-((
+     Sqrt[1/(1 - (2 M)/r)] Sqrt[1 - (2 M)/r] Cot[theta])/
+     r), ((2 - (4 M)/r) Sqrt[1/(1 - (2 M)/r)])/(2 r), 0}}, 
+ "D" -> {{-((2 Sqrt[1 - (2 M)/r])/r), -(Cot[theta]/r), 0}, {0, 0, 
+    0}, {0, 0, 0}, {0, 0, 0}}, 
+ "H" -> {{0, 0, 0}, {0, 0, Cot[theta]/r}, {0, 0, 
+    1/2 (-((2 M)/(Sqrt[1 - (2 M)/r] r^2)) - (2 Sqrt[1 - (2 M)/r])/
+       r)}, {0, 
+    1/2 ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/r), 0}},
+  "DHRoute" -> "FromU", 
+ "Provenance" -> <|"Metric" -> "Schwarzschild", 
+   "Coordinates" -> "Spherical", "Tetrad" -> "Natural", 
+   "Observer" -> "Eulerian", "FieldStrength" -> "TetradRoute(F=dA)", 
+   "Constitutive" -> "FromEB(122)-(125)", "Fields" -> "Bundle(E,B,D,H)",
+    "DHRoute" -> "FromU"|>, 
+ "Frame" -> <|"FieldLabel" -> "CollectionLabel(Tetrad)", 
+   "Spatial" -> "Tetrad"|>, 
+ "Validation" -> <|"Passed" -> True, "Residuals" -> <||>, 
+   "Checks" -> {"E,B,D,H all 4x3", 
+     "single tetrad frame (E,B via constitutive boundary)", 
+     "colon NOT materialized as an operator"}|>, 
+ "CodeGenMeta" -> <|"Role" -> "DiagnosticFieldBundle", 
+   "DHRoute" -> "FromU"|>|>
+
+Out[275]= <|"Type" -> DGREMSparlingObject, 
+ "Rho" -> {1/
+    2 ((2 M Sqrt[1/(1 - (2 M)/r)] Sqrt[1 - (2 M)/r])/
+      r^3 + (-((2 M)/(Sqrt[1 - (2 M)/r] r^2)) - (2 Sqrt[1 - (2 M)/r])/
+       r)/(2 Sqrt[1/(1 - (2 M)/r)] r) - ((2 - (4 M)/r) Sqrt[1/(
+       1 - (2 M)/
+        r)] ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/
+         r))/(4 r)), 0, 0, 0}, 
+ "S" -> {{0, 0, 
+    0}, {1/2 ((2 M Sqrt[1/(1 - (2 M)/r)] Sqrt[1 - (2 M)/r])/
+        r^3 + (-((2 M)/(Sqrt[1 - (2 M)/r] r^2)) - (
+         2 Sqrt[1 - (2 M)/r])/r)/(
+        2 Sqrt[1/(1 - (2 M)/r)] r) - ((2 - (4 M)/r) Sqrt[1/(
+         1 - (2 M)/
+          r)] ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/
+           r))/(4 r)) - (2 M Sqrt[1/(1 - (2 M)/r)] Sqrt[1 - (2 M)/r])/
+     r^3, -((M Sqrt[1/(1 - (2 M)/r)] Cot[theta])/r^3), 
+    0}, {-((Sqrt[1/(1 - (2 M)/r)] Sqrt[
+      1 - (2 M)/
+       r] ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/
+        r) Cot[theta])/(2 r)), 
+    1/2 ((2 M Sqrt[1/(1 - (2 M)/r)] Sqrt[1 - (2 M)/r])/
+        r^3 + (-((2 M)/(Sqrt[1 - (2 M)/r] r^2)) - (
+         2 Sqrt[1 - (2 M)/r])/r)/(
+        2 Sqrt[1/(1 - (2 M)/r)] r) - ((2 - (4 M)/r) Sqrt[1/(
+         1 - (2 M)/
+          r)] ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/
+           r))/(4 r)) + ((2 - (4 M)/r) Sqrt[1/(
+      1 - (2 M)/
+       r)] ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/
+        r))/(4 r), 0}, {0, 0, 
+    1/2 ((2 M Sqrt[1/(1 - (2 M)/r)] Sqrt[1 - (2 M)/r])/
+        r^3 + (-((2 M)/(Sqrt[1 - (2 M)/r] r^2)) - (
+         2 Sqrt[1 - (2 M)/r])/r)/(
+        2 Sqrt[1/(1 - (2 M)/r)] r) - ((2 - (4 M)/r) Sqrt[1/(
+         1 - (2 M)/
+          r)] ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/
+           r))/(4 r)) - (-((2 M)/(Sqrt[1 - (2 M)/r] r^2)) - (
+      2 Sqrt[1 - (2 M)/r])/r)/(2 Sqrt[1/(1 - (2 M)/r)] r)}}, 
+ "MetricAssumptions" -> True, "TetradAssumptions" -> True, 
+ "T" -> {{1/
+      4 ((4 M)/r^3 - (
+        2 Sqrt[1 - (2 M)/
+          r] (-(M/(Sqrt[1 - (2 M)/r] r^2)) - Sqrt[1 - (2 M)/r]/r))/
+        r + (2 Sqrt[
+         1 - (2 M)/
+          r] (M/(Sqrt[1 - (2 M)/r] r^2) + Sqrt[1 - (2 M)/r]/r))/r) - (
+     2 M)/r^3, 0, 0, 0}, {0, 
+    1/4 ((4 M)/r^3 - (
+        2 Sqrt[1 - (2 M)/
+          r] (-(M/(Sqrt[1 - (2 M)/r] r^2)) - Sqrt[1 - (2 M)/r]/r))/
+        r + (2 Sqrt[
+         1 - (2 M)/
+          r] (M/(Sqrt[1 - (2 M)/r] r^2) + Sqrt[1 - (2 M)/r]/r))/r) - (
+     2 M)/r^3 - (
+     2 Sqrt[1 - (2 M)/
+       r] (M/(Sqrt[1 - (2 M)/r] r^2) + Sqrt[1 - (2 M)/r]/r))/
+     r, -(((M/(Sqrt[1 - (2 M)/r] r^2) + Sqrt[1 - (2 M)/r]/r) Cot[
+       theta])/r), 0}, {0, -((M Cot[theta])/(Sqrt[1 - (2 M)/r] r^3)), 
+    1/4 ((4 M)/r^3 - (
+        2 Sqrt[1 - (2 M)/
+          r] (-(M/(Sqrt[1 - (2 M)/r] r^2)) - Sqrt[1 - (2 M)/r]/r))/
+        r + (2 Sqrt[
+         1 - (2 M)/
+          r] (M/(Sqrt[1 - (2 M)/r] r^2) + Sqrt[1 - (2 M)/r]/r))/r) + (
+     Sqrt[1 - (2 M)/
+       r] (-(M/(Sqrt[1 - (2 M)/r] r^2)) - Sqrt[1 - (2 M)/r]/r))/r, 
+    0}, {0, 0, 0, 
+    1/4 ((4 M)/r^3 - (
+        2 Sqrt[1 - (2 M)/
+          r] (-(M/(Sqrt[1 - (2 M)/r] r^2)) - Sqrt[1 - (2 M)/r]/r))/
+        r + (2 Sqrt[
+         1 - (2 M)/
+          r] (M/(Sqrt[1 - (2 M)/r] r^2) + Sqrt[1 - (2 M)/r]/r))/r) + (
+     Sqrt[1 - (2 M)/
+       r] (-(M/(Sqrt[1 - (2 M)/r] r^2)) - Sqrt[1 - (2 M)/r]/r))/r}}, 
+ "Provenance" -> <|"Metric" -> "Schwarzschild", 
+   "Coordinates" -> "Spherical", "Tetrad" -> "Natural", 
+   "Observer" -> "Eulerian", "FieldStrength" -> "TetradRoute(F=dA)", 
+   "Constitutive" -> "FromEB(122)-(125)", "Fields" -> "Bundle(E,B,D,H)",
+    "DHRoute" -> "FromU", "Sparling" -> "field-bilinear(134)-(137)"|>,
+  "Frame" -> <|"FieldLabel" -> "CollectionLabel(Tetrad)", 
+   "Spatial" -> "Tetrad"|>, 
+ "Validation" -> <|"Passed" -> True, "Residuals" -> <||>, 
+   "Checks" -> {"\[Rho] length 4, s 4x3", 
+     "(137) verbatim (C1); s-symmetry only on-shell; \
+\[Omega]-quadratic vs bilinear deferred"}|>, 
+ "CodeGenMeta" -> <|"Rho" -> "Source", "S" -> "Source", 
+   "T" -> "Pseudotensor(non-unique)", 
+   "Preferred" -> "field-bilinear (algebraic in fields)"|>|>
+
+In[296]:= tq = sparU["T"]
+rhoU = sparU["Rho"]
+sU = sparU["S"]
+
+res1 = FullSimplify[Table[-tq[[1, a]] - rhoU[[a]], {a, 4}], 
+  Assumptions -> (M > 0 && r > 2 M && 0 < theta < Pi)]
+
+res2 = FullSimplify[Table[tq[[i + 1, a]] - sU[[a, i]], {a, 4}, {i, 3}],
+   Assumptions -> (M > 0 && r > 2 M && 0 < theta < Pi)]
+
+Out[296]= {{1/
+    4 ((4 M)/r^3 - (
+      2 Sqrt[1 - (2 M)/
+        r] (-(M/(Sqrt[1 - (2 M)/r] r^2)) - Sqrt[1 - (2 M)/r]/r))/r + (
+      2 Sqrt[1 - (2 M)/
+        r] (M/(Sqrt[1 - (2 M)/r] r^2) + Sqrt[1 - (2 M)/r]/r))/r) - (
+   2 M)/r^3, 0, 0, 0}, {0, 
+  1/4 ((4 M)/r^3 - (
+      2 Sqrt[1 - (2 M)/
+        r] (-(M/(Sqrt[1 - (2 M)/r] r^2)) - Sqrt[1 - (2 M)/r]/r))/r + (
+      2 Sqrt[1 - (2 M)/
+        r] (M/(Sqrt[1 - (2 M)/r] r^2) + Sqrt[1 - (2 M)/r]/r))/r) - (
+   2 M)/r^3 - (
+   2 Sqrt[1 - (2 M)/
+     r] (M/(Sqrt[1 - (2 M)/r] r^2) + Sqrt[1 - (2 M)/r]/r))/
+   r, -(((M/(Sqrt[1 - (2 M)/r] r^2) + Sqrt[1 - (2 M)/r]/r) Cot[
+     theta])/r), 0}, {0, -((M Cot[theta])/(Sqrt[1 - (2 M)/r] r^3)), 
+  1/4 ((4 M)/r^3 - (
+      2 Sqrt[1 - (2 M)/
+        r] (-(M/(Sqrt[1 - (2 M)/r] r^2)) - Sqrt[1 - (2 M)/r]/r))/r + (
+      2 Sqrt[1 - (2 M)/
+        r] (M/(Sqrt[1 - (2 M)/r] r^2) + Sqrt[1 - (2 M)/r]/r))/r) + (
+   Sqrt[1 - (2 M)/
+     r] (-(M/(Sqrt[1 - (2 M)/r] r^2)) - Sqrt[1 - (2 M)/r]/r))/r, 
+  0}, {0, 0, 0, 
+  1/4 ((4 M)/r^3 - (
+      2 Sqrt[1 - (2 M)/
+        r] (-(M/(Sqrt[1 - (2 M)/r] r^2)) - Sqrt[1 - (2 M)/r]/r))/r + (
+      2 Sqrt[1 - (2 M)/
+        r] (M/(Sqrt[1 - (2 M)/r] r^2) + Sqrt[1 - (2 M)/r]/r))/r) + (
+   Sqrt[1 - (2 M)/
+     r] (-(M/(Sqrt[1 - (2 M)/r] r^2)) - Sqrt[1 - (2 M)/r]/r))/r}}
+
+Out[297]= {1/
+  2 ((2 M Sqrt[1/(1 - (2 M)/r)] Sqrt[1 - (2 M)/r])/
+    r^3 + (-((2 M)/(Sqrt[1 - (2 M)/r] r^2)) - (2 Sqrt[1 - (2 M)/r])/
+     r)/(2 Sqrt[1/(1 - (2 M)/r)] r) - ((2 - (4 M)/r) Sqrt[1/(
+     1 - (2 M)/
+      r)] ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/r))/(
+    4 r)), 0, 0, 0}
+
+Out[298]= {{0, 0, 
+  0}, {1/2 ((2 M Sqrt[1/(1 - (2 M)/r)] Sqrt[1 - (2 M)/r])/
+      r^3 + (-((2 M)/(Sqrt[1 - (2 M)/r] r^2)) - (2 Sqrt[1 - (2 M)/r])/
+       r)/(2 Sqrt[1/(1 - (2 M)/r)] r) - ((2 - (4 M)/r) Sqrt[1/(
+       1 - (2 M)/
+        r)] ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/
+         r))/(4 r)) - (2 M Sqrt[1/(1 - (2 M)/r)] Sqrt[1 - (2 M)/r])/
+   r^3, -((M Sqrt[1/(1 - (2 M)/r)] Cot[theta])/r^3), 
+  0}, {-((Sqrt[1/(1 - (2 M)/r)] Sqrt[
+    1 - (2 M)/
+     r] ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/r) Cot[
+     theta])/(2 r)), 
+  1/2 ((2 M Sqrt[1/(1 - (2 M)/r)] Sqrt[1 - (2 M)/r])/
+      r^3 + (-((2 M)/(Sqrt[1 - (2 M)/r] r^2)) - (2 Sqrt[1 - (2 M)/r])/
+       r)/(2 Sqrt[1/(1 - (2 M)/r)] r) - ((2 - (4 M)/r) Sqrt[1/(
+       1 - (2 M)/
+        r)] ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/
+         r))/(4 r)) + ((2 - (4 M)/r) Sqrt[1/(
+    1 - (2 M)/
+     r)] ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/r))/(
+   4 r), 0}, {0, 0, 
+  1/2 ((2 M Sqrt[1/(1 - (2 M)/r)] Sqrt[1 - (2 M)/r])/
+      r^3 + (-((2 M)/(Sqrt[1 - (2 M)/r] r^2)) - (2 Sqrt[1 - (2 M)/r])/
+       r)/(2 Sqrt[1/(1 - (2 M)/r)] r) - ((2 - (4 M)/r) Sqrt[1/(
+       1 - (2 M)/
+        r)] ((2 M)/(Sqrt[1 - (2 M)/r] r^2) + (2 Sqrt[1 - (2 M)/r])/
+         r))/(4 r)) - (-((2 M)/(Sqrt[1 - (2 M)/r] r^2)) - (
+    2 Sqrt[1 - (2 M)/r])/r)/(2 Sqrt[1/(1 - (2 M)/r)] r)}}
+
+Out[299]= {0, 0, 0, 0}
+
+Out[300]= {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}}
+
+In[301]:= nw = DGREMNesterWitten[DGREMSpinConnection[tet, fs], fol];
+fldsU = DGREMFields[fs, con, 
+   "DHFrom" -> nw];        (*bundle with u-route D,H*)
+sparU = DGREMSparling[fldsU, 
+   "Connection" -> DGREMSpinConnection[tet, fs], "NesterWitten" -> nw];
+tq = sparU["T"];
+rhoU = sparU["Rho"]; sU = sparU["S"];
+FullSimplify[Table[-tq[[1, a]] - rhoU[[a]], {a, 4}], 
+ Assumptions -> (Global`M > 0 && Global`r > 2 Global`M && 
+    0 < Global`theta < Pi)]
+FullSimplify[Table[tq[[i + 1, a]] - sU[[a, i]], {a, 4}, {i, 3}], 
+ Assumptions -> (Global`M > 0 && Global`r > 2 Global`M && 
+    0 < Global`theta < Pi)]
+
+Out[306]= {0, 0, 0, 0}
+
+Out[307]= {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}} '''
+
+Therefore the ω-quadratic Sparling construction, rho projection, and s projection are internally consistent when evaluated on a route-consistent FromU field bundle.
+
+This confirms that the previously observed QuadVsBilinear residuals are not caused by DGREMSparlingForm, DGREMChargeDensity, or DGREMCurrent.
+
+You are authorized to implement the diagnostic-only patch proposed in the debug report:
+
+
+
+
+
+modify DGREMSparlingInvariantCheck only;
+
+
+
+do not modify DGREMSparlingForm;
+
+
+
+do not modify DGREMChargeDensity;
+
+
+
+do not modify DGREMCurrent;
+
+
+
+do not modify any Phase 1 or Phase 2 module.
+
+Before editing, produce a short patch plan identifying the exact lines to change and the new semantics of QuadVsBilinearRhoOK and QuadVsBilinearSOK.
+
+After patching, edit and add the patch updates audit and coding to Phase3_Debug_Report documenting:
+
+
+
+
+
+the original failure,
+
+
+
+the route-consistent verification,
+
+
+
+the rationale for reclassifying the invariant,
+
+
+
+the exact files and lines modified,
+
+
+
+regression commands to reproduce the result.
+
+No Phase 4 work is authorized.
