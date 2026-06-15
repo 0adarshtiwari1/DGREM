@@ -317,12 +317,17 @@ DGREMMetricFromComponents[g_?MatrixQ, coords_List, opts : OptionsPattern[]] :=
 (* ================================================================== *)
 DGREMMetricInvariantCheck[metric_Association] :=
   Module[{gD = metric["gDown"], gU = metric["gUp"], sdg = metric["SqrtDetG"],
-          assum = Lookup[metric, "Assumptions", True], idRes, detRes},
+          assum = Lookup[metric, "Assumptions", True], idRes, detRes, allZeroQ},
+    (* assumption-aware zero test (structural === gives false negatives on   *)
+    (* assumption-true-only zeros such as Sqrt[r^4 Sin[\[Theta]]^2]-r^2 Sin[\[Theta]]).  *)
+    allZeroQ = Function[expr,
+      Assuming[assum, And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}])]];
     idRes = Simplify[gD . gU - IdentityMatrix[4], assum];
     detRes = Simplify[Sqrt[-Det[gD]] - sdg, assum];
     <|"InverseResidual" -> idRes,
-      "InverseOK" -> (Simplify[idRes == ConstantArray[0, {4, 4}], assum] === True),
+      "InverseOK" -> allZeroQ[idRes],
       "SqrtDetGResidual" -> detRes,
+      "SqrtDetGOK" -> allZeroQ[detRes],
       "SignatureNote" -> "mostly-plus (-,+,+,+) by construction"|>]
 
 End[];        (* `Private` *)

@@ -1,0 +1,411 @@
+FILESYSTEM DISCOVERY PHASE
+
+Use the filesystem MCP server.
+
+First discover the project structure.
+
+Verify the existence of:
+
+/Users/adarshmac/Projects/DGREM
+
+List:
+
+/Users/adarshmac/Projects/DGREM
+
+Then list:
+
+/Users/adarshmac/Projects/DGREM/Documentation
+
+/Users/adarshmac/Projects/DGREM/PythonReference
+
+/Users/adarshmac/Projects/DGREM/Mathematica
+
+Verify that the following files exist before proceeding:
+
+Documentation/ClaudeInstructions.txt
+
+Documentation/DGREM_Project_goals.md
+
+Documentation/DGREM_Reference_Description.md
+
+Documentation/DGREM_Mathematical_Definitions_v1.0.md
+
+Documentation/DGREM_Resolution_Report.md
+
+Documentation/DGREM_Architecture.md
+
+PythonReference/DGREM.py
+
+If any file is missing:
+
+
+
+
+
+stop,
+
+
+
+report the missing file,
+
+
+
+do not continue.
+
+Only after all files are verified and readable should implementation begin.
+
+Use the verified absolute paths discovered through MCP rather than assuming paths.
+
+Read the following authoritative project documents:
+
+Documentation/ClaudeInstructions.txt
+
+Documentation/DGREM_Project_goals.md
+
+Documentation/DGREM_Reference_Description.md
+
+Documentation/DGREM_Mathematical_Definitions_v1.0.md
+
+Documentation/DGREM_Resolution_Report.md
+
+Documentation/DGREM_Architecture.md
+
+PythonReference/DGREM.py
+
+=====================================================
+
+ARCHITECTURE STATUS
+
+The architecture is frozen.
+
+Do not redesign the architecture.
+
+Do not introduce new modules.
+
+Do not rename modules.
+
+Do not move responsibilities between modules.
+
+Do not alter package boundaries.
+
+Do not alter dependency relationships.
+
+Implement exactly the architecture defined in:
+
+Documentation/DGREM_Architecture.md
+
+The mathematical specification is frozen.
+
+Do not modify mathematics.
+
+Do not modify equations.
+
+Do not modify index placement.
+
+Do not modify variance conventions.
+
+Do not modify sign conventions.
+
+Do not modify Levi-Civita conventions.
+
+Do not modify Hodge dual conventions.
+
+Do not modify tetrad conventions.
+
+When ambiguity exists:
+
+
+
+
+
+DGREM_Mathematical_Definitions_v1.0.md
+
+
+
+DGREM_Resolution_Report.md
+
+
+
+DGREM.py
+
+are the authority hierarchy.
+
+=====================================================
+
+TASK
+
+Generate Phase 1 of the DGREM Mathematica engine.
+
+Create:
+
+Mathematica/DGREMCore.wl
+
+Mathematica/DGREMMetric.wl
+
+Mathematica/DGREMFoliation.wl
+
+Mathematica/DGREMTetrad.wl
+
+=====================================================
+
+IMPLEMENTATION REQUIREMENTS
+
+Target:
+
+Wolfram Mathematica 14.3
+
+Use package architecture.
+
+Use:
+
+BeginPackage
+
+Begin["Private"]
+
+End[]
+
+EndPackage[]
+
+Usage messages
+
+Associations
+
+Memoization
+
+Validation utilities
+
+Context-safe symbol management
+
+Implement all functionality required by the frozen architecture for Phase 1.
+
+Do not implement any Phase 2 functionality.
+
+Do not introduce placeholder APIs that are not required by the architecture.
+
+Prefer correctness, maintainability, symbolic transparency, and architectural compliance over code volume.
+
+=====================================================
+
+GENERATION ORDER
+
+Generate files sequentially.
+
+Order:
+
+
+
+
+
+DGREMCore.wl
+
+
+
+DGREMMetric.wl
+
+
+
+DGREMFoliation.wl
+
+
+
+DGREMTetrad.wl
+
+Do not generate files in parallel.
+
+=====================================================
+
+AFTER EACH FILE
+
+After writing a file:
+
+
+
+
+
+Re-read the file.
+
+
+
+Perform a consistency check.
+
+
+
+Verify package structure.
+
+
+
+Verify exported symbols.
+
+
+
+Verify Association schemas.
+
+
+
+Verify dependency compliance.
+
+
+
+Verify compatibility with the frozen architecture.
+
+
+
+Verify Mathematica syntax as far as possible from static inspection.
+
+If a problem is discovered in a previously generated file:
+
+Fix the problem before continuing.
+
+=====================================================
+
+LOADABILITY REQUIREMENT
+
+Before generating the next module, verify that the public API of the previous module satisfies the expectations of dependent modules.
+
+The resulting packages must be loadable without context conflicts using:
+
+Get["DGREMCore.wl"]
+
+Get["DGREMMetric.wl"]
+
+Get["DGREMFoliation.wl"]
+
+Get["DGREMTetrad.wl"]
+
+No duplicate exported symbols.
+
+No context leakage.
+
+No circular dependencies.
+
+=====================================================
+
+PHASE 1 SCOPE
+
+Generate only:
+
+DGREMCore
+
+DGREMMetric
+
+DGREMFoliation
+
+DGREMTetrad
+
+Do NOT generate:
+
+DGREMFieldStrength
+
+DGREMSpinConnection
+
+DGREMGeometry
+
+DGREMNesterWitten
+
+DGREMConstitutive
+
+DGREMFields
+
+DGREMSparling
+
+DGREMCharges
+
+DGREMMaxwellSystem
+
+DGREMConstraints
+
+DGREMVerification
+
+DGREMCodeGeneration
+
+=====================================================
+
+OUTPUT
+
+Write all generated files directly to:
+
+Mathematica/
+
+using filesystem MCP.
+
+=====================================================
+
+AFTER GENERATION
+
+Create:
+
+Documentation/DGREM_Phase1_Report.md
+
+The report must contain:
+
+
+
+
+
+Generated files
+
+
+
+Public APIs
+
+
+
+Exported symbols
+
+
+
+Dependency graph
+
+
+
+Association schemas
+
+
+
+Verification strategy
+
+
+
+Architectural compliance summary
+
+
+
+Known limitations
+
+
+
+Future Phase 2 dependencies
+
+
+
+Any assumptions made during implementation
+
+=====================================================
+
+STOP CONDITION
+
+Stop after:
+
+
+
+
+
+DGREMCore.wl
+
+
+
+DGREMMetric.wl
+
+
+
+DGREMFoliation.wl
+
+
+
+DGREMTetrad.wl
+
+
+
+DGREM_Phase1_Report.md
+
+Do not proceed beyond Phase 1.

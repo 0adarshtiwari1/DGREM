@@ -178,10 +178,28 @@ customMeta[sings_] :=
 (*  Assembly                                                           *)
 (* ================================================================== *)
 
+(* ------------------------------------------------------------------ *)
+(*  Machine-readable tetrad domain-of-validity assumptions.            *)
+(*  The natural/orthonormal tetrad is real and orthonormal only on a   *)
+(*  STRONGER domain than the metric-level assumptions (e.g. outside a  *)
+(*  horizon).  This derives that domain GENERICALLY from the tetrad's  *)
+(*  own legs -- no metric-specific inequality is ever written here:    *)
+(*    - the lapse leg squared is positive   (\[Alpha]^2 = A^{0\:0302}{}_t ^2 > 0),    *)
+(*    - every nonzero spatial diagonal leg squared is positive.        *)
+(*  Because Sqrt[x]^2 auto-reduces to x, each condition becomes the    *)
+(*  reality/positivity statement of that leg's radicand, i.e. exactly  *)
+(*  the machine-readable twin of the "DomainOfValidity" prose metadata.*)
+deriveTetradAssumptions[aDown_, spatialBlock_] :=
+  Module[{lapse = aDown[[1, 1]], diag = DeleteCases[Diagonal[spatialBlock], 0]},
+    And @@ Join[{lapse^2 > 0}, (#^2 > 0 &) /@ diag]
+  ];
+
 assembleTetrad[aDown_, meta_, strategy_, metric_, foliation_] :=
-  Module[{aUp, spatialBlock, valid, prov},
+  Module[{aUp, spatialBlock, valid, prov, tetradAssum, metricAssum},
     aUp = Inverse[aDown];                      (* A^\[Mu]{}_{\[Alpha]\:0302} = (A^{\[Alpha]\:0302}{}_\[Mu])^{-1} *)
     spatialBlock = aDown[[2 ;; 4, 2 ;; 4]];    (* A^{i\:0302}{}_i *)
+    tetradAssum = deriveTetradAssumptions[aDown, spatialBlock];
+    metricAssum = Lookup[metric, "Assumptions", True];
     valid = <|"Passed" -> MatchQ[Dimensions[aDown], {4, 4}],
               "Residuals" -> <||>,
               "Checks" -> {"4x4 shape",
@@ -190,7 +208,12 @@ assembleTetrad[aDown_, meta_, strategy_, metric_, foliation_] :=
                 <|"Tetrad" -> strategy|>];
     DGREMObject[DGREMTetradObject,
       Join[
-        <|"ADown" -> aDown, "AUp" -> aUp, "SpatialBlock" -> spatialBlock|>,
+        <|"ADown" -> aDown, "AUp" -> aUp, "SpatialBlock" -> spatialBlock,
+          (* operative assumptions carried on the object so the verification *)
+          (* layer is self-contained (machine-readable companion to the     *)
+          (* DomainOfValidity / Limitations prose):                         *)
+          "MetricAssumptions" -> metricAssum,
+          "TetradAssumptions" -> tetradAssum|>,
         meta],
       <|"Provenance" -> prov,
         "Frame" -> <|"TetradSlot" -> "Tetrad", "CoordinateSlot" -> "Coordinate"|>,
@@ -263,32 +286,36 @@ DGREMSpatialBlock[tetrad_Association]   := tetrad["SpatialBlock"];
 DGREMTetradMetadata[tetrad_Association] :=
   KeyTake[tetrad, {"Gauge", "ObserverInterpretation", "DomainOfValidity", "Regularity",
                    "Limitations", "CoordinateCoverage", "PhysicalMotivation",
-                   "CoordinateSingularities"}];
+                   "CoordinateSingularities", "TetradAssumptions"}];
 
 (* ---- verification-gate helper (potentially expensive) ------------- *)
 DGREMTetradInvariantCheck[tetrad_Association, metric_Association, foliation_Association] :=
   Module[{aDown = tetrad["ADown"], aUp = tetrad["AUp"], S = tetrad["SpatialBlock"],
           eta = DGREMEta[], gD = metric["gDown"], gammaDown = foliation["GammaDown"],
           nDown = foliation["NDown"], nUp = foliation["NUp"], alpha = foliation["Lapse"],
-          sdg = metric["SqrtDetG"], assum = Lookup[metric, "Assumptions", True],
-          orthoRes, invRes, spatRes, euA0, euAm, detRes},
+          sdg = metric["SqrtDetG"],
+          assum = And[Lookup[metric, "Assumptions", True],
+                      Lookup[tetrad, "TetradAssumptions", True]],
+          orthoRes, invRes, spatRes, euA0, euAm, detRes, allZeroQ},
     orthoRes = Simplify[Transpose[aDown] . eta . aDown - gD, assum];
     invRes   = Simplify[aDown . aUp - IdentityMatrix[4], assum];
     spatRes  = Simplify[Transpose[S] . S - gammaDown, assum];
     euA0     = Simplify[aDown[[1]] + nDown, assum];          (* A^{0\:0302}{}_\[Mu] = -n_\[Mu] *)
     euAm     = Simplify[aUp[[All, 1]] - nUp, assum];         (* A^\[Mu]{}_{0\:0302} = n^\[Mu] *)
     detRes   = Simplify[alpha Det[S] - sdg, assum];
+    (* assumption-aware zero test: a residual entry counts as zero iff it    *)
+    (* FullSimplifies to 0 UNDER the metric assumptions (e.g.                 *)
+    (* Sqrt[1/(-2M+r)] Sqrt[-2M+r]-1 -> 0 for r>2M).  Structural === would    *)
+    (* give a false negative on such assumption-true-only zeros.             *)
+    allZeroQ = Function[expr,
+      Assuming[assum, And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}])]];
     <|"OrthonormalityResidual" -> orthoRes,
       "InverseResidual" -> invRes,
       "SpatialResidual" -> spatRes,
       "EulerianNormalCovariantResidual" -> euA0,
       "EulerianNormalContravariantResidual" -> euAm,
       "DeterminantResidual" -> detRes,
-      "AllZeroQ" -> (
-        orthoRes === ConstantArray[0, {4, 4}] &&
-        invRes  === ConstantArray[0, {4, 4}] &&
-        spatRes === ConstantArray[0, {3, 3}] &&
-        detRes  === 0)|>]
+      "AllZeroQ" -> allZeroQ[{orthoRes, invRes, spatRes, detRes}]|>]
 
 End[];        (* `Private` *)
 EndPackage[]; (* DGREMTetrad` *)

@@ -89,7 +89,9 @@ eulerianFoliation[metric_Association] :=
         "Lapse" -> alpha, "Shift" -> shiftUp,
         "GammaDown" -> gammaDown, "GammaUp" -> gammaUp,
         "ProjectorDown" -> projDown, "ProjectorUp" -> projUp,
-        "SqrtGamma" -> sqrtGamma, "ObserverClass" -> "Eulerian"|>,
+        "SqrtGamma" -> sqrtGamma, "ObserverClass" -> "Eulerian",
+        (* operative assumptions carried for a self-contained verification layer *)
+        "MetricAssumptions" -> Lookup[metric, "Assumptions", True]|>,
       <|"Provenance" -> prov,
         "Frame" -> <|"NormalSlot" -> "Coordinate", "SpatialMetric" -> "Coordinate"|>,
         "Validation" -> valid,
@@ -119,15 +121,22 @@ DGREMSpatialMetric[fol_Association, "Upper"] := fol["GammaUp"];
 
 (* ---- verification-gate helper (potentially expensive) ------------- *)
 DGREMFoliationInvariantCheck[fol_Association] :=
-  Module[{nDown = fol["NDown"], nUp = fol["NUp"], mixedP, normRes, projRes},
-    normRes = Simplify[nDown . nUp + 1];
+  Module[{nDown = fol["NDown"], nUp = fol["NUp"],
+          assum = Lookup[fol, "MetricAssumptions", True], mixedP, normRes, projRes, allZeroQ},
+    (* assumption-aware zero test: an entry counts as zero iff it           *)
+    (* FullSimplifies to 0 UNDER the operative assumptions (structural ===  *)
+    (* gives false negatives on assumption-true-only zeros).                *)
+    allZeroQ = Function[expr,
+      Assuming[assum, And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}])]];
+    normRes = Simplify[nDown . nUp + 1, assum];
     (* mixed spatial projector h^\[Mu]{}_\[Nu] = \[Delta]^\[Mu]{}_\[Nu] + n^\[Mu] n_\[Nu] is idempotent: h.h = h *)
     mixedP = IdentityMatrix[4] + Outer[Times, nUp, nDown];
-    projRes = Simplify[mixedP . mixedP - mixedP];
+    projRes = Simplify[mixedP . mixedP - mixedP, assum];
     <|"NormalizationResidual" -> normRes,       (* should be 0:  n.n = -1 *)
-      "NormalizationOK" -> (normRes === 0),
+      "NormalizationOK" -> allZeroQ[normRes],
       "LapseSqrtGammaNote" -> "Sqrt[\[Gamma]] defined as Sqrt[-g]/\[Alpha]; identity holds by construction",
-      "ProjectorIdempotencyResidual" -> projRes|>]
+      "ProjectorIdempotencyResidual" -> projRes,
+      "ProjectorIdempotencyOK" -> allZeroQ[projRes]|>]
 
 End[];        (* `Private` *)
 EndPackage[]; (* DGREMFoliation` *)
