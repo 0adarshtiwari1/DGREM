@@ -1,0 +1,296 @@
+DGREM PHASE 4 IMPLEMENTATION — EVOLUTION AND CONSTRAINT LAYER
+
+CURRENT PROJECT STATUS
+
+Phase 1 is complete, verified, and frozen.
+Phase 2 is complete, verified, and frozen.
+Phase 3 is complete, verified, and frozen.
+Phase 4 was built but is faulty and deviates from the architectural structure established through phase 1 to 3.
+
+The accepted baseline is:
+
+* DGREM_Phase1_Report.md
+* DGREM_Phase2_Report.md
+* DGREM_Phase2_Debug_Report.md
+* DGREM_Phase3_Report.md
+* DGREM_Phase3_Debug_Report.md
+
+These reports document the verified architecture and runtime acceptance baseline.
+
+Before beginning implementation:
+
+Read and audit:
+
+* DGREM_Mathematical_Definitions_v1.0.md
+* DGREM_Resolution_Report.md
+* DGREM_Architecture.md
+* DGREM_Phase1_Report.md
+* DGREM_Phase2_Report.md
+* DGREM_Phase2_Debug_Report.md
+* DGREM_Phase3_Report.md
+* DGREM_Phase3_Debug_Report.md
+* ClaudeInstructions.txt
+
+Do not proceed until all documents have been re-read.
+
+The frozen specifications remain authoritative.
+
+AUTHORITY HIERARCHY
+
+1. DGREM_Mathematical_Definitions_v1.0.md
+2. DGREM_Resolution_Report.md
+3. DGREM_Architecture.md
+4. Phase Reports
+5. DGREM.py
+
+When conflicts appear:
+
+Frozen specification overrides implementation intuition.
+
+ARCHITECTURE STATUS
+
+The architecture is frozen.
+
+Do not redesign architecture.
+Do not introduce new abstractions.
+Do not introduce new dependency relationships.
+Do not move ownership between modules.
+Do not reinterpret equations.
+
+PHASE 4 PHILOSOPHY
+
+CRITICAL:
+
+Phase 4 must follow the same implementation philosophy used in Phases 1–3.
+
+The purpose of Phase 4 is NOT to rederive the mathematics.
+
+The purpose of Phase 4 is to assemble and expose the already-verified mathematical objects produced by Phases 1–3.
+
+Therefore:
+
+DO NOT reconstruct lower-level quantities.
+
+DO NOT recreate E fields.
+DO NOT recreate B fields.
+DO NOT recreate D fields.
+DO NOT recreate H fields.
+DO NOT recreate Sparling currents.
+DO NOT recreate charge densities.
+DO NOT recreate constitutive relations.
+DO NOT recreate tetrad projections.
+DO NOT recreate coordinate/tetrad conversion operators.
+DO NOT recreate frame transformations already implemented elsewhere.
+
+If a quantity already exists in a verified DGREM object:
+
+USE THAT OBJECT.
+
+The Phase 4 layer must consume existing DGREM objects exactly as Phases 2 and 3 consumed earlier layers.
+
+PHASE 3 OBJECTS ARE AUTHORITATIVE
+
+The following objects are now frozen and authoritative:
+
+* DGREMFieldStrengthObject
+* DGREMSpinConnectionObject
+* DGREMGeometryObject
+* DGREMNesterWittenObject
+* DGREMConstitutiveObject
+* DGREMFieldsObject
+* DGREMSparlingObject
+* DGREMMatterObject
+* DGREMChargeCurrentObject
+
+Phase 4 may consume these objects.
+
+Phase 4 may not recreate their contents.
+
+OWNERSHIP
+
+Create exactly:
+
+Mathematica/DGREMMaxwellSystem.wl
+Mathematica/DGREMConstraints.wl
+
+Create:
+
+Documentation/DGREM_Phase4_Report.md
+
+Do not create any other modules.
+
+Do not begin Phase 5.
+
+DO NOT CREATE:
+
+* DGREMVerification.wl
+* DGREMCodeGeneration.wl
+* DGREMVisualization.wl
+* DGREMNumerics.wl
+
+MAXWELL SYSTEM REQUIREMENTS
+
+Ownership:
+
+* Equation assembly
+* State-vector packaging
+* Flux packaging
+* Source packaging
+* Gauge packaging
+* Evolution metadata
+
+Not ownership:
+
+* E construction
+* B construction
+* D construction
+* H construction
+* Constitutive closure
+* Sparling construction
+* Charge construction
+* Matter construction
+
+Those belong to earlier phases.
+
+DGREMMaxwellSystem must assemble the evolution system from already-existing DGREM objects.
+
+The implementation must trace every quantity appearing in:
+
+(116)
+(120)
+(78)
+(89)
+(90)
+(121)
+
+back to a Phase 1–3 object.
+
+For every term used in a Phase 4 equation:
+
+Document:
+
+* source object
+* source key
+* frame
+* ownership module
+
+No quantity may be recreated if it already exists.
+
+CONSTRAINT REQUIREMENTS
+
+Ownership:
+
+* Constraint assembly
+* Constraint residual packaging
+* Constraint diagnostics
+
+Not ownership:
+
+* Magnetic field construction
+* Electric field construction
+* Vector-potential construction
+* Geometry reconstruction
+
+DGREMConstraints must consume existing DGREM objects only.
+
+Particular attention:
+
+Equation (117c)
+
+Before implementation:
+
+Verify from the frozen specification whether
+
+A^{î}{}_i
+
+is:
+
+* the tetrad spatial block
+  or
+* an independent vector potential quantity
+
+Do not assume.
+
+Do not infer.
+
+Trace the symbol to the mathematical definition.
+
+Document the result in the Phase 4 report.
+
+FRAME DISCIPLINE
+
+No new coordinate↔tetrad conversion utilities may be introduced.
+
+If frame conversion is required:
+
+Locate the authoritative implementation already present in Phases 1–3.
+
+Reuse it.
+
+Do not create:
+
+* toCoordUpper
+* toCoordLower
+* equivalent helper functions
+
+unless the frozen architecture explicitly assigns them to Phase 4.
+
+AUDIT REQUIREMENT
+
+Before writing any code:
+
+Construct a table containing every variable appearing in:
+
+(77)
+(78)
+(83)
+(89)
+(90)
+(116)
+(117)
+(119)
+(120)
+(121)
+Also we are building constrain equations and evolution equation blocks so no hardcoding any variable or equations read through the architecture to find ways to build evolution equations. 
+For each variable record:
+
+* owning module
+* object type
+* key name
+* frame
+* density weight
+
+Only after this ownership audit is complete may implementation begin.
+
+REPORT REQUIREMENTS
+
+DGREM_Phase4_Report.md must contain:
+
+* ownership audit
+* variable provenance table
+* dependency audit
+* frame audit
+* density-weight audit
+* equation-to-object mapping
+* architecture compliance audit
+* runtime verification commands
+* unresolved limitations
+* Phase 5 prerequisites
+
+KERNEL STATUS
+
+You do not have access to a Wolfram kernel.
+
+Do not claim runtime verification.
+
+Generate runtime commands only.
+
+STOP CONDITION
+
+Stop after:
+
+* DGREMMaxwellSystem.wl
+* DGREMConstraints.wl
+* DGREM_Phase4_Report.md
+
+Do not begin Phase 5.

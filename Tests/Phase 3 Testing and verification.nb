@@ -1,0 +1,3649 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 14.3' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[    126362,       3639]
+NotebookOptionsPosition[    122517,       3586]
+NotebookOutlinePosition[    122912,       3602]
+CellTagsIndexPosition[    122869,       3599]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+  "SetDirectory", "[", "\"\</Users/adarshmac/Projects/DGREM/Mathematica\>\"", 
+   "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "[", "\"\<DGREMCore.wl\>\"", "]"}], ";", 
+  RowBox[{"Get", "[", "\"\<DGREMMetric.wl\>\"", "]"}], ";", 
+  RowBox[{"Get", "[", "\"\<DGREMFoliation.wl\>\"", "]"}], ";", 
+  RowBox[{"Get", "[", "\"\<DGREMTetrad.wl\>\"", "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "[", "\"\<DGREMFieldStrength.wl\>\"", "]"}], ";", 
+  RowBox[{"Get", "[", "\"\<DGREMSpinConnection.wl\>\"", "]"}], ";", 
+  RowBox[{"Get", "[", "\"\<DGREMGeometry.wl\>\"", "]"}], ";", 
+  RowBox[{"Get", "[", "\"\<DGREMNesterWitten.wl\>\"", "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "[", "\"\<DGREMConstitutive.wl\>\"", "]"}], ";", 
+  RowBox[{"Get", "[", "\"\<DGREMFields.wl\>\"", "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"Get", "[", "\"\<DGREMSparling.wl\>\"", "]"}], ";", 
+   RowBox[{"Get", "[", "\"\<DGREMMatter.wl\>\"", "]"}], ";", 
+   RowBox[{"Get", "[", "\"\<DGREMCharges.wl\>\"", "]"}], ";"}], "\n", 
+  "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"--", 
+     RowBox[{"--", 
+      RowBox[{"--", 
+       RowBox[{"--", 
+        RowBox[{"--", "Schwarzschild"}]}]}]}]}], " ", 
+    RowBox[{
+     RowBox[{
+      RowBox[{
+       RowBox[{
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"static", ":", 
+            RowBox[{"tr", " ", "D"}]}], "=", "0"}], ")"}], "--"}], "--"}], 
+       "--"}], "--"}], "--"}]}], "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"met", "=", 
+   RowBox[{"DGREMMetric", "[", 
+    RowBox[{"\"\<Schwarzschild\>\"", ",", "\"\<Spherical\>\""}], "]"}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"fol", "=", 
+   RowBox[{"DGREMFoliation", "[", "met", "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"tet", "=", 
+   RowBox[{"DGREMTetrad", "[", 
+    RowBox[{"met", ",", "fol", ",", "\"\<Natural\>\""}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"fs", "=", 
+    RowBox[{"DGREMFieldStrength", "[", 
+     RowBox[{"met", ",", "fol", ",", "tet"}], "]"}]}], ";"}], 
+  "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{"con", "=", 
+   RowBox[{"DGREMConstitutiveFields", "[", 
+    RowBox[{"fs", ",", "tet"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"con", "[", "\"\<Route\>\"", "]"}], 
+  "                                   ", 
+  RowBox[{"(*", 
+   RowBox[{"expect", " ", "\"\<FromEB\>\""}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMConstitutiveInvariantCheck", "[", "con", "]"}], "           ", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"expect", " ", "TraceOK"}], "->", "True"}], ",", 
+    RowBox[{"DSymmetryOK", "->", "True"}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"FullSimplify", "[", 
+   RowBox[{
+    RowBox[{"Sum", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"con", "[", "\"\<D\>\"", "]"}], "[", 
+       RowBox[{"[", 
+        RowBox[{
+         RowBox[{"l", "+", "1"}], ",", "l"}], "]"}], "]"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"l", ",", "3"}], "}"}]}], "]"}], ",", 
+    RowBox[{"Assumptions", "->", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"Global`M", ">", "0"}], "&&", 
+       RowBox[{"Global`r", ">", 
+        RowBox[{"2", " ", "Global`M"}]}], "&&", 
+       RowBox[{"0", "<", "Global`theta", "<", "Pi"}]}], ")"}]}]}], "]"}], 
+  "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"expect", " ", "tr", " ", "D"}], "=", 
+    RowBox[{"0", " ", "for", " ", "the", " ", "static", " ", "case"}]}], 
+   "*)"}], "\n", "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"constitutive", " ", "closure", " ", "pair", " ", 
+     RowBox[{"(", "125", ")"}]}], ",", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"(", "127", ")"}], " ", "with", " ", "corrected"}], "+", 
+     RowBox[{"1", "/", "2"}]}]}], "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"pair", "=", 
+   RowBox[{"DGREMConstitutivePair", "[", "con", "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"pair", "[", "\"\<Coefficient127\>\"", "]"}], 
+  "                         ", 
+  RowBox[{"(*", 
+   RowBox[{"expect", " ", "\"\<+1/2 (corrected)\>\""}], "*)"}], "\n", 
+  "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{"gravito", "-", 
+    RowBox[{
+     RowBox[{"permittivity", "/", "permeability"}], " ", "kernels", " ", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"constant", " ", "tetrad"}], "-", 
+       RowBox[{"frame", " ", "rank"}], "-", "4"}], ")"}]}]}], "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"Dimensions", "[", 
+   RowBox[{"DGREMGravitoPermittivity", "[", "con", "]"}], "]"}], "      ", 
+  RowBox[{"(*", 
+   RowBox[{"expect", " ", 
+    RowBox[{"{", 
+     RowBox[{"3", ",", "3", ",", "3", ",", "3"}], "}"}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"Dimensions", "[", 
+   RowBox[{"DGREMGravitoPermeability", "[", "con", "]"}], "]"}], "      ", 
+  RowBox[{"(*", 
+   RowBox[{"expect", " ", 
+    RowBox[{"{", 
+     RowBox[{"3", ",", "3", ",", "3", ",", "3"}], "}"}]}], "*)"}], "\n", 
+  "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"--", 
+      RowBox[{"--", 
+       RowBox[{"--", 
+        RowBox[{"--", 
+         RowBox[{"--", "Field"}]}]}]}]}], " ", "bundle"}], "+", 
+    RowBox[{
+     RowBox[{
+      RowBox[{
+       RowBox[{
+        RowBox[{"algebra", "--"}], "--"}], "--"}], "--"}], "--"}]}], 
+   "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"flds", "=", 
+   RowBox[{"DGREMFields", "[", 
+    RowBox[{"fs", ",", "con", ",", 
+     RowBox[{"\"\<Invariants\>\"", "->", "True"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMFieldsInvariantCheck", "[", "flds", "]"}], "                ", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+     RowBox[{
+      RowBox[{
+       RowBox[{"expect", " ", "ShapesOK"}], "&"}], " ", "FrameConsistentOK"}],
+      "->", "True"}], ";", 
+    RowBox[{"ColonIsOperatorQ", "->", "False"}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"flds", "[", "\"\<DHRoute\>\"", "]"}], 
+  "                                ", 
+  RowBox[{"(*", 
+   RowBox[{"expect", " ", "\"\<FromEB\>\""}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMFieldBundle", "[", "flds", "]"}], 
+  "                          ", 
+  RowBox[{"(*", 
+   RowBox[{"the", " ", "four", " ", "4", "x3", " ", "blocks"}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMDot", "[", 
+   RowBox[{
+    RowBox[{"flds", "[", "\"\<E\>\"", "]"}], ",", 
+    RowBox[{"flds", "[", "\"\<D\>\"", "]"}]}], "]"}], "                 ", 
+  RowBox[{"(*", 
+   RowBox[{"scalar", " ", 
+    RowBox[{"E", ".", "D"}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMCross", "[", 
+   RowBox[{
+    RowBox[{"fol", "[", "\"\<Shift\>\"", "]"}], ",", 
+    RowBox[{"flds", "[", "\"\<B\>\"", "]"}]}], "]"}], "            ", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"beta", " ", "x", " ", 
+     RowBox[{"B", "^", 
+      RowBox[{"{", 
+       RowBox[{"alpha", "-", "hat"}], "}"}]}]}], ",", 
+    RowBox[{"a", " ", "4", "x3", " ", "block"}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMFieldInvariants", "[", "flds", "]"}], "                     ", 
+  RowBox[{"(*", 
+   RowBox[{
+   "EE", ",", "BB", ",", "DD", ",", "HH", ",", "ED", ",", "BH", ",", "EB", ",",
+     "L", ",", "Pontryagin"}], "*)"}], "\n", "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"substitute", " ", "the", " ", "Nester"}], "-", 
+     RowBox[{"Witten", " ", "u"}], "-", 
+     RowBox[{"route", " ", "D"}]}], ",", 
+    RowBox[{"H", " ", "for", " ", "comparison", " ", 
+     RowBox[{"(", 
+      RowBox[{"route", " ", "stays", " ", "distinguishable"}], ")"}]}]}], 
+   "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"nw", "=", 
+   RowBox[{"DGREMNesterWitten", "[", 
+    RowBox[{
+     RowBox[{"DGREMSpinConnection", "[", 
+      RowBox[{"tet", ",", "fs"}], "]"}], ",", "fol"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"fldsU", "=", 
+   RowBox[{"DGREMFields", "[", 
+    RowBox[{"fs", ",", "con", ",", 
+     RowBox[{"\"\<DHFrom\>\"", "->", "nw"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"fldsU", "[", "\"\<DHRoute\>\"", "]"}], 
+  "                               ", 
+  RowBox[{"(*", 
+   RowBox[{"expect", " ", "\"\<FromU\>\""}], "*)"}], "\n", 
+  "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"--", 
+     RowBox[{"--", 
+      RowBox[{"--", 
+       RowBox[{"--", 
+        RowBox[{"--", "FLRW"}]}]}]}]}], " ", 
+    RowBox[{
+     RowBox[{
+      RowBox[{
+       RowBox[{
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"non", "-", 
+            RowBox[{"static", ":", 
+             RowBox[{
+              RowBox[{"tr", " ", "D"}], "!=", "0"}]}]}], ",", 
+           RowBox[{"exercises", " ", "corrected", " ", 
+            RowBox[{"(", "127", ")"}]}]}], ")"}], "--"}], "--"}], "--"}], 
+      "--"}], "--"}]}], "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"metC", "=", 
+   RowBox[{"DGREMMetric", "[", 
+    RowBox[{"\"\<FLRW\>\"", ",", "\"\<Cartesian\>\""}], "]"}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"folC", "=", 
+   RowBox[{"DGREMFoliation", "[", "metC", "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"tetC", "=", 
+   RowBox[{"DGREMTetrad", "[", 
+    RowBox[{"metC", ",", "folC", ",", "\"\<Natural\>\""}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"fsC", "=", 
+   RowBox[{"DGREMFieldStrength", "[", 
+    RowBox[{"metC", ",", "folC", ",", "tetC"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"conC", "=", 
+   RowBox[{"DGREMConstitutiveFields", "[", 
+    RowBox[{"fsC", ",", "tetC"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMConstitutiveInvariantCheck", "[", "conC", "]"}], "          ", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"expect", " ", "TraceOK"}], "->", 
+    RowBox[{"True", " ", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"tr", " ", "D"}], "=", 
+       RowBox[{"2", " ", "tr", " ", "E", " ", "holds"}]}], ")"}]}]}], 
+   "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"FullSimplify", "[", 
+   RowBox[{"Sum", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"conC", "[", "\"\<D\>\"", "]"}], "[", 
+      RowBox[{"[", 
+       RowBox[{
+        RowBox[{"l", "+", "1"}], ",", "l"}], "]"}], "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"l", ",", "3"}], "}"}]}], "]"}], "]"}], " ", 
+  RowBox[{"(*", 
+   RowBox[{"tr", " ", "D", " ", 
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"may", " ", "be", " ", "nonzero"}], "->", 
+      RowBox[{"exercises", " ", "corrected", " ", "coefficient"}]}], ")"}]}], 
+   "*)"}], "\n", "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"--", 
+     RowBox[{"--", 
+      RowBox[{"--", 
+       RowBox[{"--", 
+        RowBox[{"--", "Source"}]}]}]}]}], " ", 
+    RowBox[{"layer", ":", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"Sparling", "/", "Matter"}], "/", "Charges"}], " ", 
+      RowBox[{
+       RowBox[{
+        RowBox[{
+         RowBox[{
+          RowBox[{
+           RowBox[{"(", "Schwarzschild", ")"}], "--"}], "--"}], "--"}], 
+        "--"}], "--"}]}]}]}], "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"sc", "=", 
+   RowBox[{"DGREMSpinConnection", "[", 
+    RowBox[{"tet", ",", "fs"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"nw", "=", 
+   RowBox[{"DGREMNesterWitten", "[", 
+    RowBox[{"sc", ",", "fol"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"spar", "=", 
+   RowBox[{"DGREMSparling", "[", 
+    RowBox[{"flds", ",", 
+     RowBox[{"\"\<Connection\>\"", "->", "sc"}], ",", 
+     RowBox[{"\"\<NesterWitten\>\"", "->", "nw"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"spar", "[", "\"\<Rho\>\"", "]"}], 
+  "                                    ", 
+  RowBox[{"(*", 
+   RowBox[{"gravitational", " ", "charge", " ", "density", " ", "rho_", 
+    RowBox[{"{", 
+     RowBox[{"alpha", "-", "hat"}], "}"}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"spar", "[", "\"\<S\>\"", "]"}], 
+  "                                      ", 
+  RowBox[{"(*", 
+   RowBox[{"gravitational", " ", "current", " ", 
+    RowBox[{"s", "^", 
+     RowBox[{"{", 
+      RowBox[{"i", "-", "hat"}], "}"}]}], "_", 
+    RowBox[{"{", 
+     RowBox[{"alpha", "-", "hat"}], "}"}], " ", 
+    RowBox[{"(", 
+     RowBox[{"4", "x3"}], ")"}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMSparlingInvariantCheck", "[", "spar", "]"}], "              ", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"stress", "-", 
+     RowBox[{"symmetry", " ", 
+      RowBox[{"(", 
+       RowBox[{"on", "-", "shell"}], ")"}]}]}], ";", 
+    RowBox[{
+     RowBox[{"QuadVsBilinear", "*", "residuals"}], "->", 
+     RowBox[{
+      RowBox[{"0", " ", "expected", " ", "on"}], "-", "shell"}]}]}], "*)"}], 
+  "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{"mat", "=", 
+   RowBox[{"DGREMMatterProjections", "[", 
+    RowBox[{
+     RowBox[{"DGREMVacuum", "[", "]"}], ",", "fol"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"mat", "[", "\"\<P\>\"", "]"}], 
+  "                                       ", 
+  RowBox[{"(*", 
+   RowBox[{"expect", " ", 
+    RowBox[{"{", 
+     RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], " ", 
+    RowBox[{"(", "vacuum", ")"}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMMatterConservation", "[", 
+   RowBox[{"mat", ",", "met", ",", "tet", ",", "sc"}], "]"}], "     ", 
+  RowBox[{"(*", 
+   RowBox[{"expect", " ", 
+    RowBox[{"{", 
+     RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], " ", 
+    RowBox[{"(", "vacuum", ")"}]}], "*)"}], "\[IndentingNewLine]"}], "\n", 
+ RowBox[{
+  RowBox[{"chg", "=", 
+   RowBox[{"DGREMCharges", "[", 
+    RowBox[{"spar", ",", "fol"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMChargesInvariantCheck", "[", "chg", "]"}], "                ", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+     RowBox[{
+      RowBox[{
+       RowBox[{"expect", " ", "UniformWeightRhoOK"}], "&"}], " ", 
+      "UniformWeightSOK"}], "->", "True"}], ";", 
+    RowBox[{"UsesIiObjectQ", "->", "False"}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMSpacetimeCharge", "[", "chg", "]"}], "                      ", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"q_", 
+     RowBox[{"{", 
+      RowBox[{"alpha", "-", "hat"}], "}"}]}], "=", 
+    RowBox[{
+     RowBox[{"Sqrt", "[", "gamma", "]"}], " ", "rho"}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMSpacetimeCurrent", "[", "chg", "]"}], "                     ", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"j_", 
+     RowBox[{"{", 
+      RowBox[{"alpha", "-", "hat"}], "}"}]}], "=", 
+    RowBox[{
+     RowBox[{"Sqrt", "[", "gamma", "]"}], " ", "s"}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMLorentzForce", "[", 
+   RowBox[{"flds", ",", "chg"}], "]"}], "                   ", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"diagnostic", " ", "F_", 
+     RowBox[{"{", 
+      RowBox[{"i", "-", "hat"}], "}"}]}], ";", 
+    RowBox[{"dominant", " ", "term", " ", "q_", 
+     RowBox[{"{", 
+      RowBox[{"0", "-", "hat"}], "}"}], " ", 
+     RowBox[{"E", "^", 
+      RowBox[{"{", 
+       RowBox[{"0", "-", "hat"}], "}"}]}], "_", 
+     RowBox[{"{", 
+      RowBox[{"i", "-", "hat"}], "}"}]}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMExchangeTerm", "[", 
+   RowBox[{"flds", ",", "mat"}], "]"}], "                   ", 
+  RowBox[{"(*", 
+   RowBox[{"expect", " ", 
+    RowBox[{"{", 
+     RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], " ", 
+    RowBox[{"(", "vacuum", ")"}]}], "*)"}], "\n", "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{"--", 
+    RowBox[{"--", 
+     RowBox[{"--", 
+      RowBox[{"--", 
+       RowBox[{"--", 
+        RowBox[{"Regression", ":", 
+         RowBox[{"Phase", " ", "2", " ", "baseline", " ", 
+          RowBox[{
+           RowBox[{
+            RowBox[{
+             RowBox[{
+              RowBox[{"unchanged", "--"}], "--"}], "--"}], "--"}], 
+           "--"}]}]}]}]}]}]}]}], "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"DGREMFieldStrengthInvariantCheck", "[", 
+   RowBox[{"fs", ",", "met", ",", "fol"}], "]"}], "                 ", 
+  RowBox[{"(*", 
+   RowBox[{"all", " ", "True"}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMSpinConnectionInvariantCheck", "[", 
+   RowBox[{"sc", ",", "tet", ",", "fs"}], "]"}], "                 ", 
+  RowBox[{"(*", 
+   RowBox[{"all", " ", "True"}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMGeometryInvariantCheck", "[", 
+   RowBox[{
+    RowBox[{"DGREMCurvatureForms", "[", 
+     RowBox[{"met", ",", "tet", ",", "sc"}], "]"}], ",", "met"}], "]"}], " ", 
+  
+  RowBox[{"(*", 
+   RowBox[{"TorsionFreeOK", " ", "True"}], "*)"}]}]}], "Input",
+ CellChangeTimes->{{3.990548845417725*^9, 3.990548858097888*^9}},
+ CellLabel->"In[1]:=",ExpressionUUID->"4837012d-7a9c-4d27-81ed-159a9cd1374a"],
+
+Cell[BoxData["\<\"FromEB\"\>"], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052282127*^9},
+ CellLabel->"Out[11]=",ExpressionUUID->"7006b2cf-ce60-4b45-bef4-84d13c6fab18"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"TraceResidual\"\>", "\[Rule]", "0"}], ",", 
+   RowBox[{"\<\"TraceOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"DSymmetryResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], ",", 
+   RowBox[{"\<\"DSymmetryOK\"\>", "\[Rule]", "True"}]}], 
+  "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.9905490523483057`*^9},
+ CellLabel->"Out[12]=",ExpressionUUID->"3ab025aa-15f7-4d31-b736-c1309477c3a9"],
+
+Cell[BoxData["0"], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.9905490523494596`*^9},
+ CellLabel->"Out[13]=",ExpressionUUID->"ecfdb23e-e6ea-4a04-a93e-976c667abb4a"],
+
+Cell[BoxData["\<\"+1/2 (corrected)\"\>"], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.9905490523503513`*^9},
+ CellLabel->"Out[15]=",ExpressionUUID->"b70af371-8f2a-4bae-b3ba-b6101e8d3bb6"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"3", ",", "3", ",", "3", ",", "3"}], "}"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052351274*^9},
+ CellLabel->"Out[16]=",ExpressionUUID->"6bd11d32-d4f2-4ff1-8982-811086a36ff6"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"3", ",", "3", ",", "3", ",", "3"}], "}"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.9905490523521347`*^9},
+ CellLabel->"Out[17]=",ExpressionUUID->"6b7756d0-6e78-458a-95e7-ad6d4edd479e"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"ShapesOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"FrameTag\"\>", "\[Rule]", "\<\"Tetrad\"\>"}], ",", 
+   RowBox[{"\<\"FrameConsistentOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"ColonIsOperatorQ\"\>", "\[Rule]", "False"}]}], 
+  "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.99054905235303*^9},
+ CellLabel->"Out[19]=",ExpressionUUID->"d8076c80-ada8-458f-b0f8-d64d1f9e87cd"],
+
+Cell[BoxData["\<\"FromEB\"\>"], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052353977*^9},
+ CellLabel->"Out[20]=",ExpressionUUID->"8191fdd6-867e-4b0d-a078-c12fadcee51a"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"E\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        FractionBox[
+         RowBox[{"M", " ", 
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+         SuperscriptBox["r", "2"]], ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], ",", 
+   RowBox[{"\<\"B\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", 
+        RowBox[{"-", 
+         FractionBox["1", 
+          RowBox[{
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"-", 
+         FractionBox[
+          RowBox[{
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+           SqrtBox[
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]], " ", 
+           RowBox[{"Cot", "[", "theta", "]"}]}], "r"]}], ",", 
+        FractionBox[
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"2", "-", 
+            FractionBox[
+             RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+         RowBox[{"2", " ", "r"}]], ",", "0"}], "}"}]}], "}"}]}], ",", 
+   RowBox[{"\<\"D\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{
+         FractionBox["1", 
+          RowBox[{
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+         FractionBox[
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{"2", "-", 
+             FractionBox[
+              RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+          RowBox[{"2", " ", "r"}]]}], ",", 
+        FractionBox[
+         RowBox[{
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+          SqrtBox[
+           RowBox[{"1", "-", 
+            FractionBox[
+             RowBox[{"2", " ", "M"}], "r"]}]], " ", 
+          RowBox[{"Cot", "[", "theta", "]"}]}], "r"], ",", "0"}], "}"}], ",", 
+      
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], ",", 
+   RowBox[{"\<\"H\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", 
+        FractionBox[
+         RowBox[{
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+          SqrtBox[
+           RowBox[{"1", "-", 
+            FractionBox[
+             RowBox[{"2", " ", "M"}], "r"]}]], " ", 
+          RowBox[{"Cot", "[", "theta", "]"}]}], "r"]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", 
+        RowBox[{
+         RowBox[{"-", 
+          FractionBox[
+           RowBox[{"M", " ", 
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+           SuperscriptBox["r", "2"]]}], "-", 
+         FractionBox[
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{"2", "-", 
+             FractionBox[
+              RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+          RowBox[{"2", " ", "r"}]]}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        RowBox[{
+         FractionBox[
+          RowBox[{"M", " ", 
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+          SuperscriptBox["r", "2"]], "+", 
+         FractionBox["1", 
+          RowBox[{
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ",", "0"}], 
+       "}"}]}], "}"}]}]}], "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052355311*^9},
+ CellLabel->"Out[21]=",ExpressionUUID->"a0be12f2-8781-459b-898b-b83d68d79274"],
+
+Cell[BoxData[
+ FractionBox[
+  RowBox[{"M", " ", 
+   SqrtBox[
+    FractionBox["1", 
+     RowBox[{"1", "-", 
+      FractionBox[
+       RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+   RowBox[{"(", 
+    RowBox[{
+     FractionBox["1", 
+      RowBox[{
+       SqrtBox[
+        FractionBox["1", 
+         RowBox[{"1", "-", 
+          FractionBox[
+           RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+     FractionBox[
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{"2", "-", 
+         FractionBox[
+          RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+       SqrtBox[
+        FractionBox["1", 
+         RowBox[{"1", "-", 
+          FractionBox[
+           RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+      RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+  SuperscriptBox["r", "2"]]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052356709*^9},
+ CellLabel->"Out[22]=",ExpressionUUID->"18ddfde2-107d-4d27-b57a-0d06489134a9"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052357594*^9},
+ CellLabel->"Out[23]=",ExpressionUUID->"d0b26fa4-a609-4b46-9d48-656fb065c2f6"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"EE\"\>", "\[Rule]", 
+    FractionBox[
+     SuperscriptBox["M", "2"], 
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{"1", "-", 
+        FractionBox[
+         RowBox[{"2", " ", "M"}], "r"]}], ")"}], " ", 
+      SuperscriptBox["r", "4"]}]]}], ",", 
+   RowBox[{"\<\"BB\"\>", "\[Rule]", 
+    RowBox[{
+     FractionBox[
+      SuperscriptBox[
+       RowBox[{"(", 
+        RowBox[{"2", "-", 
+         FractionBox[
+          RowBox[{"4", " ", "M"}], "r"]}], ")"}], "2"], 
+      RowBox[{"4", " ", 
+       RowBox[{"(", 
+        RowBox[{"1", "-", 
+         FractionBox[
+          RowBox[{"2", " ", "M"}], "r"]}], ")"}], " ", 
+       SuperscriptBox["r", "2"]}]], "+", 
+     FractionBox[
+      RowBox[{"1", "-", 
+       FractionBox[
+        RowBox[{"2", " ", "M"}], "r"]}], 
+      SuperscriptBox["r", "2"]], "+", 
+     FractionBox[
+      SuperscriptBox[
+       RowBox[{"Cot", "[", "theta", "]"}], "2"], 
+      SuperscriptBox["r", "2"]]}]}], ",", 
+   RowBox[{"\<\"DD\"\>", "\[Rule]", 
+    RowBox[{
+     SuperscriptBox[
+      RowBox[{"(", 
+       RowBox[{
+        FractionBox["1", 
+         RowBox[{
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+        FractionBox[
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"2", "-", 
+            FractionBox[
+             RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+         RowBox[{"2", " ", "r"}]]}], ")"}], "2"], "+", 
+     FractionBox[
+      SuperscriptBox[
+       RowBox[{"Cot", "[", "theta", "]"}], "2"], 
+      SuperscriptBox["r", "2"]]}]}], ",", 
+   RowBox[{"\<\"HH\"\>", "\[Rule]", 
+    RowBox[{
+     SuperscriptBox[
+      RowBox[{"(", 
+       RowBox[{
+        FractionBox[
+         RowBox[{"M", " ", 
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+         SuperscriptBox["r", "2"]], "+", 
+        FractionBox["1", 
+         RowBox[{
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}], "2"], "+", 
+     SuperscriptBox[
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"-", 
+         FractionBox[
+          RowBox[{"M", " ", 
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+          SuperscriptBox["r", "2"]]}], "-", 
+        FractionBox[
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"2", "-", 
+            FractionBox[
+             RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+         RowBox[{"2", " ", "r"}]]}], ")"}], "2"], "+", 
+     FractionBox[
+      SuperscriptBox[
+       RowBox[{"Cot", "[", "theta", "]"}], "2"], 
+      SuperscriptBox["r", "2"]]}]}], ",", 
+   RowBox[{"\<\"ED\"\>", "\[Rule]", 
+    FractionBox[
+     RowBox[{"M", " ", 
+      SqrtBox[
+       FractionBox["1", 
+        RowBox[{"1", "-", 
+         FractionBox[
+          RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+      RowBox[{"(", 
+       RowBox[{
+        FractionBox["1", 
+         RowBox[{
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+        FractionBox[
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"2", "-", 
+            FractionBox[
+             RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+         RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+     SuperscriptBox["r", "2"]]}], ",", 
+   RowBox[{"\<\"BH\"\>", "\[Rule]", 
+    RowBox[{
+     FractionBox[
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{"2", "-", 
+         FractionBox[
+          RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+       SqrtBox[
+        FractionBox["1", 
+         RowBox[{"1", "-", 
+          FractionBox[
+           RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+       RowBox[{"(", 
+        RowBox[{
+         FractionBox[
+          RowBox[{"M", " ", 
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+          SuperscriptBox["r", "2"]], "+", 
+         FractionBox["1", 
+          RowBox[{
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+      RowBox[{"2", " ", "r"}]], "-", 
+     FractionBox[
+      RowBox[{
+       RowBox[{"-", 
+        FractionBox[
+         RowBox[{"M", " ", 
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+         SuperscriptBox["r", "2"]]}], "-", 
+       FractionBox[
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"2", "-", 
+           FractionBox[
+            RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+         SqrtBox[
+          FractionBox["1", 
+           RowBox[{"1", "-", 
+            FractionBox[
+             RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+        RowBox[{"2", " ", "r"}]]}], 
+      RowBox[{
+       SqrtBox[
+        FractionBox["1", 
+         RowBox[{"1", "-", 
+          FractionBox[
+           RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}]}], ",", 
+   RowBox[{"\<\"EB\"\>", "\[Rule]", "0"}], ",", 
+   RowBox[{"\<\"L\"\>", "\[Rule]", 
+    RowBox[{
+     FractionBox[
+      SuperscriptBox["M", "2"], 
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{"1", "-", 
+         FractionBox[
+          RowBox[{"2", " ", "M"}], "r"]}], ")"}], " ", 
+       SuperscriptBox["r", "4"]}]], "-", 
+     FractionBox[
+      SuperscriptBox[
+       RowBox[{"(", 
+        RowBox[{"2", "-", 
+         FractionBox[
+          RowBox[{"4", " ", "M"}], "r"]}], ")"}], "2"], 
+      RowBox[{"4", " ", 
+       RowBox[{"(", 
+        RowBox[{"1", "-", 
+         FractionBox[
+          RowBox[{"2", " ", "M"}], "r"]}], ")"}], " ", 
+       SuperscriptBox["r", "2"]}]], "-", 
+     FractionBox[
+      RowBox[{"1", "-", 
+       FractionBox[
+        RowBox[{"2", " ", "M"}], "r"]}], 
+      SuperscriptBox["r", "2"]], "-", 
+     FractionBox[
+      SuperscriptBox[
+       RowBox[{"Cot", "[", "theta", "]"}], "2"], 
+      SuperscriptBox["r", "2"]]}]}], ",", 
+   RowBox[{"\<\"Pontryagin\"\>", "\[Rule]", "0"}]}], 
+  "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.9905490523589497`*^9},
+ CellLabel->"Out[24]=",ExpressionUUID->"0e876251-94b1-4bad-a8ce-209a75d9def8"],
+
+Cell[BoxData["\<\"FromU\"\>"], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052409562*^9},
+ CellLabel->"Out[27]=",ExpressionUUID->"da7e7529-b208-497f-885d-43d45d481187"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"TraceResidual\"\>", "\[Rule]", "0"}], ",", 
+   RowBox[{"\<\"TraceOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"DSymmetryResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], ",", 
+   RowBox[{"\<\"DSymmetryOK\"\>", "\[Rule]", "True"}]}], 
+  "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.9905490524400063`*^9},
+ CellLabel->"Out[33]=",ExpressionUUID->"3a06df53-19ae-48e2-9ac8-f5013abbdf6f"],
+
+Cell[BoxData[
+ RowBox[{"-", 
+  FractionBox[
+   RowBox[{"6", " ", 
+    RowBox[{
+     SuperscriptBox["a", "\[Prime]",
+      MultilineFunction->None], "[", "t", "]"}]}], 
+   RowBox[{"a", "[", "t", "]"}]]}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.9905490524480963`*^9},
+ CellLabel->"Out[34]=",ExpressionUUID->"942d572a-fb6e-4861-b04a-fd42bf0ac0e0"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{
+    FractionBox["1", "2"], " ", 
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"-", 
+       FractionBox[
+        RowBox[{"M", " ", 
+         SqrtBox[
+          FractionBox["1", 
+           RowBox[{"1", "-", 
+            FractionBox[
+             RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+         RowBox[{"(", 
+          RowBox[{
+           FractionBox["1", 
+            RowBox[{
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+           FractionBox[
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"2", "-", 
+               FractionBox[
+                RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+            RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+        SuperscriptBox["r", "2"]]}], "-", 
+      FractionBox[
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{"2", "-", 
+          FractionBox[
+           RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+        SqrtBox[
+         FractionBox["1", 
+          RowBox[{"1", "-", 
+           FractionBox[
+            RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+        RowBox[{"(", 
+         RowBox[{
+          FractionBox[
+           RowBox[{"M", " ", 
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+           SuperscriptBox["r", "2"]], "+", 
+          FractionBox["1", 
+           RowBox[{
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+       RowBox[{"2", " ", "r"}]], "+", 
+      FractionBox[
+       RowBox[{
+        RowBox[{"-", 
+         FractionBox[
+          RowBox[{"M", " ", 
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+          SuperscriptBox["r", "2"]]}], "-", 
+        FractionBox[
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"2", "-", 
+            FractionBox[
+             RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+         RowBox[{"2", " ", "r"}]]}], 
+       RowBox[{
+        SqrtBox[
+         FractionBox["1", 
+          RowBox[{"1", "-", 
+           FractionBox[
+            RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], ",", 
+   "0", ",", "0", ",", "0"}], "}"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052501334*^9},
+ CellLabel->"Out[38]=",ExpressionUUID->"82d88870-3803-49f4-8045-d02c690f7396"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{
+      RowBox[{
+       FractionBox["1", "2"], " ", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"-", 
+          FractionBox[
+           RowBox[{"M", " ", 
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              FractionBox["1", 
+               RowBox[{
+                SqrtBox[
+                 FractionBox["1", 
+                  RowBox[{"1", "-", 
+                   FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+              FractionBox[
+               RowBox[{
+                RowBox[{"(", 
+                 RowBox[{"2", "-", 
+                  FractionBox[
+                   RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+                SqrtBox[
+                 FractionBox["1", 
+                  RowBox[{"1", "-", 
+                   FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+               RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+           SuperscriptBox["r", "2"]]}], "-", 
+         FractionBox[
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{"2", "-", 
+             FractionBox[
+              RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+           RowBox[{"(", 
+            RowBox[{
+             FractionBox[
+              RowBox[{"M", " ", 
+               SqrtBox[
+                FractionBox["1", 
+                 RowBox[{"1", "-", 
+                  FractionBox[
+                   RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+              SuperscriptBox["r", "2"]], "+", 
+             FractionBox["1", 
+              RowBox[{
+               SqrtBox[
+                FractionBox["1", 
+                 RowBox[{"1", "-", 
+                  FractionBox[
+                   RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+          
+          RowBox[{"2", " ", "r"}]], "+", 
+         FractionBox[
+          RowBox[{
+           RowBox[{"-", 
+            FractionBox[
+             RowBox[{"M", " ", 
+              SqrtBox[
+               FractionBox["1", 
+                RowBox[{"1", "-", 
+                 FractionBox[
+                  RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+             SuperscriptBox["r", "2"]]}], "-", 
+           FractionBox[
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"2", "-", 
+               FractionBox[
+                RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+            RowBox[{"2", " ", "r"}]]}], 
+          RowBox[{
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], "+", 
+      FractionBox[
+       RowBox[{"M", " ", 
+        SqrtBox[
+         FractionBox["1", 
+          RowBox[{"1", "-", 
+           FractionBox[
+            RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+        RowBox[{"(", 
+         RowBox[{
+          FractionBox["1", 
+           RowBox[{
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+          FractionBox[
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"2", "-", 
+              FractionBox[
+               RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+           RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+       SuperscriptBox["r", "2"]]}], ",", 
+     FractionBox[
+      RowBox[{"M", " ", 
+       RowBox[{"Cot", "[", "theta", "]"}]}], 
+      RowBox[{
+       SqrtBox[
+        RowBox[{"1", "-", 
+         FractionBox[
+          RowBox[{"2", " ", "M"}], "r"]}]], " ", 
+       SuperscriptBox["r", "3"]}]], ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"-", 
+      FractionBox[
+       RowBox[{
+        SqrtBox[
+         FractionBox["1", 
+          RowBox[{"1", "-", 
+           FractionBox[
+            RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+        SqrtBox[
+         RowBox[{"1", "-", 
+          FractionBox[
+           RowBox[{"2", " ", "M"}], "r"]}]], " ", 
+        RowBox[{"(", 
+         RowBox[{
+          FractionBox[
+           RowBox[{"M", " ", 
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+           SuperscriptBox["r", "2"]], "+", 
+          FractionBox["1", 
+           RowBox[{
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}], " ", 
+        
+        RowBox[{"Cot", "[", "theta", "]"}]}], "r"]}], ",", 
+     RowBox[{
+      RowBox[{
+       FractionBox["1", "2"], " ", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"-", 
+          FractionBox[
+           RowBox[{"M", " ", 
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              FractionBox["1", 
+               RowBox[{
+                SqrtBox[
+                 FractionBox["1", 
+                  RowBox[{"1", "-", 
+                   FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+              FractionBox[
+               RowBox[{
+                RowBox[{"(", 
+                 RowBox[{"2", "-", 
+                  FractionBox[
+                   RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+                SqrtBox[
+                 FractionBox["1", 
+                  RowBox[{"1", "-", 
+                   FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+               RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+           SuperscriptBox["r", "2"]]}], "-", 
+         FractionBox[
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{"2", "-", 
+             FractionBox[
+              RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+           RowBox[{"(", 
+            RowBox[{
+             FractionBox[
+              RowBox[{"M", " ", 
+               SqrtBox[
+                FractionBox["1", 
+                 RowBox[{"1", "-", 
+                  FractionBox[
+                   RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+              SuperscriptBox["r", "2"]], "+", 
+             FractionBox["1", 
+              RowBox[{
+               SqrtBox[
+                FractionBox["1", 
+                 RowBox[{"1", "-", 
+                  FractionBox[
+                   RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+          
+          RowBox[{"2", " ", "r"}]], "+", 
+         FractionBox[
+          RowBox[{
+           RowBox[{"-", 
+            FractionBox[
+             RowBox[{"M", " ", 
+              SqrtBox[
+               FractionBox["1", 
+                RowBox[{"1", "-", 
+                 FractionBox[
+                  RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+             SuperscriptBox["r", "2"]]}], "-", 
+           FractionBox[
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"2", "-", 
+               FractionBox[
+                RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+            RowBox[{"2", " ", "r"}]]}], 
+          RowBox[{
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], "+", 
+      FractionBox[
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{"2", "-", 
+          FractionBox[
+           RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+        SqrtBox[
+         FractionBox["1", 
+          RowBox[{"1", "-", 
+           FractionBox[
+            RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+        RowBox[{"(", 
+         RowBox[{
+          FractionBox[
+           RowBox[{"M", " ", 
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+           SuperscriptBox["r", "2"]], "+", 
+          FractionBox["1", 
+           RowBox[{
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+       RowBox[{"2", " ", "r"}]]}], ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", 
+     RowBox[{
+      RowBox[{
+       FractionBox["1", "2"], " ", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"-", 
+          FractionBox[
+           RowBox[{"M", " ", 
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              FractionBox["1", 
+               RowBox[{
+                SqrtBox[
+                 FractionBox["1", 
+                  RowBox[{"1", "-", 
+                   FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+              FractionBox[
+               RowBox[{
+                RowBox[{"(", 
+                 RowBox[{"2", "-", 
+                  FractionBox[
+                   RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+                SqrtBox[
+                 FractionBox["1", 
+                  RowBox[{"1", "-", 
+                   FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+               RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+           SuperscriptBox["r", "2"]]}], "-", 
+         FractionBox[
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{"2", "-", 
+             FractionBox[
+              RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+           RowBox[{"(", 
+            RowBox[{
+             FractionBox[
+              RowBox[{"M", " ", 
+               SqrtBox[
+                FractionBox["1", 
+                 RowBox[{"1", "-", 
+                  FractionBox[
+                   RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+              SuperscriptBox["r", "2"]], "+", 
+             FractionBox["1", 
+              RowBox[{
+               SqrtBox[
+                FractionBox["1", 
+                 RowBox[{"1", "-", 
+                  FractionBox[
+                   RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+          
+          RowBox[{"2", " ", "r"}]], "+", 
+         FractionBox[
+          RowBox[{
+           RowBox[{"-", 
+            FractionBox[
+             RowBox[{"M", " ", 
+              SqrtBox[
+               FractionBox["1", 
+                RowBox[{"1", "-", 
+                 FractionBox[
+                  RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+             SuperscriptBox["r", "2"]]}], "-", 
+           FractionBox[
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"2", "-", 
+               FractionBox[
+                RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+            RowBox[{"2", " ", "r"}]]}], 
+          RowBox[{
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], "-", 
+      FractionBox[
+       RowBox[{
+        RowBox[{"-", 
+         FractionBox[
+          RowBox[{"M", " ", 
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+          SuperscriptBox["r", "2"]]}], "-", 
+        FractionBox[
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"2", "-", 
+            FractionBox[
+             RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+         RowBox[{"2", " ", "r"}]]}], 
+       RowBox[{
+        SqrtBox[
+         FractionBox["1", 
+          RowBox[{"1", "-", 
+           FractionBox[
+            RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}]}], "}"}]}], 
+  "}"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052503508*^9},
+ CellLabel->"Out[39]=",ExpressionUUID->"cec586f5-f561-46c3-b9de-5ffd948a2b45"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"StressSymmetryResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        FractionBox[
+         RowBox[{"Cot", "[", "theta", "]"}], 
+         SqrtBox[
+          RowBox[{
+           SuperscriptBox["r", "3"], " ", 
+           RowBox[{"(", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"-", "2"}], " ", "M"}], "+", "r"}], ")"}]}]]], ",", 
+        "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"-", 
+         FractionBox[
+          RowBox[{"Cot", "[", "theta", "]"}], 
+          SqrtBox[
+           RowBox[{
+            SuperscriptBox["r", "3"], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"-", "2"}], " ", "M"}], "+", "r"}], ")"}]}]]]}], ",", 
+        "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], ",", 
+   RowBox[{"\<\"StressSymmetryNote\"\>", 
+    "\[Rule]", "\<\"vanishes ONLY on constraint-satisfying (on-shell) data, \
+C1; not asserted\"\>"}], ",", 
+   RowBox[{"\<\"DHRoute\"\>", "\[Rule]", "\<\"FromEB\"\>"}], ",", 
+   RowBox[{"\<\"QuadVsBilinearRhoResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      FractionBox[
+       RowBox[{"2", " ", "M"}], 
+       SuperscriptBox["r", "3"]], ",", "0", ",", "0", ",", "0"}], "}"}]}], ",", 
+   RowBox[{"\<\"QuadVsBilinearSResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"-", 
+         FractionBox[
+          RowBox[{"2", " ", "M"}], 
+          SuperscriptBox["r", "3"]]}], ",", 
+        RowBox[{"-", 
+         FractionBox[
+          RowBox[{"2", " ", "M", " ", 
+           RowBox[{"Cot", "[", "theta", "]"}]}], 
+          SqrtBox[
+           RowBox[{
+            SuperscriptBox["r", "5"], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"-", "2"}], " ", "M"}], "+", "r"}], ")"}]}]]]}], ",", 
+        "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        FractionBox[
+         RowBox[{"2", " ", "M"}], 
+         SuperscriptBox["r", "3"]], ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", 
+        FractionBox[
+         RowBox[{"2", " ", "M"}], 
+         SuperscriptBox["r", "3"]]}], "}"}]}], "}"}]}], ",", 
+   RowBox[{"\<\"QuadVsBilinearRhoOK\"\>", 
+    "\[Rule]", "\<\"NotApplicable: \[Omega]-quadratic (133) uses the FromU \
+\[Star]u; equality with the field-bilinear (134)-(137) holds only with \
+route-consistent (FromU) D,H on the constraint surface (O22 \[Section]V \
+D)\"\>"}], ",", 
+   RowBox[{"\<\"QuadVsBilinearSOK\"\>", 
+    "\[Rule]", "\<\"NotApplicable: see QuadVsBilinearRhoOK\"\>"}], ",", 
+   RowBox[{"\<\"QuadVsBilinearNote\"\>", 
+    "\[Rule]", "\<\"(133)-projection = (134)-(137) is an on-shell constraint, \
+not an off-shell identity; asserted (True/False) only when DHRoute=FromU, \
+else NotApplicable\"\>"}]}], "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052585775*^9},
+ CellLabel->"Out[40]=",ExpressionUUID->"f4959244-6e76-4ed6-9599-a2fe00324740"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052589362*^9},
+ CellLabel->"Out[42]=",ExpressionUUID->"51755707-d5fa-4ef8-a4e1-ad9dea121ecf"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052590251*^9},
+ CellLabel->"Out[43]=",ExpressionUUID->"6b3c97ee-0911-465c-92c8-e6b4c3c6443e"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"UniformWeightRhoResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], ",", 
+   RowBox[{"\<\"UniformWeightRhoOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"UniformWeightSResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], "}"}]}], ",", 
+   RowBox[{"\<\"UniformWeightSOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"UsesIiObjectQ\"\>", "\[Rule]", "False"}]}], 
+  "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052599675*^9},
+ CellLabel->"Out[45]=",ExpressionUUID->"f1c38d17-701c-4cae-8640-01bc3b55f6bd"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{
+    FractionBox["1", "2"], " ", 
+    SqrtBox[
+     FractionBox["1", 
+      RowBox[{"1", "-", 
+       FractionBox[
+        RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"-", 
+       FractionBox[
+        RowBox[{"M", " ", 
+         SqrtBox[
+          FractionBox["1", 
+           RowBox[{"1", "-", 
+            FractionBox[
+             RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+         RowBox[{"(", 
+          RowBox[{
+           FractionBox["1", 
+            RowBox[{
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+           FractionBox[
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"2", "-", 
+               FractionBox[
+                RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+            RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+        SuperscriptBox["r", "2"]]}], "-", 
+      FractionBox[
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{"2", "-", 
+          FractionBox[
+           RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+        SqrtBox[
+         FractionBox["1", 
+          RowBox[{"1", "-", 
+           FractionBox[
+            RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+        RowBox[{"(", 
+         RowBox[{
+          FractionBox[
+           RowBox[{"M", " ", 
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+           SuperscriptBox["r", "2"]], "+", 
+          FractionBox["1", 
+           RowBox[{
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+       RowBox[{"2", " ", "r"}]], "+", 
+      FractionBox[
+       RowBox[{
+        RowBox[{"-", 
+         FractionBox[
+          RowBox[{"M", " ", 
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+          SuperscriptBox["r", "2"]]}], "-", 
+        FractionBox[
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"2", "-", 
+            FractionBox[
+             RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+         RowBox[{"2", " ", "r"}]]}], 
+       RowBox[{
+        SqrtBox[
+         FractionBox["1", 
+          RowBox[{"1", "-", 
+           FractionBox[
+            RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}], " ", 
+    SuperscriptBox["r", "2"], " ", 
+    RowBox[{"Sin", "[", "theta", "]"}]}], ",", "0", ",", "0", ",", "0"}], 
+  "}"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.9905490526010637`*^9},
+ CellLabel->"Out[46]=",ExpressionUUID->"8d344895-b6f0-4889-8f6a-c344ae612729"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{
+         FractionBox["1", "2"], " ", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"-", 
+            FractionBox[
+             RowBox[{"M", " ", 
+              SqrtBox[
+               FractionBox["1", 
+                RowBox[{"1", "-", 
+                 FractionBox[
+                  RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+              RowBox[{"(", 
+               RowBox[{
+                FractionBox["1", 
+                 RowBox[{
+                  SqrtBox[
+                   FractionBox["1", 
+                    RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+                FractionBox[
+                 RowBox[{
+                  RowBox[{"(", 
+                   RowBox[{"2", "-", 
+                    FractionBox[
+                    RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+                  SqrtBox[
+                   FractionBox["1", 
+                    RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+                 RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+             SuperscriptBox["r", "2"]]}], "-", 
+           FractionBox[
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"2", "-", 
+               FractionBox[
+                RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox[
+                RowBox[{"M", " ", 
+                 SqrtBox[
+                  FractionBox["1", 
+                   RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+                SuperscriptBox["r", "2"]], "+", 
+               FractionBox["1", 
+                RowBox[{
+                 SqrtBox[
+                  FractionBox["1", 
+                   RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+            RowBox[{"2", " ", "r"}]], "+", 
+           FractionBox[
+            RowBox[{
+             RowBox[{"-", 
+              FractionBox[
+               RowBox[{"M", " ", 
+                SqrtBox[
+                 FractionBox["1", 
+                  RowBox[{"1", "-", 
+                   FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+               SuperscriptBox["r", "2"]]}], "-", 
+             FractionBox[
+              RowBox[{
+               RowBox[{"(", 
+                RowBox[{"2", "-", 
+                 FractionBox[
+                  RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+               SqrtBox[
+                FractionBox["1", 
+                 RowBox[{"1", "-", 
+                  FractionBox[
+                   RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+              RowBox[{"2", " ", "r"}]]}], 
+            RowBox[{
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], "+", 
+        FractionBox[
+         RowBox[{"M", " ", 
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+          RowBox[{"(", 
+           RowBox[{
+            FractionBox["1", 
+             RowBox[{
+              SqrtBox[
+               FractionBox["1", 
+                RowBox[{"1", "-", 
+                 FractionBox[
+                  RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+            FractionBox[
+             RowBox[{
+              RowBox[{"(", 
+               RowBox[{"2", "-", 
+                FractionBox[
+                 RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+              SqrtBox[
+               FractionBox["1", 
+                RowBox[{"1", "-", 
+                 FractionBox[
+                  RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+             RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+         SuperscriptBox["r", "2"]]}], ")"}], " ", 
+      SqrtBox[
+       FractionBox["1", 
+        RowBox[{"1", "-", 
+         FractionBox[
+          RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+      SuperscriptBox["r", "2"], " ", 
+      RowBox[{"Sin", "[", "theta", "]"}]}], ",", 
+     FractionBox[
+      RowBox[{"M", " ", 
+       SqrtBox[
+        FractionBox["1", 
+         RowBox[{"1", "-", 
+          FractionBox[
+           RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+       RowBox[{"Cos", "[", "theta", "]"}]}], 
+      RowBox[{
+       SqrtBox[
+        RowBox[{"1", "-", 
+         FractionBox[
+          RowBox[{"2", " ", "M"}], "r"]}]], " ", "r"}]], ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"-", 
+      FractionBox[
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{
+          FractionBox[
+           RowBox[{"M", " ", 
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+           SuperscriptBox["r", "2"]], "+", 
+          FractionBox["1", 
+           RowBox[{
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}], " ", 
+        "r", " ", 
+        RowBox[{"Cos", "[", "theta", "]"}]}], 
+       SqrtBox[
+        RowBox[{"1", "-", 
+         FractionBox[
+          RowBox[{"2", " ", "M"}], "r"]}]]]}], ",", 
+     RowBox[{
+      SqrtBox[
+       FractionBox["1", 
+        RowBox[{"1", "-", 
+         FractionBox[
+          RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{
+         FractionBox["1", "2"], " ", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"-", 
+            FractionBox[
+             RowBox[{"M", " ", 
+              SqrtBox[
+               FractionBox["1", 
+                RowBox[{"1", "-", 
+                 FractionBox[
+                  RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+              RowBox[{"(", 
+               RowBox[{
+                FractionBox["1", 
+                 RowBox[{
+                  SqrtBox[
+                   FractionBox["1", 
+                    RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+                FractionBox[
+                 RowBox[{
+                  RowBox[{"(", 
+                   RowBox[{"2", "-", 
+                    FractionBox[
+                    RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+                  SqrtBox[
+                   FractionBox["1", 
+                    RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+                 RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+             SuperscriptBox["r", "2"]]}], "-", 
+           FractionBox[
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"2", "-", 
+               FractionBox[
+                RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox[
+                RowBox[{"M", " ", 
+                 SqrtBox[
+                  FractionBox["1", 
+                   RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+                SuperscriptBox["r", "2"]], "+", 
+               FractionBox["1", 
+                RowBox[{
+                 SqrtBox[
+                  FractionBox["1", 
+                   RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+            RowBox[{"2", " ", "r"}]], "+", 
+           FractionBox[
+            RowBox[{
+             RowBox[{"-", 
+              FractionBox[
+               RowBox[{"M", " ", 
+                SqrtBox[
+                 FractionBox["1", 
+                  RowBox[{"1", "-", 
+                   FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+               SuperscriptBox["r", "2"]]}], "-", 
+             FractionBox[
+              RowBox[{
+               RowBox[{"(", 
+                RowBox[{"2", "-", 
+                 FractionBox[
+                  RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+               SqrtBox[
+                FractionBox["1", 
+                 RowBox[{"1", "-", 
+                  FractionBox[
+                   RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+              RowBox[{"2", " ", "r"}]]}], 
+            RowBox[{
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], "+", 
+        FractionBox[
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"2", "-", 
+            FractionBox[
+             RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+          RowBox[{"(", 
+           RowBox[{
+            FractionBox[
+             RowBox[{"M", " ", 
+              SqrtBox[
+               FractionBox["1", 
+                RowBox[{"1", "-", 
+                 FractionBox[
+                  RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+             SuperscriptBox["r", "2"]], "+", 
+            FractionBox["1", 
+             RowBox[{
+              SqrtBox[
+               FractionBox["1", 
+                RowBox[{"1", "-", 
+                 FractionBox[
+                  RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+         RowBox[{"2", " ", "r"}]]}], ")"}], " ", 
+      SuperscriptBox["r", "2"], " ", 
+      RowBox[{"Sin", "[", "theta", "]"}]}], ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", 
+     RowBox[{
+      SqrtBox[
+       FractionBox["1", 
+        RowBox[{"1", "-", 
+         FractionBox[
+          RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{
+         FractionBox["1", "2"], " ", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"-", 
+            FractionBox[
+             RowBox[{"M", " ", 
+              SqrtBox[
+               FractionBox["1", 
+                RowBox[{"1", "-", 
+                 FractionBox[
+                  RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+              RowBox[{"(", 
+               RowBox[{
+                FractionBox["1", 
+                 RowBox[{
+                  SqrtBox[
+                   FractionBox["1", 
+                    RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+                FractionBox[
+                 RowBox[{
+                  RowBox[{"(", 
+                   RowBox[{"2", "-", 
+                    FractionBox[
+                    RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+                  SqrtBox[
+                   FractionBox["1", 
+                    RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+                 RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+             SuperscriptBox["r", "2"]]}], "-", 
+           FractionBox[
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"2", "-", 
+               FractionBox[
+                RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox[
+                RowBox[{"M", " ", 
+                 SqrtBox[
+                  FractionBox["1", 
+                   RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+                SuperscriptBox["r", "2"]], "+", 
+               FractionBox["1", 
+                RowBox[{
+                 SqrtBox[
+                  FractionBox["1", 
+                   RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+            RowBox[{"2", " ", "r"}]], "+", 
+           FractionBox[
+            RowBox[{
+             RowBox[{"-", 
+              FractionBox[
+               RowBox[{"M", " ", 
+                SqrtBox[
+                 FractionBox["1", 
+                  RowBox[{"1", "-", 
+                   FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+               SuperscriptBox["r", "2"]]}], "-", 
+             FractionBox[
+              RowBox[{
+               RowBox[{"(", 
+                RowBox[{"2", "-", 
+                 FractionBox[
+                  RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+               SqrtBox[
+                FractionBox["1", 
+                 RowBox[{"1", "-", 
+                  FractionBox[
+                   RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+              RowBox[{"2", " ", "r"}]]}], 
+            RowBox[{
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], "-", 
+        FractionBox[
+         RowBox[{
+          RowBox[{"-", 
+           FractionBox[
+            RowBox[{"M", " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+            SuperscriptBox["r", "2"]]}], "-", 
+          FractionBox[
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"2", "-", 
+              FractionBox[
+               RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+           RowBox[{"2", " ", "r"}]]}], 
+         RowBox[{
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}], " ", 
+      SuperscriptBox["r", "2"], " ", 
+      RowBox[{"Sin", "[", "theta", "]"}]}]}], "}"}]}], "}"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052603148*^9},
+ CellLabel->"Out[47]=",ExpressionUUID->"b7d8a4c2-40b4-44b6-b933-f2fe45cb2740"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{
+    FractionBox[
+     RowBox[{"M", " ", 
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{"-", 
+         FractionBox[
+          RowBox[{"M", " ", 
+           SqrtBox[
+            FractionBox["1", 
+             RowBox[{"1", "-", 
+              FractionBox[
+               RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+           RowBox[{"(", 
+            RowBox[{
+             FractionBox["1", 
+              RowBox[{
+               SqrtBox[
+                FractionBox["1", 
+                 RowBox[{"1", "-", 
+                  FractionBox[
+                   RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+             FractionBox[
+              RowBox[{
+               RowBox[{"(", 
+                RowBox[{"2", "-", 
+                 FractionBox[
+                  RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+               SqrtBox[
+                FractionBox["1", 
+                 RowBox[{"1", "-", 
+                  FractionBox[
+                   RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+              RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+          SuperscriptBox["r", "2"]]}], "-", 
+        FractionBox[
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"2", "-", 
+            FractionBox[
+             RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+          RowBox[{"(", 
+           RowBox[{
+            FractionBox[
+             RowBox[{"M", " ", 
+              SqrtBox[
+               FractionBox["1", 
+                RowBox[{"1", "-", 
+                 FractionBox[
+                  RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+             SuperscriptBox["r", "2"]], "+", 
+            FractionBox["1", 
+             RowBox[{
+              SqrtBox[
+               FractionBox["1", 
+                RowBox[{"1", "-", 
+                 FractionBox[
+                  RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+         RowBox[{"2", " ", "r"}]], "+", 
+        FractionBox[
+         RowBox[{
+          RowBox[{"-", 
+           FractionBox[
+            RowBox[{"M", " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+            SuperscriptBox["r", "2"]]}], "-", 
+          FractionBox[
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"2", "-", 
+              FractionBox[
+               RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+           RowBox[{"2", " ", "r"}]]}], 
+         RowBox[{
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}], " ", 
+      RowBox[{"Sin", "[", "theta", "]"}]}], 
+     RowBox[{"2", " ", 
+      RowBox[{"(", 
+       RowBox[{"1", "-", 
+        FractionBox[
+         RowBox[{"2", " ", "M"}], "r"]}], ")"}]}]], "+", 
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{
+        FractionBox["1", "2"], " ", 
+        RowBox[{"(", 
+         RowBox[{
+          RowBox[{"-", 
+           FractionBox[
+            RowBox[{"M", " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox["1", 
+                RowBox[{
+                 SqrtBox[
+                  FractionBox["1", 
+                   RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+               FractionBox[
+                RowBox[{
+                 RowBox[{"(", 
+                  RowBox[{"2", "-", 
+                   FractionBox[
+                    RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+                 SqrtBox[
+                  FractionBox["1", 
+                   RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+                RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+            SuperscriptBox["r", "2"]]}], "-", 
+          FractionBox[
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"2", "-", 
+              FractionBox[
+               RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              FractionBox[
+               RowBox[{"M", " ", 
+                SqrtBox[
+                 FractionBox["1", 
+                  RowBox[{"1", "-", 
+                   FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+               SuperscriptBox["r", "2"]], "+", 
+              FractionBox["1", 
+               RowBox[{
+                SqrtBox[
+                 FractionBox["1", 
+                  RowBox[{"1", "-", 
+                   FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+           RowBox[{"2", " ", "r"}]], "+", 
+          FractionBox[
+           RowBox[{
+            RowBox[{"-", 
+             FractionBox[
+              RowBox[{"M", " ", 
+               SqrtBox[
+                FractionBox["1", 
+                 RowBox[{"1", "-", 
+                  FractionBox[
+                   RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+              SuperscriptBox["r", "2"]]}], "-", 
+            FractionBox[
+             RowBox[{
+              RowBox[{"(", 
+               RowBox[{"2", "-", 
+                FractionBox[
+                 RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+              SqrtBox[
+               FractionBox["1", 
+                RowBox[{"1", "-", 
+                 FractionBox[
+                  RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+             RowBox[{"2", " ", "r"}]]}], 
+           RowBox[{
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], "+", 
+       FractionBox[
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"2", "-", 
+           FractionBox[
+            RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+         SqrtBox[
+          FractionBox["1", 
+           RowBox[{"1", "-", 
+            FractionBox[
+             RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+         RowBox[{"(", 
+          RowBox[{
+           FractionBox[
+            RowBox[{"M", " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+            SuperscriptBox["r", "2"]], "+", 
+           FractionBox["1", 
+            RowBox[{
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+        RowBox[{"2", " ", "r"}]]}], ")"}], " ", "r", " ", 
+     RowBox[{"Sin", "[", "theta", "]"}]}], "+", 
+    RowBox[{
+     FractionBox["1", 
+      RowBox[{"2", " ", 
+       RowBox[{"(", 
+        RowBox[{"1", "-", 
+         FractionBox[
+          RowBox[{"2", " ", "M"}], "r"]}], ")"}]}]], 
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{"2", "-", 
+        FractionBox[
+         RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{
+         FractionBox["1", "2"], " ", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"-", 
+            FractionBox[
+             RowBox[{"M", " ", 
+              SqrtBox[
+               FractionBox["1", 
+                RowBox[{"1", "-", 
+                 FractionBox[
+                  RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+              RowBox[{"(", 
+               RowBox[{
+                FractionBox["1", 
+                 RowBox[{
+                  SqrtBox[
+                   FractionBox["1", 
+                    RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+                FractionBox[
+                 RowBox[{
+                  RowBox[{"(", 
+                   RowBox[{"2", "-", 
+                    FractionBox[
+                    RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+                  SqrtBox[
+                   FractionBox["1", 
+                    RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+                 RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+             SuperscriptBox["r", "2"]]}], "-", 
+           FractionBox[
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"2", "-", 
+               FractionBox[
+                RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox[
+                RowBox[{"M", " ", 
+                 SqrtBox[
+                  FractionBox["1", 
+                   RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+                SuperscriptBox["r", "2"]], "+", 
+               FractionBox["1", 
+                RowBox[{
+                 SqrtBox[
+                  FractionBox["1", 
+                   RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+            RowBox[{"2", " ", "r"}]], "+", 
+           FractionBox[
+            RowBox[{
+             RowBox[{"-", 
+              FractionBox[
+               RowBox[{"M", " ", 
+                SqrtBox[
+                 FractionBox["1", 
+                  RowBox[{"1", "-", 
+                   FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+               SuperscriptBox["r", "2"]]}], "-", 
+             FractionBox[
+              RowBox[{
+               RowBox[{"(", 
+                RowBox[{"2", "-", 
+                 FractionBox[
+                  RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+               SqrtBox[
+                FractionBox["1", 
+                 RowBox[{"1", "-", 
+                  FractionBox[
+                   RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+              RowBox[{"2", " ", "r"}]]}], 
+            RowBox[{
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], "-", 
+        FractionBox[
+         RowBox[{
+          RowBox[{"-", 
+           FractionBox[
+            RowBox[{"M", " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+            SuperscriptBox["r", "2"]]}], "-", 
+          FractionBox[
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"2", "-", 
+              FractionBox[
+               RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+           RowBox[{"2", " ", "r"}]]}], 
+         RowBox[{
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}], " ", 
+      "r", " ", 
+      RowBox[{"Sin", "[", "theta", "]"}]}]}]}], ",", 
+   RowBox[{
+    RowBox[{
+     SqrtBox[
+      FractionBox["1", 
+       RowBox[{"1", "-", 
+        FractionBox[
+         RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+     SqrtBox[
+      RowBox[{"1", "-", 
+       FractionBox[
+        RowBox[{"2", " ", "M"}], "r"]}]], " ", 
+     RowBox[{"(", 
+      RowBox[{
+       FractionBox[
+        RowBox[{"M", " ", 
+         SqrtBox[
+          FractionBox["1", 
+           RowBox[{"1", "-", 
+            FractionBox[
+             RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+        SuperscriptBox["r", "2"]], "+", 
+       FractionBox["1", 
+        RowBox[{
+         SqrtBox[
+          FractionBox["1", 
+           RowBox[{"1", "-", 
+            FractionBox[
+             RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}], " ", 
+     RowBox[{"Cos", "[", "theta", "]"}]}], "+", 
+    RowBox[{
+     FractionBox["1", 
+      SqrtBox[
+       RowBox[{"1", "-", 
+        FractionBox[
+         RowBox[{"2", " ", "M"}], "r"]}]]], 
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{
+        RowBox[{
+         FractionBox["1", "2"], " ", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"-", 
+            FractionBox[
+             RowBox[{"M", " ", 
+              SqrtBox[
+               FractionBox["1", 
+                RowBox[{"1", "-", 
+                 FractionBox[
+                  RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+              RowBox[{"(", 
+               RowBox[{
+                FractionBox["1", 
+                 RowBox[{
+                  SqrtBox[
+                   FractionBox["1", 
+                    RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]], "+", 
+                FractionBox[
+                 RowBox[{
+                  RowBox[{"(", 
+                   RowBox[{"2", "-", 
+                    FractionBox[
+                    RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+                  SqrtBox[
+                   FractionBox["1", 
+                    RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+                 RowBox[{"2", " ", "r"}]]}], ")"}]}], 
+             SuperscriptBox["r", "2"]]}], "-", 
+           FractionBox[
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"2", "-", 
+               FractionBox[
+                RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]], " ", 
+             RowBox[{"(", 
+              RowBox[{
+               FractionBox[
+                RowBox[{"M", " ", 
+                 SqrtBox[
+                  FractionBox["1", 
+                   RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+                SuperscriptBox["r", "2"]], "+", 
+               FractionBox["1", 
+                RowBox[{
+                 SqrtBox[
+                  FractionBox["1", 
+                   RowBox[{"1", "-", 
+                    FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], 
+            RowBox[{"2", " ", "r"}]], "+", 
+           FractionBox[
+            RowBox[{
+             RowBox[{"-", 
+              FractionBox[
+               RowBox[{"M", " ", 
+                SqrtBox[
+                 FractionBox["1", 
+                  RowBox[{"1", "-", 
+                   FractionBox[
+                    RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+               SuperscriptBox["r", "2"]]}], "-", 
+             FractionBox[
+              RowBox[{
+               RowBox[{"(", 
+                RowBox[{"2", "-", 
+                 FractionBox[
+                  RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+               SqrtBox[
+                FractionBox["1", 
+                 RowBox[{"1", "-", 
+                  FractionBox[
+                   RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+              RowBox[{"2", " ", "r"}]]}], 
+            RowBox[{
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}]}], "-", 
+        FractionBox[
+         RowBox[{
+          RowBox[{"-", 
+           FractionBox[
+            RowBox[{"M", " ", 
+             SqrtBox[
+              FractionBox["1", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+            SuperscriptBox["r", "2"]]}], "-", 
+          FractionBox[
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"2", "-", 
+              FractionBox[
+               RowBox[{"4", " ", "M"}], "r"]}], ")"}], " ", 
+            SqrtBox[
+             FractionBox["1", 
+              RowBox[{"1", "-", 
+               FractionBox[
+                RowBox[{"2", " ", "M"}], "r"]}]]]}], 
+           RowBox[{"2", " ", "r"}]]}], 
+         RowBox[{
+          SqrtBox[
+           FractionBox["1", 
+            RowBox[{"1", "-", 
+             FractionBox[
+              RowBox[{"2", " ", "M"}], "r"]}]]], " ", "r"}]]}], ")"}], " ", 
+      "r", " ", 
+      RowBox[{"Cos", "[", "theta", "]"}]}]}]}], ",", "0"}], "}"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.9905490526061172`*^9},
+ CellLabel->"Out[48]=",ExpressionUUID->"a86f7d42-2b4c-4d9f-8d9a-87175d1b442c"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052609438*^9},
+ CellLabel->"Out[49]=",ExpressionUUID->"a6cf75cd-15b0-4970-b4ad-2ce93c9981a1"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"AntisymmetryResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], 
+     "}"}]}], ",", 
+   RowBox[{"\<\"AntisymmetryOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"DoubleDualResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], 
+     "}"}]}], ",", 
+   RowBox[{"\<\"DoubleDualOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"ReconstructionResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], 
+     "}"}]}], ",", 
+   RowBox[{"\<\"ReconstructionOK\"\>", "\[Rule]", "True"}]}], 
+  "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052659889*^9},
+ CellLabel->"Out[50]=",ExpressionUUID->"e754d931-8960-4d22-b791-9342dafd7b85"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"MetricityAntisymmetryResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], 
+     "}"}]}], ",", 
+   RowBox[{"\<\"MetricityAntisymmetryOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"CartanRouteResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], 
+     "}"}]}], ",", 
+   RowBox[{"\<\"CartanRouteOK\"\>", "\[Rule]", "True"}]}], 
+  "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052663681*^9},
+ CellLabel->"Out[51]=",ExpressionUUID->"6ed12793-5d4e-4a62-9f31-d8b922b925f6"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"TorsionResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], 
+     "}"}]}], ",", 
+   RowBox[{"\<\"TorsionFreeOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"RiemannFormAntisymmetryResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], 
+       "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], 
+       "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], 
+       "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], 
+       "}"}]}], "}"}]}], ",", 
+   RowBox[{"\<\"RiemannFormAntisymmetryOK\"\>", "\[Rule]", "True"}]}], 
+  "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{{3.990548847289114*^9, 3.9905488596442137`*^9}, 
+   3.990549052676243*^9},
+ CellLabel->"Out[52]=",ExpressionUUID->"6ae693d7-1bd3-4653-9114-79c631884db6"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"fldsU", "=", 
+   RowBox[{"DGREMFields", "[", 
+    RowBox[{"fs", ",", "con", ",", 
+     RowBox[{"\"\<DHFrom\>\"", "->", "nw"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"fldsU", "[", "\"\<MetricAssumptions\>\"", "]"}], 
+  "                        ", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"expect", " ", "real", " ", "domain"}], ",", 
+    RowBox[{"NOT", " ", "True"}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"fldsU", "[", "\"\<TetradAssumptions\>\"", "]"}], 
+  "                        ", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+     RowBox[{
+      RowBox[{
+       RowBox[{
+        RowBox[{"expect", " ", "1"}], "-", 
+        RowBox[{"2", 
+         RowBox[{"M", "/", "r"}]}]}], ">", "0"}], "&&"}], "..."}], ",", 
+    RowBox[{"NOT", " ", "True"}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"sparU", "=", 
+   RowBox[{"DGREMSparling", "[", 
+    RowBox[{"fldsU", ",", 
+     RowBox[{"\"\<Connection\>\"", "->", "sc"}], ",", 
+     RowBox[{"\"\<NesterWitten\>\"", "->", "nw"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"sparU", "[", "\"\<MetricAssumptions\>\"", "]"}], 
+  "                        ", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"expect", " ", "real", " ", "domain"}], ",", 
+    RowBox[{"NOT", " ", "True"}]}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMSparlingInvariantCheck", "[", "sparU", "]"}], 
+  "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"expect", ":", "DHRoute"}], "->", "\"\<FromU\>\""}], ";", 
+    RowBox[{"QuadVsBilinearRhoOK", "->", "True"}], ";", 
+    RowBox[{"QuadVsBilinearSOK", "->", "True"}]}], "*)"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"sparEB", "=", 
+   RowBox[{"DGREMSparling", "[", 
+    RowBox[{
+     RowBox[{"DGREMFields", "[", 
+      RowBox[{"fs", ",", "con"}], "]"}], ",", 
+     RowBox[{"\"\<Connection\>\"", "->", "sc"}], ",", 
+     RowBox[{"\"\<NesterWitten\>\"", "->", "nw"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{"DGREMSparlingInvariantCheck", "[", "sparEB", "]"}], "\n", 
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"expect", ":", "DHRoute"}], "->", "\"\<FromEB\>\""}], ";", 
+    RowBox[{
+     RowBox[{"QuadVsBilinearRhoOK", "/", "QuadVsBilinearSOK"}], 
+     "->", "\"\<NotApplicable: ...\>\""}]}], "*)"}]}]}], "Input",
+ CellChangeTimes->{{3.9905490759139833`*^9, 3.990549075916953*^9}},
+ CellLabel->"In[53]:=",ExpressionUUID->"56382ae7-5809-425a-b768-988d42d6474e"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"M", ">", "0"}], "&&", 
+  RowBox[{"r", ">", "0"}], "&&", 
+  RowBox[{"0", "<", "theta", "<", "\[Pi]"}]}]], "Output",
+ CellChangeTimes->{3.990549077575923*^9},
+ CellLabel->"Out[54]=",ExpressionUUID->"6322bae3-dc9c-45a0-9fb9-cad7fd05c05e"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"1", "-", 
+    FractionBox[
+     RowBox[{"2", " ", "M"}], "r"]}], ">", "0"}], "&&", 
+  RowBox[{
+   FractionBox["1", 
+    RowBox[{"1", "-", 
+     FractionBox[
+      RowBox[{"2", " ", "M"}], "r"]}]], ">", "0"}], "&&", 
+  RowBox[{
+   SuperscriptBox["r", "2"], ">", "0"}], "&&", 
+  RowBox[{
+   RowBox[{
+    SuperscriptBox["r", "2"], " ", 
+    SuperscriptBox[
+     RowBox[{"Sin", "[", "theta", "]"}], "2"]}], ">", "0"}]}]], "Output",
+ CellChangeTimes->{3.99054907757806*^9},
+ CellLabel->"Out[55]=",ExpressionUUID->"a0e202bc-6720-407e-9b7d-05881cd36428"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"M", ">", "0"}], "&&", 
+  RowBox[{"r", ">", "0"}], "&&", 
+  RowBox[{"0", "<", "theta", "<", "\[Pi]"}]}]], "Output",
+ CellChangeTimes->{3.990549077579126*^9},
+ CellLabel->"Out[57]=",ExpressionUUID->"5328d2cd-ff61-421d-ba75-5c08c94c6188"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"StressSymmetryResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        FractionBox[
+         RowBox[{
+          SqrtBox[
+           RowBox[{"r", " ", 
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"-", "2"}], " ", "M"}], "+", "r"}], ")"}]}]], " ", 
+          RowBox[{"Cot", "[", "theta", "]"}]}], 
+         SuperscriptBox["r", "3"]], ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"-", 
+         FractionBox[
+          RowBox[{
+           SqrtBox[
+            RowBox[{"r", " ", 
+             RowBox[{"(", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"-", "2"}], " ", "M"}], "+", "r"}], ")"}]}]], " ", 
+           RowBox[{"Cot", "[", "theta", "]"}]}], 
+          SuperscriptBox["r", "3"]]}], ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], ",", 
+   RowBox[{"\<\"StressSymmetryNote\"\>", 
+    "\[Rule]", "\<\"vanishes ONLY on constraint-satisfying (on-shell) data, \
+C1; not asserted\"\>"}], ",", 
+   RowBox[{"\<\"DHRoute\"\>", "\[Rule]", "\<\"FromU\"\>"}], ",", 
+   RowBox[{"\<\"QuadVsBilinearRhoResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], ",", 
+   RowBox[{"\<\"QuadVsBilinearSResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], ",", 
+   RowBox[{"\<\"QuadVsBilinearRhoOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"QuadVsBilinearSOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"QuadVsBilinearNote\"\>", 
+    "\[Rule]", "\<\"(133)-projection = (134)-(137) is an on-shell constraint, \
+not an off-shell identity; asserted (True/False) only when DHRoute=FromU, \
+else NotApplicable\"\>"}]}], "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{3.990549077707377*^9},
+ CellLabel->"Out[58]=",ExpressionUUID->"c7b54c9e-eab9-415a-8fbb-227fcb02fd39"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"StressSymmetryResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        FractionBox[
+         RowBox[{"Cot", "[", "theta", "]"}], 
+         SqrtBox[
+          RowBox[{
+           SuperscriptBox["r", "3"], " ", 
+           RowBox[{"(", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"-", "2"}], " ", "M"}], "+", "r"}], ")"}]}]]], ",", 
+        "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"-", 
+         FractionBox[
+          RowBox[{"Cot", "[", "theta", "]"}], 
+          SqrtBox[
+           RowBox[{
+            SuperscriptBox["r", "3"], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"-", "2"}], " ", "M"}], "+", "r"}], ")"}]}]]]}], ",", 
+        "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], ",", 
+   RowBox[{"\<\"StressSymmetryNote\"\>", 
+    "\[Rule]", "\<\"vanishes ONLY on constraint-satisfying (on-shell) data, \
+C1; not asserted\"\>"}], ",", 
+   RowBox[{"\<\"DHRoute\"\>", "\[Rule]", "\<\"FromEB\"\>"}], ",", 
+   RowBox[{"\<\"QuadVsBilinearRhoResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      FractionBox[
+       RowBox[{"2", " ", "M"}], 
+       SuperscriptBox["r", "3"]], ",", "0", ",", "0", ",", "0"}], "}"}]}], ",", 
+   RowBox[{"\<\"QuadVsBilinearSResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"-", 
+         FractionBox[
+          RowBox[{"2", " ", "M"}], 
+          SuperscriptBox["r", "3"]]}], ",", 
+        RowBox[{"-", 
+         FractionBox[
+          RowBox[{"2", " ", "M", " ", 
+           RowBox[{"Cot", "[", "theta", "]"}]}], 
+          SqrtBox[
+           RowBox[{
+            SuperscriptBox["r", "5"], " ", 
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"-", "2"}], " ", "M"}], "+", "r"}], ")"}]}]]]}], ",", 
+        "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", 
+        FractionBox[
+         RowBox[{"2", " ", "M"}], 
+         SuperscriptBox["r", "3"]], ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", 
+        FractionBox[
+         RowBox[{"2", " ", "M"}], 
+         SuperscriptBox["r", "3"]]}], "}"}]}], "}"}]}], ",", 
+   RowBox[{"\<\"QuadVsBilinearRhoOK\"\>", 
+    "\[Rule]", "\<\"NotApplicable: \[Omega]-quadratic (133) uses the FromU \
+\[Star]u; equality with the field-bilinear (134)-(137) holds only with \
+route-consistent (FromU) D,H on the constraint surface (O22 \[Section]V \
+D)\"\>"}], ",", 
+   RowBox[{"\<\"QuadVsBilinearSOK\"\>", 
+    "\[Rule]", "\<\"NotApplicable: see QuadVsBilinearRhoOK\"\>"}], ",", 
+   RowBox[{"\<\"QuadVsBilinearNote\"\>", 
+    "\[Rule]", "\<\"(133)-projection = (134)-(137) is an on-shell constraint, \
+not an off-shell identity; asserted (True/False) only when DHRoute=FromU, \
+else NotApplicable\"\>"}]}], "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{3.9905490777199717`*^9},
+ CellLabel->"Out[60]=",ExpressionUUID->"1b3c9a74-1d9e-4e13-9f96-fbe340409fc6"]
+}, Open  ]],
+
+Cell[BoxData[
+ RowBox[{"Quit", "[", "]"}]], "Input",
+ CellChangeTimes->{{3.990549042482432*^9, 3.990549044322171*^9}},
+ CellLabel->"In[76]:=",ExpressionUUID->"653a83aa-658f-45fa-89e8-c529a25a0f45"]
+},
+WindowSize->{Full, Full},
+WindowMargins->{{451, Automatic}, {Automatic, 50}},
+FrontEndVersion->"14.3 for Mac OS X ARM (64-bit) (July 8, 2025)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"7a486bca-5c15-48a3-916d-0cfb15034d11"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[576, 22, 16355, 476, 3490, "Input",ExpressionUUID->"4837012d-7a9c-4d27-81ed-159a9cd1374a"],
+Cell[16934, 500, 214, 3, 66, "Output",ExpressionUUID->"7006b2cf-ce60-4b45-bef4-84d13c6fab18"],
+Cell[17151, 505, 764, 18, 107, "Output",ExpressionUUID->"3ab025aa-15f7-4d31-b736-c1309477c3a9"],
+Cell[17918, 525, 203, 3, 66, "Output",ExpressionUUID->"ecfdb23e-e6ea-4a04-a93e-976c667abb4a"],
+Cell[18124, 530, 226, 3, 66, "Output",ExpressionUUID->"b70af371-8f2a-4bae-b3ba-b6101e8d3bb6"],
+Cell[18353, 535, 266, 5, 66, "Output",ExpressionUUID->"6bd11d32-d4f2-4ff1-8982-811086a36ff6"],
+Cell[18622, 542, 268, 5, 66, "Output",ExpressionUUID->"6b7756d0-6e78-458a-95e7-ad6d4edd479e"],
+Cell[18893, 549, 523, 10, 66, "Output",ExpressionUUID->"d8076c80-ada8-458f-b0f8-d64d1f9e87cd"],
+Cell[19419, 561, 214, 3, 66, "Output",ExpressionUUID->"8191fdd6-867e-4b0d-a078-c12fadcee51a"],
+Cell[19636, 566, 5591, 174, 706, "Output",ExpressionUUID->"a0be12f2-8781-459b-898b-b83d68d79274"],
+Cell[25230, 742, 957, 32, 166, "Output",ExpressionUUID->"18ddfde2-107d-4d27-b57a-0d06489134a9"],
+Cell[26190, 776, 502, 13, 66, "Output",ExpressionUUID->"d0b26fa4-a609-4b46-9d48-656fb065c2f6"],
+Cell[26695, 791, 7187, 237, 908, "Output",ExpressionUUID->"0e876251-94b1-4bad-a8ce-209a75d9def8"],
+Cell[33885, 1030, 213, 3, 66, "Output",ExpressionUUID->"da7e7529-b208-497f-885d-43d45d481187"],
+Cell[34101, 1035, 764, 18, 107, "Output",ExpressionUUID->"3a06df53-19ae-48e2-9ac8-f5013abbdf6f"],
+Cell[34868, 1055, 389, 10, 89, "Output",ExpressionUUID->"942d572a-fb6e-4861-b04a-fd42bf0ac0e0"],
+Cell[35260, 1067, 3071, 98, 320, "Output",ExpressionUUID->"82d88870-3803-49f4-8045-d02c690f7396"],
+Cell[38334, 1167, 13666, 423, 1747, "Output",ExpressionUUID->"cec586f5-f561-46c3-b9de-5ffd948a2b45"],
+Cell[52003, 1592, 3325, 89, 553, "Output",ExpressionUUID->"f4959244-6e76-4ed6-9599-a2fe00324740"],
+Cell[55331, 1683, 266, 5, 66, "Output",ExpressionUUID->"51755707-d5fa-4ef8-a4e1-ad9dea121ecf"],
+Cell[55600, 1690, 266, 5, 66, "Output",ExpressionUUID->"6b3c97ee-0911-465c-92c8-e6b4c3c6443e"],
+Cell[55869, 1697, 2448, 63, 230, "Output",ExpressionUUID->"f1c38d17-701c-4cae-8640-01bc3b55f6bd"],
+Cell[58320, 1762, 3284, 105, 436, "Output",ExpressionUUID->"8d344895-b6f0-4889-8f6a-c344ae612729"],
+Cell[61607, 1869, 15104, 445, 1747, "Output",ExpressionUUID->"b7d8a4c2-40b4-44b6-b933-f2fe45cb2740"],
+Cell[76714, 2316, 17536, 527, 2019, "Output",ExpressionUUID->"a86f7d42-2b4c-4d9f-8d9a-87175d1b442c"],
+Cell[94253, 2845, 266, 5, 66, "Output",ExpressionUUID->"a6cf75cd-15b0-4970-b4ad-2ce93c9981a1"],
+Cell[94522, 2852, 5580, 141, 475, "Output",ExpressionUUID->"e754d931-8960-4d22-b791-9342dafd7b85"],
+Cell[100105, 2995, 3824, 96, 352, "Output",ExpressionUUID->"6ed12793-5d4e-4a62-9f31-d8b922b925f6"],
+Cell[103932, 3093, 9162, 227, 638, "Output",ExpressionUUID->"6ae693d7-1bd3-4653-9114-79c631884db6"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[113131, 3325, 2420, 66, 508, "Input",ExpressionUUID->"56382ae7-5809-425a-b768-988d42d6474e"],
+Cell[115554, 3393, 270, 6, 66, "Output",ExpressionUUID->"6322bae3-dc9c-45a0-9fb9-cad7fd05c05e"],
+Cell[115827, 3401, 594, 19, 99, "Output",ExpressionUUID->"a0e202bc-6720-407e-9b7d-05881cd36428"],
+Cell[116424, 3422, 270, 6, 66, "Output",ExpressionUUID->"5328d2cd-ff61-421d-ba75-5c08c94c6188"],
+Cell[116697, 3430, 2326, 58, 424, "Output",ExpressionUUID->"c7b54c9e-eab9-415a-8fbb-227fcb02fd39"],
+Cell[119026, 3490, 3275, 88, 553, "Output",ExpressionUUID->"1b3c9a74-1d9e-4e13-9f96-fbe340409fc6"]
+}, Open  ]],
+Cell[122316, 3581, 197, 3, 58, "Input",ExpressionUUID->"653a83aa-658f-45fa-89e8-c529a25a0f45"]
+}
+]
+*)
+
+(* End of internal cache information *)
+

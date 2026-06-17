@@ -15,9 +15,28 @@
        D^{k\:0302}{}_{i\:0302} = -1/2 (E^{k\:0302}{}_{i\:0302} + E^{i\:0302}{}_{k\:0302}) + \[Delta]^{k\:0302}_{i\:0302} E^{l\:0302}{}_{l\:0302}        (123)  [trace +1]
        H^{0\:0302}{}_{i\:0302} = 1/2 \[Epsilon]_{i\:0302 j\:0302 k\:0302} E^{j\:0302 k\:0302}                                (124)
        H^{k\:0302}{}_{i\:0302} = -B^{i\:0302}{}_{k\:0302} + 1/2 \[Delta]^{k\:0302}_{i\:0302} B^{l\:0302}{}_{l\:0302} - \[Epsilon]^{k\:0302}{}_{i\:0302 l\:0302} E^{0\:0302}{}_{l\:0302}   (125)
+       
+Editor's note: 1. The (- \[Epsilon]^{k\:0302}{}_{i\:0302 l\:0302} E^{0\:0302}{}_{l\:0302}) minus sign here is for when we have (E_{0\:0302}{}^{l\:0302}) and not
+E^{0\:0302}{}_{l\:0302} which is E^{0\:0302}{}_{l\:0302} = eta^{0\:0302}^{j\:0302}*E_{j\:0302}{}^{l\:0302} which gives us a additional minus sign converting the 
+- \[Epsilon]^{k\:0302}{}_{i\:0302 l\:0302} E^{0\:0302}{}_{l\:0302} to + \[Epsilon]^{k\:0302}{}_{i\:0302 l\:0302} E^{0\:0302}{}_{l\:0302}, which was not acounted for and has been changed independently.
+
+2. There is also another descripency which is (H^{k\:0302}{}_{i\:0302} = -B^{i\:0302}{}_{k\:0302}) The espression is correct and gives 
+corret value but the index strcuture from a bookkeeping point of view is reversed as on rhs {k\:0302} is contravariant 
+and {i\:0302} is covariant but on rhs {i\:0302} becomes contravariant while {k\:0302} becomes covariant, which is wrong from indexing POV
+but value is correct regardless.
 
      Evolution-critical inverse pair (D,B -> E,H), O22 (125) + CORRECTED (127):
        E^{j\:0302}{}_{k\:0302} = -D^{k\:0302}{}_{j\:0302} + 1/2 \[Delta]^{j\:0302}_{k\:0302} D^{l\:0302}{}_{l\:0302} + \[Epsilon]^{j\:0302}{}_{k\:0302 l\:0302} H^{0\:0302}{}_{l\:0302}    (127) [trace +1/2, C2 fix]
+       
+Editor's note: 1. Here also The (+ \[Epsilon]^{j\:0302}{}_{k\:0302 l\:0302} H^{0\:0302}{}_{l\:0302} ) plus sign here is for when we have (H_{0\:0302}{}^{l\:0302}) and not
+H^{0\:0302}{}_{l\:0302} which is H^{0\:0302}{}_{l\:0302} = eta^{0\:0302}^{j\:0302}*H_{j\:0302}{}^{l\:0302} which gives us a additional minus sign converting the 
++ \[Epsilon]^{j\:0302}{}_{k\:0302 l\:0302} H^{0\:0302}{}_{l\:0302} to - \[Epsilon]^{j\:0302}{}_{k\:0302 l\:0302} H^{0\:0302}{}_{l\:0302}, which was not acounted for and has been changed independently.
+(The note 1 is redundant now that we have identified that paper has typos on equation 127)
+2. There is also another descripency which is (E^{j\:0302}{}_{k\:0302} = -D^{k\:0302}{}_{j\:0302}) The espression is correct and gives 
+corret value but the index strcuture from a bookkeeping point of view is reversed as on rhs {j\:0302} is contravariant 
+and {k\:0302} is covariant but on rhs {k\:0302} becomes contravariant while {j\:0302} becomes covariant, which is wrong from indexing POV
+but value is correct regardless.
+PS: Removed note 3 about reverting the trace sign.
 
    CORRECTIONS (Resolution Report):
      - (127) trace coefficient is the CORRECTED +1/2 (C2 fix), NOT the -1/2 typo.
@@ -108,7 +127,7 @@ DGREMConstitutiveFields[fieldStrength_Association, tetrad_Association] :=
          True,                                         (* H^{k\:0302}{}_{i\:0302}  (125), FROZEN minus on the \[Epsilon] E^{0\:0302} term *)
            With[{k = a - 1},
              -bHat[[i + 1, k + 1]] + (1/2) KroneckerDelta[k, i] trB
-               - Sum[eps3[[k, i, l]] eHat[[1, l + 1]], {l, 3}]]],
+               + Sum[eps3[[k, i, l]] eHat[[1, l + 1]], {l, 3}]]],
        {a, 4}, {i, 3}];
     (* tetrad-frame E,B spatial blocks (4x3) carried for the field bundle (Phase 3 Fields) *)
     eTet3 = Table[eHat[[a, i + 1]], {a, 4}, {i, 3}];
@@ -159,7 +178,7 @@ DGREMConstitutivePair[constitutive_Association, opts : OptionsPattern[]] :=
     hSp = With[{trB = Sum[bTet[[l + 1, l]], {l, 3}]},
        Table[
          -bTet[[i + 1, k]] + (1/2) KroneckerDelta[k, i] trB
-           - Sum[eps3[[k, i, l]] e0[[l]], {l, 3}],
+           + Sum[eps3[[k, i, l]] e0[[l]], {l, 3}],
          {k, 3}, {i, 3}]];
     <|"E" -> eSp, "H" -> hSp,
       "Pair" -> "(125),(127)", "Coefficient127" -> "+1/2 (corrected)"|>
