@@ -1,0 +1,552 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 14.3' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     19589,        542]
+NotebookOptionsPosition[     18437,        518]
+NotebookOutlinePosition[     18832,        534]
+CellTagsIndexPosition[     18789,        531]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"Quit", "[", "]"}], ";"}], "  ", 
+  RowBox[{"(*", 
+   RowBox[{"fresh", " ", "kernel"}], "*)"}], "\n"}]], "Input",
+ CellChangeTimes->{{3.99069980014389*^9, 3.990699817236215*^9}},
+ CellLabel->"In[1]:=",ExpressionUUID->"5fcb7d11-3171-425b-846f-e7b814992253"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+  "SetDirectory", "[", "\"\</Users/adarshmac/Projects/DGREM/Mathematica\>\"", 
+   "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Get", "/@", 
+   RowBox[{"{", 
+    RowBox[{"\"\<DGREMCore.wl\>\"", ",", "\"\<DGREMMetric.wl\>\"", 
+     ",", "\"\<DGREMFoliation.wl\>\"", ",", "\"\<DGREMTetrad.wl\>\"", 
+     ",", "\"\<DGREMFieldStrength.wl\>\"", 
+     ",", "\"\<DGREMSpinConnection.wl\>\"", ",", "\"\<DGREMGeometry.wl\>\"", 
+     ",", "\"\<DGREMNesterWitten.wl\>\"", ",", "\"\<DGREMConstitutive.wl\>\"",
+      ",", "\"\<DGREMFields.wl\>\"", ",", "\"\<DGREMSparling.wl\>\"", 
+     ",", "\"\<DGREMMatter.wl\>\"", ",", "\"\<DGREMCharges.wl\>\"", 
+     ",", "\"\<DGREMMaxwellSystem.wl\>\"", 
+     ",", "\"\<DGREMConstraints.wl\>\""}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"assum", "=", 
+   RowBox[{
+    RowBox[{"M", ">", "0"}], "&&", 
+    RowBox[{"r", ">", 
+     RowBox[{"2", "M"}]}], "&&", 
+    RowBox[{"0", "<", "theta", "<", "Pi"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"met", "=", 
+   RowBox[{"DGREMMetric", "[", 
+    RowBox[{"\"\<Schwarzschild\>\"", ",", "\"\<Spherical\>\""}], "]"}]}], ";", 
+  RowBox[{"fol", "=", 
+   RowBox[{"DGREMFoliation", "[", "met", "]"}]}], ";", 
+  RowBox[{"tet", "=", 
+   RowBox[{"DGREMTetrad", "[", 
+    RowBox[{"met", ",", "fol"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"fs", "=", 
+   RowBox[{"DGREMFieldStrength", "[", 
+    RowBox[{"met", ",", "fol", ",", "tet"}], "]"}]}], ";", 
+  RowBox[{"sc", "=", 
+   RowBox[{"DGREMSpinConnection", "[", 
+    RowBox[{"tet", ",", "fs"}], "]"}]}], ";", 
+  RowBox[{"nw", "=", 
+   RowBox[{"DGREMNesterWitten", "[", 
+    RowBox[{"sc", ",", "fol"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"con", "=", 
+   RowBox[{"DGREMConstitutiveFields", "[", 
+    RowBox[{"fs", ",", "tet"}], "]"}]}], ";", 
+  RowBox[{"fld", "=", 
+   RowBox[{"DGREMFields", "[", 
+    RowBox[{"fs", ",", "con"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"chg", "=", 
+    RowBox[{"DGREMCharges", "[", 
+     RowBox[{
+      RowBox[{"DGREMSparling", "[", 
+       RowBox[{"fld", ",", 
+        RowBox[{"\"\<Connection\>\"", "->", "sc"}], ",", 
+        RowBox[{"\"\<NesterWitten\>\"", "->", "nw"}]}], "]"}], ",", "fol"}], 
+     "]"}]}], ";"}], "\n", "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"sanity", ":", 
+     RowBox[{"rank", "-", 
+      RowBox[{"4", " ", "flipped"}]}]}], ",", 
+    RowBox[{"rank", "-", 
+     RowBox[{"3", " ", "intact"}]}]}], "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"DGREMLeviCivitaSymbol", "[", "4", "]"}], "[", 
+   RowBox[{"[", 
+    RowBox[{"1", ",", "2", ",", "3", ",", "4"}], "]"}], "]"}], "      ", 
+  RowBox[{"(*", 
+   RowBox[{"EXPECT", "-", "1"}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"DGREMLeviCivitaSymbol", "[", "3", "]"}], "[", 
+   RowBox[{"[", 
+    RowBox[{"1", ",", "2", ",", "3"}], "]"}], "]"}], "        ", 
+  RowBox[{"(*", 
+   RowBox[{"EXPECT", "+", "1"}], "*)"}], "\n", "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{"D", ",", 
+    RowBox[{
+    "H", " ", "now", " ", "match", " ", "geometric", " ", "NATIVELY", " ", 
+     RowBox[{"(", 
+      RowBox[{"no", " ", "fsFlip"}], ")"}]}]}], "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"FullSimplify", "[", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"nw", "[", "\"\<D\>\"", "]"}], "-", 
+     RowBox[{"con", "[", "\"\<D\>\"", "]"}]}], ",", "assum"}], "]"}], "    ", 
+  
+  RowBox[{"(*", 
+   RowBox[{"EXPECT", " ", "0"}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"FullSimplify", "[", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"nw", "[", "\"\<H\>\"", "]"}], "-", 
+     RowBox[{"con", "[", "\"\<H\>\"", "]"}]}], ",", "assum"}], "]"}], "    ", 
+  
+  RowBox[{"(*", 
+   RowBox[{"EXPECT", " ", "0"}], "*)"}], "\n", "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"constraints", "/", "evolution"}], ",", "native"}], "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"cons", "=", 
+   RowBox[{"DGREMConstraints", "[", 
+    RowBox[{"fld", ",", "con", ",", "fol", ",", "chg", ",", 
+     RowBox[{"\"\<Metric\>\"", "->", "met"}], ",", 
+     RowBox[{"\"\<Tetrad\>\"", "->", "tet"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"DGREMConstraintsInvariantCheck", "[", "cons", "]"}], "     ", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"EXPECT", " ", "GaussElectric", 
+     RowBox[{
+      RowBox[{"(", "77", ")"}], "/", "GaussMagnetic"}], 
+     RowBox[{
+      RowBox[{"(", "119", ")"}], "/", "117"}], 
+     RowBox[{
+      RowBox[{"a", "/", "b"}], "/", "c"}]}], "->", 
+    RowBox[{"0", "/", "True"}]}], "*)"}], "\n", "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{"even", "-", 
+    RowBox[{"eps", " ", "gate", " ", "must", " ", "be", " ", "UNCHANGED"}]}], 
+   "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"DGREMFieldStrengthInvariantCheck", "[", 
+   RowBox[{"fs", ",", "met", ",", "fol"}], "]"}], "   ", 
+  RowBox[{"(*", 
+   RowBox[{"DoubleDualOK", ",", 
+    RowBox[{"ReconstructionOK", "->", "True"}]}], "*)"}], "\n", 
+  "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"inverse", " ", 
+      RowBox[{"(", "127", ")"}], " ", "round"}], "-", 
+     RowBox[{"trip", " ", "on", " ", "a", " ", "trD"}]}], "!=", 
+    RowBox[{"0", " ", "field", " ", 
+     RowBox[{"(", 
+      RowBox[{
+      "Schwarzschild", " ", "is", " ", "blind", " ", "to", " ", "it"}], 
+      ")"}]}]}], "*)"}]}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"eps3", "=", 
+   RowBox[{"DGREMLeviCivitaSymbol", "[", "3", "]"}]}], ";", 
+  RowBox[{"Etrue", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"2", ",", "1", ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"-", "1"}], ",", "3", ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "5"}], "}"}]}], "}"}]}], ";", 
+  RowBox[{"trEt", "=", 
+   RowBox[{"Sum", "[", 
+    RowBox[{
+     RowBox[{"Etrue", "[", 
+      RowBox[{"[", 
+       RowBox[{"l", ",", "l"}], "]"}], "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"l", ",", "3"}], "}"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Dsp", "=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{
+       RowBox[{"-", 
+        RowBox[{"(", 
+         RowBox[{"1", "/", "2"}], ")"}]}], 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"Etrue", "[", 
+          RowBox[{"[", 
+           RowBox[{"k", ",", "i"}], "]"}], "]"}], "+", 
+         RowBox[{"Etrue", "[", 
+          RowBox[{"[", 
+           RowBox[{"i", ",", "k"}], "]"}], "]"}]}], ")"}]}], "+", 
+      RowBox[{
+       RowBox[{"KroneckerDelta", "[", 
+        RowBox[{"k", ",", "i"}], "]"}], "trEt"}]}], ",", 
+     RowBox[{"{", 
+      RowBox[{"k", ",", "3"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"i", ",", "3"}], "}"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"H0t", "=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{"1", "/", "2"}], ")"}], 
+      RowBox[{"Sum", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"eps3", "[", 
+          RowBox[{"[", 
+           RowBox[{"i", ",", "j", ",", "k"}], "]"}], "]"}], 
+         RowBox[{"Etrue", "[", 
+          RowBox[{"[", 
+           RowBox[{"j", ",", "k"}], "]"}], "]"}]}], ",", 
+        RowBox[{"{", 
+         RowBox[{"j", ",", "3"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"k", ",", "3"}], "}"}]}], "]"}]}], ",", 
+     RowBox[{"{", 
+      RowBox[{"i", ",", "3"}], "}"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"synth", "=", 
+   RowBox[{"<|", 
+    RowBox[{
+     RowBox[{"\"\<D\>\"", "->", 
+      RowBox[{"Prepend", "[", 
+       RowBox[{"Dsp", ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "]"}]}], ",", 
+     RowBox[{"\"\<Btetrad\>\"", "->", 
+      RowBox[{"ConstantArray", "[", 
+       RowBox[{"0", ",", 
+        RowBox[{"{", 
+         RowBox[{"4", ",", "3"}], "}"}]}], "]"}]}], ",", 
+     RowBox[{"\"\<Etetrad\>\"", "->", 
+      RowBox[{"ConstantArray", "[", 
+       RowBox[{"0", ",", 
+        RowBox[{"{", 
+         RowBox[{"4", ",", "3"}], "}"}]}], "]"}]}], ",", 
+     RowBox[{"\"\<H\>\"", "->", 
+      RowBox[{"Prepend", "[", 
+       RowBox[{
+        RowBox[{"ConstantArray", "[", 
+         RowBox[{"0", ",", 
+          RowBox[{"{", 
+           RowBox[{"3", ",", "3"}], "}"}]}], "]"}], ",", "H0t"}], "]"}]}], ",", 
+     RowBox[{"\"\<MetricAssumptions\>\"", "->", "True"}], ",", 
+     RowBox[{"\"\<TetradAssumptions\>\"", "->", "True"}]}], "|>"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"FullSimplify", "[", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"DGREMConstitutivePair", "[", "synth", "]"}], "[", "\"\<E\>\"", 
+     "]"}], "-", "Etrue"}], "]"}], "   ", 
+  RowBox[{"(*", 
+   RowBox[{"EXPECT", " ", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], 
+   "*)"}]}]}], "Input",
+ CellLabel->"In[1]:=",ExpressionUUID->"71bbd8a2-399b-4655-b910-1f971eb34c50"],
+
+Cell[BoxData[
+ RowBox[{"-", "1"}]], "Output",
+ CellChangeTimes->{3.9906998254203863`*^9},
+ CellLabel->"Out[8]=",ExpressionUUID->"5f7f6c13-84be-4c42-82a4-3bb2e9f3bbb7"],
+
+Cell[BoxData["1"], "Output",
+ CellChangeTimes->{3.9906998254220257`*^9},
+ CellLabel->"Out[9]=",ExpressionUUID->"43745645-3a61-4a1b-9663-b5af20c515ab"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}]], "Output",
+ CellChangeTimes->{3.9906998255201883`*^9},
+ CellLabel->"Out[10]=",ExpressionUUID->"6b418b2a-4b43-46f3-bece-2cc4ef4af837"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}]], "Output",
+ CellChangeTimes->{3.9906998256196537`*^9},
+ CellLabel->"Out[11]=",ExpressionUUID->"8f6662e5-d1f2-41c6-8206-60382cd1947c"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"GaussElectricResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], ",", 
+   RowBox[{"\<\"GaussElectricOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"GaussMagneticResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], ",", 
+   RowBox[{"\<\"GaussMagneticOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"Cartan117aResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], ",", 
+   RowBox[{"\<\"Cartan117aOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"Cartan117bResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], ",", 
+   RowBox[{"\<\"Cartan117bOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"Cartan117cResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], ",", 
+   RowBox[{"\<\"Cartan117cOK\"\>", "\[Rule]", "True"}]}], 
+  "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{3.9906998270374193`*^9},
+ CellLabel->"Out[13]=",ExpressionUUID->"11ce7904-7989-4b8f-8701-7a84836cbb64"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"AntisymmetryResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], 
+     "}"}]}], ",", 
+   RowBox[{"\<\"AntisymmetryOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"DoubleDualResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], 
+     "}"}]}], ",", 
+   RowBox[{"\<\"DoubleDualOK\"\>", "\[Rule]", "True"}], ",", 
+   RowBox[{"\<\"ReconstructionResidual\"\>", "\[Rule]", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], 
+     "}"}]}], ",", 
+   RowBox[{"\<\"ReconstructionOK\"\>", "\[Rule]", "True"}]}], 
+  "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{3.990699827563772*^9},
+ CellLabel->"Out[14]=",ExpressionUUID->"22b92193-097f-4b98-934d-754694cf3997"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}]], "Output",
+ CellChangeTimes->{3.990699827565835*^9},
+ CellLabel->"Out[19]=",ExpressionUUID->"eb8f170a-331f-4947-84f1-b5b0e964e4b8"]
+}, Open  ]]
+},
+WindowSize->{Full, Full},
+WindowMargins->{{451, Automatic}, {Automatic, 50}},
+FrontEndVersion->"14.3 for Mac OS X ARM (64-bit) (July 8, 2025)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"f1473ba6-1ce6-4c69-8c13-535ef8315063"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 302, 7, 99, "Input",ExpressionUUID->"5fcb7d11-3171-425b-846f-e7b814992253"],
+Cell[CellGroupData[{
+Cell[881, 31, 9008, 260, 1733, "Input",ExpressionUUID->"71bbd8a2-399b-4655-b910-1f971eb34c50"],
+Cell[9892, 293, 167, 3, 66, "Output",ExpressionUUID->"5f7f6c13-84be-4c42-82a4-3bb2e9f3bbb7"],
+Cell[10062, 298, 150, 2, 66, "Output",ExpressionUUID->"43745645-3a61-4a1b-9663-b5af20c515ab"],
+Cell[10215, 302, 452, 12, 66, "Output",ExpressionUUID->"6b418b2a-4b43-46f3-bece-2cc4ef4af837"],
+Cell[10670, 316, 452, 12, 66, "Output",ExpressionUUID->"8f6662e5-d1f2-41c6-8206-60382cd1947c"],
+Cell[11125, 330, 1381, 31, 189, "Output",ExpressionUUID->"11ce7904-7989-4b8f-8701-7a84836cbb64"],
+Cell[12509, 363, 5528, 140, 475, "Output",ExpressionUUID->"22b92193-097f-4b98-934d-754694cf3997"],
+Cell[18040, 505, 381, 10, 66, "Output",ExpressionUUID->"eb8f170a-331f-4947-84f1-b5b0e964e4b8"]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+

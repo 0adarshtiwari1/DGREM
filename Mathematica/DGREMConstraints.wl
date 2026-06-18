@@ -105,12 +105,13 @@ DGREMConstraints[fields_Association, constitutive_Association, foliation_Associa
     c117a = Table[ec[[1, i]] - di[Log[alpha], i], {i, 3}];
     (* (117b)  Sqrt[\[Gamma]] B^{0\:0302 i} *)
     c117b = Table[sg bc[[1, i]], {i, 3}];
-    (* (117c)  Sqrt[\[Gamma]] B^{a\:0302 k} = -\[Epsilon]^{ijk} \[PartialD]_i A^{a\:0302}{}_j   (per field label a\:0302 = 1..3) *)
-    (* spec reconciliation: B = \[Star]F.n with the frozen Hodge (\[Epsilon]_{0123}=+1) equals -curl(A); the   *)
-    (* constraint sign is corrected to match the spec's own B definition (\[Section]7.1) under that orientation. *)
-    (* residual = Sqrt[\[Gamma]] B^{a\:0302 k} + \[Epsilon]^{ijk} \[PartialD]_i A^{a\:0302}{}_j  (vanishes since Sqrt[\[Gamma]] B = -curl A).         *)
+    (* (117c)  Sqrt[\[Gamma]] B^{a\:0302 k} = +\[Epsilon]^{ijk} \[PartialD]_i A^{a\:0302}{}_j   (per field label a\:0302 = 1..3) *)
+    (* ORIENTATION (Phase-4 closure): under \[Epsilon]_{0123}=-1 (DGREMCore), B=\[Star]F.n = +curl(A) *)
+    (* (O22 (117c) / B25 (8)).  The earlier +curl patch (a workaround for \[Epsilon]_{0123}=+1) is  *)
+    (* REVERTED to -curl here, so the residual vanishes natively:                                   *)
+    (* residual = Sqrt[\[Gamma]] B^{a\:0302 k} - \[Epsilon]^{ijk} \[PartialD]_i A^{a\:0302}{}_j = 0 (since Sqrt[\[Gamma]] B = +curl A). *)
     c117c = Table[
-       sg bc[[ah + 1, k]] + Sum[eps3[[i, j, k]] di[aBlock[[ah, j]], i], {i, 3}, {j, 3}],
+       sg bc[[ah + 1, k]] - Sum[eps3[[i, j, k]] di[aBlock[[ah, j]], i], {i, 3}, {j, 3}],
        {ah, 3}, {k, 3}];
 
     valid = <|"Passed" -> (Length[gaussE] === 4 && Dimensions[c117c] === {3, 3}),

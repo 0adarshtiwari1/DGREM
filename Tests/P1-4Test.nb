@@ -1,0 +1,602 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 14.3' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     22605,        592]
+NotebookOptionsPosition[     19086,        541]
+NotebookOutlinePosition[     19481,        557]
+CellTagsIndexPosition[     19438,        554]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell[BoxData[
+ RowBox[{"Quit", "[", "]"}]], "Input",
+ CellChangeTimes->{{3.99071783113791*^9, 3.990717833826552*^9}},
+ CellLabel->"In[13]:=",ExpressionUUID->"22d47247-6de8-4590-9ba5-9aeaf6994e5b"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Get", 
+  "[", "\"\</Users/adarshmac/Projects/DGREM/Tests/DGREM_Phase1to4_FullSuite.\
+wl\>\"", "]"}]], "Input",
+ CellLabel->"In[1]:=",ExpressionUUID->"223e25a9-7af1-449d-a3b8-73ced66b37eb"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"ORIENTATION:  eps4[0123] = \"\>", "\[InvisibleSpace]", 
+   RowBox[{"-", "1"}], 
+   "\[InvisibleSpace]", "\<\"   (expect -1)   |   eps3[123] = \"\>", "\[InvisibleSpace]",
+    "1", "\[InvisibleSpace]", "\<\"   (expect +1)\"\>"}],
+  SequenceForm[
+  "ORIENTATION:  eps4[0123] = ", -1, "   (expect -1)   |   eps3[123] = ", 1, 
+   "   (expect +1)"],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.9907179479062223`*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"ef0db3a5-6f13-408a-ba5d-5e1d815229c5"],
+
+Cell[BoxData["\<\"\\n########## VACUUM CLOSURE CASES (Phase 1-4 full) \
+##########\"\>"], "Print",
+ CellChangeTimes->{3.990717947907209*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"a1edfccd-a3b8-485d-94e6-0a34338b7161"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"\\n================ \"\>", 
+   "\[InvisibleSpace]", "\<\"Minkowski\"\>", 
+   "\[InvisibleSpace]", "\<\" / \"\>", 
+   "\[InvisibleSpace]", "\<\"Cartesian\"\>", 
+   "\[InvisibleSpace]", "\<\"  (\"\>", "\[InvisibleSpace]", "\<\"Full\"\>", 
+   "\[InvisibleSpace]", "\<\") ================\"\>"}],
+  SequenceForm[
+  "\n================ ", "Minkowski", " / ", "Cartesian", "  (", "Full", 
+   ") ================"],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.990717947908135*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"00ff31d4-5d51-4758-8ceb-b3f6dca601c3"],
+
+Cell[BoxData["\<\"  Phase 1-3 identities:\"\>"], "Print",
+ CellChangeTimes->{3.990717947975347*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"45c05742-9e35-4c7a-bad2-cfa49886189e"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"    \"\>", "\[InvisibleSpace]", 
+   TagBox[GridBox[{
+      {
+       RowBox[{"\<\"P1.Metric\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P1.Foliation\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P1.Tetrad\"\>", "\[Rule]", "\<\"n/a\"\>"}]},
+      {
+       RowBox[{"\<\"P2.FieldStrength\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P2.SpinConn\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P2.NesterWitten\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P2.Geometry\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P3.Constitutive\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P3.Sparling\"\>", "\[Rule]", "False"}]},
+      {
+       RowBox[{"\<\"P3.Charges\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P3.Fields\"\>", "\[Rule]", "True"}]}
+     },
+     DefaultBaseStyle->"Column",
+     GridBoxAlignment->{"Columns" -> {{Left}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Column"]}],
+  SequenceForm["    ", 
+   Column[{
+    "P1.Metric" -> True, "P1.Foliation" -> True, "P1.Tetrad" -> "n/a", 
+     "P2.FieldStrength" -> True, "P2.SpinConn" -> True, "P2.NesterWitten" -> 
+     True, "P2.Geometry" -> True, "P3.Constitutive" -> True, "P3.Sparling" -> 
+     False, "P3.Charges" -> True, "P3.Fields" -> True}]],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.990717947982519*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"d4fd1aa7-7db0-4021-acb0-c8ffbf302ca6"],
+
+Cell[BoxData["\<\"  Phase 4 closure (vacuum):\"\>"], "Print",
+ CellChangeTimes->{3.9907179479835043`*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"6644bdae-9359-481a-873b-44fa4d892dc5"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"    \"\>", "\[InvisibleSpace]", 
+   TagBox[GridBox[{
+      {
+       RowBox[{"\<\"P4.Constraints(77,119,117)\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P4.Evolution(116,120,78,89,90,121)\"\>", "\[Rule]", 
+        "True"}]}
+     },
+     DefaultBaseStyle->"Column",
+     GridBoxAlignment->{"Columns" -> {{Left}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Column"]}],
+  SequenceForm["    ", 
+   Column[{
+    "P4.Constraints(77,119,117)" -> True, 
+     "P4.Evolution(116,120,78,89,90,121)" -> True}]],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.990717947984105*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"c292bd2a-35f0-4a3a-ad89-8890e9922c74"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"    P4.Propagation(83) residual -> \"\>", "\[InvisibleSpace]", 
+   
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], 
+   "\[InvisibleSpace]", "\<\"   (expect {0,0,0,0})\"\>"}],
+  SequenceForm[
+  "    P4.Propagation(83) residual -> ", {0, 0, 0, 0}, 
+   "   (expect {0,0,0,0})"],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.990717947984713*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"37f3c2d1-c86f-4df1-a2b5-4f62dff2d832"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"\\n================ \"\>", 
+   "\[InvisibleSpace]", "\<\"Schwarzschild\"\>", 
+   "\[InvisibleSpace]", "\<\" / \"\>", 
+   "\[InvisibleSpace]", "\<\"Spherical\"\>", 
+   "\[InvisibleSpace]", "\<\"  (\"\>", "\[InvisibleSpace]", "\<\"Full\"\>", 
+   "\[InvisibleSpace]", "\<\") ================\"\>"}],
+  SequenceForm[
+  "\n================ ", "Schwarzschild", " / ", "Spherical", "  (", "Full", 
+   ") ================"],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.990717947985332*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"4490709a-118a-4ee1-8d2e-6e1a55614b42"],
+
+Cell[BoxData["\<\"  Phase 1-3 identities:\"\>"], "Print",
+ CellChangeTimes->{3.990717948357692*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"9d13e618-a342-4ef1-aa5d-5e24682a4199"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"    \"\>", "\[InvisibleSpace]", 
+   TagBox[GridBox[{
+      {
+       RowBox[{"\<\"P1.Metric\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P1.Foliation\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P1.Tetrad\"\>", "\[Rule]", "\<\"n/a\"\>"}]},
+      {
+       RowBox[{"\<\"P2.FieldStrength\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P2.SpinConn\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P2.NesterWitten\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P2.Geometry\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P3.Constitutive\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P3.Sparling\"\>", "\[Rule]", "False"}]},
+      {
+       RowBox[{"\<\"P3.Charges\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P3.Fields\"\>", "\[Rule]", "True"}]}
+     },
+     DefaultBaseStyle->"Column",
+     GridBoxAlignment->{"Columns" -> {{Left}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Column"]}],
+  SequenceForm["    ", 
+   Column[{
+    "P1.Metric" -> True, "P1.Foliation" -> True, "P1.Tetrad" -> "n/a", 
+     "P2.FieldStrength" -> True, "P2.SpinConn" -> True, "P2.NesterWitten" -> 
+     True, "P2.Geometry" -> True, "P3.Constitutive" -> True, "P3.Sparling" -> 
+     False, "P3.Charges" -> True, "P3.Fields" -> True}]],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.990717948358563*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"c0b21a6f-8e1a-412b-aaef-42852670a730"],
+
+Cell[BoxData["\<\"  Phase 4 closure (vacuum):\"\>"], "Print",
+ CellChangeTimes->{3.990717950351705*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"2e49c5f9-7065-4670-ba6c-e180b82007b3"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"    \"\>", "\[InvisibleSpace]", 
+   TagBox[GridBox[{
+      {
+       RowBox[{"\<\"P4.Constraints(77,119,117)\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P4.Evolution(116,120,78,89,90,121)\"\>", "\[Rule]", 
+        "True"}]}
+     },
+     DefaultBaseStyle->"Column",
+     GridBoxAlignment->{"Columns" -> {{Left}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Column"]}],
+  SequenceForm["    ", 
+   Column[{
+    "P4.Constraints(77,119,117)" -> True, 
+     "P4.Evolution(116,120,78,89,90,121)" -> True}]],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.990717950354738*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"6c9452b7-52b5-4b0c-b7c3-ae4a91203fe7"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"    P4.Propagation(83) residual -> \"\>", "\[InvisibleSpace]", 
+   
+   RowBox[{"{", 
+    RowBox[{"0", ",", "0", ",", "0", ",", "0"}], "}"}], 
+   "\[InvisibleSpace]", "\<\"   (expect {0,0,0,0})\"\>"}],
+  SequenceForm[
+  "    P4.Propagation(83) residual -> ", {0, 0, 0, 0}, 
+   "   (expect {0,0,0,0})"],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.9907179503556004`*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"a9ef2ba4-08ac-46fd-88d7-8f16dd1076a0"],
+
+Cell[BoxData["\<\"\\n########## IDENTITY-ONLY CASES (Phase 1-3) \
+##########\"\>"], "Print",
+ CellChangeTimes->{3.990717950356166*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"fcc83714-7740-4752-b826-46b10d485e78"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"\\n================ \"\>", 
+   "\[InvisibleSpace]", "\<\"ReissnerNordstrom\"\>", 
+   "\[InvisibleSpace]", "\<\" / \"\>", 
+   "\[InvisibleSpace]", "\<\"Spherical\"\>", 
+   "\[InvisibleSpace]", "\<\"  (\"\>", 
+   "\[InvisibleSpace]", "\<\"Identities\"\>", 
+   "\[InvisibleSpace]", "\<\") ================\"\>"}],
+  SequenceForm[
+  "\n================ ", "ReissnerNordstrom", " / ", "Spherical", "  (", 
+   "Identities", ") ================"],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.990717950356709*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"b8ff3628-155e-4af5-b76b-f804059fc71f"],
+
+Cell[BoxData["\<\"  Phase 1-3 identities:\"\>"], "Print",
+ CellChangeTimes->{3.990717950794097*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"b4e26698-39cc-492f-b6f4-f4abb100251e"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"    \"\>", "\[InvisibleSpace]", 
+   TagBox[GridBox[{
+      {
+       RowBox[{"\<\"P1.Metric\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P1.Foliation\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P1.Tetrad\"\>", "\[Rule]", "\<\"n/a\"\>"}]},
+      {
+       RowBox[{"\<\"P2.FieldStrength\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P2.SpinConn\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P2.NesterWitten\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P2.Geometry\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P3.Constitutive\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P3.Sparling\"\>", "\[Rule]", "False"}]},
+      {
+       RowBox[{"\<\"P3.Charges\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P3.Fields\"\>", "\[Rule]", "True"}]}
+     },
+     DefaultBaseStyle->"Column",
+     GridBoxAlignment->{"Columns" -> {{Left}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Column"]}],
+  SequenceForm["    ", 
+   Column[{
+    "P1.Metric" -> True, "P1.Foliation" -> True, "P1.Tetrad" -> "n/a", 
+     "P2.FieldStrength" -> True, "P2.SpinConn" -> True, "P2.NesterWitten" -> 
+     True, "P2.Geometry" -> True, "P3.Constitutive" -> True, "P3.Sparling" -> 
+     False, "P3.Charges" -> True, "P3.Fields" -> True}]],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.99071795079508*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"1a75d0e1-4d0e-413a-9c94-a1004be7c2f8"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"\\n================ \"\>", "\[InvisibleSpace]", "\<\"FLRW\"\>",
+    "\[InvisibleSpace]", "\<\" / \"\>", 
+   "\[InvisibleSpace]", "\<\"Cartesian\"\>", 
+   "\[InvisibleSpace]", "\<\"  (\"\>", 
+   "\[InvisibleSpace]", "\<\"Identities\"\>", 
+   "\[InvisibleSpace]", "\<\") ================\"\>"}],
+  SequenceForm[
+  "\n================ ", "FLRW", " / ", "Cartesian", "  (", "Identities", 
+   ") ================"],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.990717950795846*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"600d15c0-5ee3-48e0-8953-3da10aac5fc2"],
+
+Cell[BoxData["\<\"  Phase 1-3 identities:\"\>"], "Print",
+ CellChangeTimes->{3.990717950950252*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"022b4ae2-a5e2-49a0-bdda-f884cf3dc163"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"    \"\>", "\[InvisibleSpace]", 
+   TagBox[GridBox[{
+      {
+       RowBox[{"\<\"P1.Metric\"\>", "\[Rule]", "False"}]},
+      {
+       RowBox[{"\<\"P1.Foliation\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P1.Tetrad\"\>", "\[Rule]", "\<\"n/a\"\>"}]},
+      {
+       RowBox[{"\<\"P2.FieldStrength\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P2.SpinConn\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P2.NesterWitten\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P2.Geometry\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P3.Constitutive\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P3.Sparling\"\>", "\[Rule]", "False"}]},
+      {
+       RowBox[{"\<\"P3.Charges\"\>", "\[Rule]", "True"}]},
+      {
+       RowBox[{"\<\"P3.Fields\"\>", "\[Rule]", "True"}]}
+     },
+     DefaultBaseStyle->"Column",
+     GridBoxAlignment->{"Columns" -> {{Left}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Column"]}],
+  SequenceForm["    ", 
+   Column[{
+    "P1.Metric" -> False, "P1.Foliation" -> True, "P1.Tetrad" -> "n/a", 
+     "P2.FieldStrength" -> True, "P2.SpinConn" -> True, "P2.NesterWitten" -> 
+     True, "P2.Geometry" -> True, "P3.Constitutive" -> True, "P3.Sparling" -> 
+     False, "P3.Charges" -> True, "P3.Fields" -> True}]],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.990717950951273*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"cd2c748d-726b-471e-8cf8-90db875a35af"],
+
+Cell[BoxData["\<\"\\n########## KERR (vacuum, non-diagonal tetrad; \
+time-boxed) ##########\"\>"], "Print",
+ CellChangeTimes->{3.990717950952032*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"0dc56654-acc2-4415-b561-5734488ae1d2"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"\\n================ \"\>", "\[InvisibleSpace]", "\<\"Kerr\"\>",
+    "\[InvisibleSpace]", "\<\" / \"\>", 
+   "\[InvisibleSpace]", "\<\"BoyerLindquist\"\>", 
+   "\[InvisibleSpace]", "\<\"  (\"\>", "\[InvisibleSpace]", "\<\"Full\"\>", 
+   "\[InvisibleSpace]", "\<\") ================\"\>"}],
+  SequenceForm[
+  "\n================ ", "Kerr", " / ", "BoyerLindquist", "  (", "Full", 
+   ") ================"],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.990717950952598*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"82423014-032e-4ec6-b55f-17120bb7c6d2"],
+
+Cell[BoxData["\<\"  Kerr: skipped (exceeded 600 s budget) -- run \
+separately.\"\>"], "Print",
+ CellChangeTimes->{3.990718551018242*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"787cf222-5d67-42d0-a7c7-8b5ec8ded7a7"],
+
+Cell[BoxData["\<\"\\n################ INVERSE (127) ROUND-TRIP (trD != 0) \
+################\"\>"], "Print",
+ CellChangeTimes->{3.990718551026346*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"9df56a07-4844-45b4-8ed1-70d99d82cf3d"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"  E_recovered - E_true -> \"\>", "\[InvisibleSpace]", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"0", ",", "0", ",", "0"}], "}"}]}], "}"}], 
+   "\[InvisibleSpace]", "\<\"   (expect {{0,0,0},{0,0,0},{0,0,0}})\"\>"}],
+  SequenceForm[
+  "  E_recovered - E_true -> ", {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, 
+   "   (expect {{0,0,0},{0,0,0},{0,0,0}})"],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.990718551030033*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"e5e50558-576a-443d-8e48-b1753f660207"],
+
+Cell[BoxData["\<\"\\n################ SUMMARY ################\"\>"], "Print",
+ CellChangeTimes->{3.9907185510336723`*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"fafbb7b1-70b9-44bb-91e7-820f756bb912"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"  Minkowski  : identities \"\>", "\[InvisibleSpace]", "False", 
+   "\[InvisibleSpace]", "\<\" | phase4 \"\>", "\[InvisibleSpace]", "True"}],
+  SequenceForm["  Minkowski  : identities ", False, " | phase4 ", True],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.9907185510359917`*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"73e83209-3fec-4823-b4e2-7bd296bf778f"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"  Schwarzschild: identities \"\>", "\[InvisibleSpace]", 
+   "False", "\[InvisibleSpace]", "\<\" | phase4 \"\>", "\[InvisibleSpace]", 
+   "True"}],
+  SequenceForm["  Schwarzschild: identities ", False, " | phase4 ", True],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.9907185510384493`*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"f9085b19-f556-47ff-9300-aedb40ee17eb"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"  ReissnerNordstrom: identities \"\>", "\[InvisibleSpace]", 
+   "False", "\[InvisibleSpace]", "\<\" (Phase-4 not asserted: \
+non-vacuum)\"\>"}],
+  SequenceForm[
+  "  ReissnerNordstrom: identities ", False, 
+   " (Phase-4 not asserted: non-vacuum)"],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.990718551040884*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"4ccc77a4-6493-42d4-9720-e0337e7b9670"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"  FLRW       : identities \"\>", "\[InvisibleSpace]", "False", 
+   "\[InvisibleSpace]", "\<\" (Phase-4 not asserted: off-shell)\"\>"}],
+  SequenceForm[
+  "  FLRW       : identities ", False, " (Phase-4 not asserted: off-shell)"],
+  Editable->False]], "Print",
+ CellChangeTimes->{3.990718551043365*^9},
+ CellLabel->
+  "During evaluation of \
+In[1]:=",ExpressionUUID->"898a1511-6b33-4612-a644-09d0d9b9a91b"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[BoxData[""], "Input",
+ CellChangeTimes->{{3.990717790238833*^9, 
+  3.9907178025193787`*^9}},ExpressionUUID->"11463434-819d-4be1-a4eb-\
+d8bbeb6999ca"]
+},
+WindowSize->{Full, Full},
+WindowMargins->{{451, Automatic}, {Automatic, 50}},
+FrontEndVersion->"14.3 for Mac OS X ARM (64-bit) (July 8, 2025)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"d8acff4f-54ae-4890-90d0-8fbfa75243f1"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 196, 3, 58, "Input",ExpressionUUID->"22d47247-6de8-4590-9ba5-9aeaf6994e5b"],
+Cell[CellGroupData[{
+Cell[775, 27, 212, 4, 58, "Input",ExpressionUUID->"223e25a9-7af1-449d-a3b8-73ced66b37eb"],
+Cell[CellGroupData[{
+Cell[1012, 35, 570, 13, 46, "Print",ExpressionUUID->"ef0db3a5-6f13-408a-ba5d-5e1d815229c5"],
+Cell[1585, 50, 244, 5, 83, "Print",ExpressionUUID->"a1edfccd-a3b8-485d-94e6-0a34338b7161"],
+Cell[1832, 57, 633, 15, 83, "Print",ExpressionUUID->"00ff31d4-5d51-4758-8ceb-b3f6dca601c3"],
+Cell[2468, 74, 203, 4, 46, "Print",ExpressionUUID->"45c05742-9e35-4c7a-bad2-cfa49886189e"],
+Cell[2674, 80, 1546, 41, 356, "Print",ExpressionUUID->"d4fd1aa7-7db0-4021-acb0-c8ffbf302ca6"],
+Cell[4223, 123, 209, 4, 46, "Print",ExpressionUUID->"6644bdae-9359-481a-873b-44fa4d892dc5"],
+Cell[4435, 129, 776, 22, 70, "Print",ExpressionUUID->"c292bd2a-35f0-4a3a-ad89-8890e9922c74"],
+Cell[5214, 153, 526, 14, 46, "Print",ExpressionUUID->"37f3c2d1-c86f-4df1-a2b5-4f62dff2d832"],
+Cell[5743, 169, 641, 15, 83, "Print",ExpressionUUID->"4490709a-118a-4ee1-8d2e-6e1a55614b42"],
+Cell[6387, 186, 203, 4, 46, "Print",ExpressionUUID->"9d13e618-a342-4ef1-aa5d-5e24682a4199"],
+Cell[6593, 192, 1546, 41, 356, "Print",ExpressionUUID->"c0b21a6f-8e1a-412b-aaef-42852670a730"],
+Cell[8142, 235, 207, 4, 46, "Print",ExpressionUUID->"2e49c5f9-7065-4670-ba6c-e180b82007b3"],
+Cell[8352, 241, 776, 22, 70, "Print",ExpressionUUID->"6c9452b7-52b5-4b0c-b7c3-ae4a91203fe7"],
+Cell[9131, 265, 528, 14, 46, "Print",ExpressionUUID->"a9ef2ba4-08ac-46fd-88d7-8f16dd1076a0"],
+Cell[9662, 281, 238, 5, 83, "Print",ExpressionUUID->"fcc83714-7740-4752-b826-46b10d485e78"],
+Cell[9903, 288, 665, 16, 83, "Print",ExpressionUUID->"b8ff3628-155e-4af5-b76b-f804059fc71f"],
+Cell[10571, 306, 203, 4, 46, "Print",ExpressionUUID->"b4e26698-39cc-492f-b6f4-f4abb100251e"],
+Cell[10777, 312, 1545, 41, 356, "Print",ExpressionUUID->"1a75d0e1-4d0e-413a-9c94-a1004be7c2f8"],
+Cell[12325, 355, 635, 15, 83, "Print",ExpressionUUID->"600d15c0-5ee3-48e0-8953-3da10aac5fc2"],
+Cell[12963, 372, 203, 4, 46, "Print",ExpressionUUID->"022b4ae2-a5e2-49a0-bdda-f884cf3dc163"],
+Cell[13169, 378, 1548, 41, 356, "Print",ExpressionUUID->"cd2c748d-726b-471e-8cf8-90db875a35af"],
+Cell[14720, 421, 253, 5, 83, "Print",ExpressionUUID->"0dc56654-acc2-4415-b561-5734488ae1d2"],
+Cell[14976, 428, 629, 14, 83, "Print",ExpressionUUID->"82423014-032e-4ec6-b55f-17120bb7c6d2"],
+Cell[15608, 444, 240, 5, 46, "Print",ExpressionUUID->"787cf222-5d67-42d0-a7c7-8b5ec8ded7a7"],
+Cell[15851, 451, 254, 5, 83, "Print",ExpressionUUID->"9df56a07-4844-45b4-8ed1-70d99d82cf3d"],
+Cell[16108, 458, 736, 19, 46, "Print",ExpressionUUID->"e5e50558-576a-443d-8e48-b1753f660207"],
+Cell[16847, 479, 226, 4, 83, "Print",ExpressionUUID->"fafbb7b1-70b9-44bb-91e7-820f756bb912"],
+Cell[17076, 485, 440, 9, 46, "Print",ExpressionUUID->"73e83209-3fec-4823-b4e2-7bd296bf778f"],
+Cell[17519, 496, 448, 10, 46, "Print",ExpressionUUID->"f9085b19-f556-47ff-9300-aedb40ee17eb"],
+Cell[17970, 508, 474, 12, 46, "Print",ExpressionUUID->"4ccc77a4-6493-42d4-9720-e0337e7b9670"],
+Cell[18447, 522, 454, 10, 46, "Print",ExpressionUUID->"898a1511-6b33-4612-a644-09d0d9b9a91b"]
+}, Open  ]]
+}, Open  ]],
+Cell[18928, 536, 154, 3, 58, "Input",ExpressionUUID->"11463434-819d-4be1-a4eb-d8bbeb6999ca"]
+}
+]
+*)
+
+(* End of internal cache information *)
+

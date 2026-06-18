@@ -124,10 +124,17 @@ DGREMEvolutionSystem[fields_Association, constitutive_Association, charges_Assoc
     flux120 = Table[
        alpha Sum[eps3[[i, j, k]] ec[[a, j]], {j, 3}] + sg (-beta[[i]] bc[[a, k]] + beta[[k]] bc[[a, i]]),
        {a, 4}, {k, 3}, {i, 3}];
-    (* (78) Ampere flux^i = \[Alpha] \[Epsilon]^{kij} H^{\[Alpha]\:0302}{}_j + Sqrt[\[Gamma]](\[Beta]^i D^{\[Alpha]\:0302 k} - \[Beta]^k D^{\[Alpha]\:0302 i}) *)
+    (* (78) Ampere flux^i = -\[Alpha] \[Epsilon]^{kij} H^{\[Alpha]\:0302}{}_j + Sqrt[\[Gamma]](\[Beta]^i D^{\[Alpha]\:0302 k} - \[Beta]^k D^{\[Alpha]\:0302 i}) *)
     (* same upper-tensor reconciliation as (120): no extra Sqrt[\[Gamma]] on the \[Alpha]\[Epsilon]H curl term. *)
+    (* SIGN (Phase-4 closure): the \[Alpha]\[Epsilon]H curl term carries a MINUS, NOT the +printed in O22 (78).      *)
+    (* This is the physically-correct 3+1 reduction of the covariant Einstein-Sparling equation                  *)
+    (* B25 (16): \[PartialD]_\[Nu](Sqrt[-g] \[Star]U^{\[Mu]\[Nu]}{}_a) = Sqrt[-g](t^\[Mu]{}_a + \[Kappa]T^\[Mu]{}_a).  For any vacuum slicing the      *)
+    (* covariant LHS-RHS vanishes identically (CAS-verified for Schwarzschild AND Painleve-Gullstrand);          *)
+    (* only the -\[Alpha]\[Epsilon]H sign reproduces that zero (the +sign gives the residual 2 Sqrt[\[Gamma]] j).         *)
+    (* Root: O22 (73) gives D=-(\[Star]u).n (a minus) but H=u.n (no minus); the Faraday pair B=\[Star]F.n,E=F.n has no   *)
+    (* such asymmetry, so (120) needs no compensating sign while the (78) H-curl does.                           *)
     flux78 = Table[
-       alpha Sum[eps3[[k, i, j]] hc[[a, j]], {j, 3}] + sg (beta[[i]] dc[[a, k]] - beta[[k]] dc[[a, i]]),
+       -alpha Sum[eps3[[k, i, j]] hc[[a, j]], {j, 3}] + sg (beta[[i]] dc[[a, k]] - beta[[k]] dc[[a, i]]),
        {a, 4}, {k, 3}, {i, 3}];
     (* (116) algebraic source (the non-derivative RHS):  -\[Alpha] E^{i\:0302}{}_i - Sqrt[\[Gamma]] \[Epsilon]_{ilk} \[Beta]^l B^{i\:0302 k} *)
     src116 = Table[

@@ -143,6 +143,16 @@ DGREMIndexSignature[name_String] :=
     DGREMFailure["DGREMUnknownIndexFamily", "Unknown index family.", <|"Name" -> name|>]];
 
 (* ---- Levi-Civita symbol and volume tensor (INV-2) ----------------- *)
+(* ORIENTATION (Phase-4 closure): the 4D Levi-Civita SYMBOL is fixed to the      *)
+(* O22 orientation \[Epsilon]_{0123} = -1 (O22 App. A: (A18)+(A20)+(A22) with     *)
+(* \[Alpha] Sqrt[\[Gamma]] = Sqrt[-g] force [0123] = -1), NOT Mathematica's       *)
+(* default +1.  This single rank-4 knob flips \[Star]F, B=\[Star]F.n, the         *)
+(* geometric u/H, and the quarantined \[CapitalSigma]/GEM-B, so the constitutive  *)
+(* D^{0\:0302} matches the geometric D^{0\:0302} natively (closes (77)/(78)/(117c)). *)
+(* The rank-3 spatial symbol stays +1 (\[Epsilon]_{123}=+1, agreeing with O22     *)
+(* (A22)/(A24)).  RANK 4 ONLY -- do not generalise to other ranks.                *)
+DGREMLeviCivitaSymbol[4] :=
+  withMemo[{"LC", 4}, -Normal[LeviCivitaTensor[4]]];
 DGREMLeviCivitaSymbol[rank_Integer?Positive] :=
   withMemo[{"LC", rank}, Normal[LeviCivitaTensor[rank]]];
 
