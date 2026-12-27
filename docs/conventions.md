@@ -63,8 +63,9 @@ $$
 =\sqrt\gamma\left[\alpha s^k{}_{\hat a}+\beta^k\rho_{\hat a}+8\pi\left(\alpha S^k{}_{\hat a}+\beta^kP_{\hat a}\right)\right]
 $$
 
-## Two remarks for users
+## Remarks for users
 
 - An index is raised with the full inverse tetrad, D^{a i} = Σ_j e_j^i D^a_j. Division by the root of a diagonal element of the metric is wrong as soon as the
   spatial tetrad is not diagonal, as in the Doran slicing of Kerr.
 - Signs of B, H, and of the terms with ε change together with the orientation. Compare the orientation first when a formula seems to differ from another text.
+- The coefficients used here are those for which both routes to D and H agree; the tests check this.
