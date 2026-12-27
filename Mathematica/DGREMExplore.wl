@@ -360,14 +360,14 @@ DGREMExplore[met_Association, opts : OptionsPattern[]] :=
               "Checks" -> {"all stages built once (no recomputation)",
                            "conventions inherited from the stage objects"}|>;
     prov = Join[DGREMProvenance[met],
-                <|"Explore" -> "Phase4.5(read-only)", "Observer" -> fol["ObserverClass"],
+                <|"Explore" -> "read-only", "Observer" -> fol["ObserverClass"],
                   "Route" -> route|>];
     obj = DGREMObject[DGREMExplorationObject, payload,
       <|"Provenance" -> prov,
         "Frame" -> <|"Geometry" -> "Coordinate", "Fields" -> "mixed (coord F; tetrad D,H)",
                      "Sources" -> "Tetrad"|>,
         "Validation" -> valid,
-        "CodeGenMeta" -> <|"Role" -> "ExplorationDiagnostic(DoNotEvolve)", "Phase" -> "4.5"|>|>];
+        "CodeGenMeta" -> <|"Role" -> "ExplorationDiagnostic(DoNotEvolve)"|>|>];
     out = OptionValue["Output"];
     If[out === Association || out === Automatic, obj, DGREMExploreReport[obj, out]]
   ];

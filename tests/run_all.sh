@@ -5,7 +5,7 @@
 # The exit code is 0 only if every suite reached its end and no check failed.
 cd "$(dirname "$0")/.." || exit 2
 mkdir -p tests/logs
-suites="pipeline identities charged_and_regular metrics evolution_equations de_sitter rotations_and_boosts change_of_tetrad matter force plot_geometry horizons_and_throats plots"
+suites="pipeline identities charged_and_regular metrics evolution_equations de_sitter rotations_and_boosts change_of_tetrad matter moving_matter force plot_geometry horizons_and_throats plots"
 [ "$1" = long ] && suites="$suites kerr_symbolic_long"
 passed=0; failed=0; broken=0
 for s in $suites; do

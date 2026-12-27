@@ -20,7 +20,7 @@
        A^{i\:0302}{}_i  <- DGREMTetradObject "SpatialBlock"   (the vector potential)
        E,B,D,H        <- DGREMFieldsObject "E","B","D","H"  (tetrad frame)
        \[Rho], s         <- DGREMChargeCurrentObject "RhoO22","SO22"
-       Q (138)-(139)  <- DGREMExchangeTerm[fields, matter]
+       Q              <- DGREMExchangeTerm[fields, matter]   (balance of energy and momentum, without the lapse)
        P, S           <- DGREMMatterObject "P","S"
        \[Alpha], \[Beta]^i, Sqrt[\[Gamma]] <- DGREMFoliationObject "Lapse","Shift","SqrtGamma"
        \[Epsilon] (symbol)   <- DGREMCore DGREMLeviCivitaSymbol[3]  (weights shown explicitly)
@@ -30,8 +30,8 @@
      checked against the second route, through the Nester-Witten form.
      The flux currents are j^k = alpha s^k + beta^k rho and J^k = alpha S^k + beta^k P;
      Ampere's law carries them on its right-hand side with a plus sign.
-     Matter with momentum density in the frame of the observers: the first term of
-     the spatial exchange term has not been verified.
+     The exchange term is taken per unit of proper time; (89) and (90) multiply it
+     by the lapse.
 
      Dependencies: DGREMCore, DGREMFoliation, DGREMFields, DGREMConstitutive,
                    DGREMCharges, DGREMMatter.
@@ -125,7 +125,7 @@ DGREMEvolutionSystem[fields_Association, constitutive_Association, charges_Assoc
     (* gives COORDINATE-frame S^\[Mu]{}_a = \[Gamma]^\[Mu]{}_\[Nu] T^\[Nu]{}_a.  It is converted here with       *)
     (* A^{\[Alpha]\:0302}{}_\[Mu] (= ADown).                                                          *)
     qExch = DGREMExchangeTerm[fields,
-              <|"P" -> pVec, "S" -> (tet["ADown"] . sMat)|>];  (* Q_{\[Alpha]\:0302} (138)-(139); tetrad-frame S *)
+              <|"P" -> pVec, "S" -> (tet["ADown"] . sMat)|>];  (* Q_{\[Alpha]\:0302} without the lapse; tetrad-frame S *)
     h0 = Replace[OptionValue["GaugeH0"], Automatic :> hF[[1]]];  (* H^{0\:0302}{}_{i\:0302} *)
 
     (* ===== flux integrands (algebraic; no \[PartialD]) from E,B,D,H, \[Alpha], \[Beta], Sqrt[\[Gamma]], \[Epsilon] ===== *)
@@ -178,11 +178,11 @@ DGREMEvolutionSystem[fields_Association, constitutive_Association, charges_Assoc
                       "Form" -> "\[PartialD]_t(Sqrt[\[Gamma]] D^{\[Alpha]\:0302 k}) - \[PartialD]_i Flux = Source"|>,
           (* (89)/(90) layout: dt(dens) - di(flux) = source. *)
           "(89)" -> <|"Evolved" -> "\[Rho]_{\[Alpha]\:0302}", "DensityVar" -> (sg rho), "Flux" -> (sg jc),
-                      "Source" -> ($kappa sg qExch), "FluxSign" -> -1,
-                      "Form" -> "\[PartialD]_t(Sqrt[\[Gamma]] \[Rho]) - \[PartialD]_i(Sqrt[\[Gamma]] j^i) = \[Kappa] Sqrt[\[Gamma]] Q"|>,
+                      "Source" -> ($kappa alpha sg qExch), "FluxSign" -> -1,
+                      "Form" -> "\[PartialD]_t(Sqrt[\[Gamma]] \[Rho]) - \[PartialD]_i(Sqrt[\[Gamma]] j^i) = \[Kappa] \[Alpha] Sqrt[\[Gamma]] Q"|>,
           "(90)" -> <|"Evolved" -> "P_{\[Alpha]\:0302}", "DensityVar" -> (sg pVec), "Flux" -> (sg jMat),
-                      "Source" -> (-sg qExch), "FluxSign" -> -1,
-                      "Form" -> "\[PartialD]_t(Sqrt[\[Gamma]] P) - \[PartialD]_i(Sqrt[\[Gamma]] J^i) = -Sqrt[\[Gamma]] Q"|>,
+                      "Source" -> (-alpha sg qExch), "FluxSign" -> -1,
+                      "Form" -> "\[PartialD]_t(Sqrt[\[Gamma]] P) - \[PartialD]_i(Sqrt[\[Gamma]] J^i) = -\[Alpha] Sqrt[\[Gamma]] Q"|>,
           "(121)" -> <|"Evolved" -> "Sqrt[\[Gamma]]", "DensityVar" -> sg, "Flux" -> (sg beta),
                        "Source" -> (-(1/2) alpha sg trD), "FluxSign" -> -1,
                        "Form" -> "\[PartialD]_t Sqrt[\[Gamma]] - \[PartialD]_i(Sqrt[\[Gamma]] \[Beta]^i) = -1/2 \[Alpha] Sqrt[\[Gamma]] tr D"|>|>,

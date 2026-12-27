@@ -66,7 +66,7 @@ component alone is not an observable. State the slicing and the tetrad with ever
 bash tests/run_all.sh
 ```
 
-runs 13 suites, each in its own kernel, in about a minute and a half. On 27 December 2026 all 202 checks passed (Mathematica on macOS). The fourteenth suite repeats the
+runs 14 suites, each in its own kernel, in about a minute and a half. On 27 December 2026 all 212 checks passed (Mathematica on macOS). The fifteenth suite repeats the
 identities for Kerr with symbolic mass and spin and takes far longer; run it with `bash tests/run_all.sh long`. What the package does not do,
 and what is not verified, is listed in [docs/limits.md](docs/limits.md).
 

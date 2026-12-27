@@ -53,10 +53,11 @@ DGREMLorentzForce::usage =
 
 DGREMExchangeTerm::usage =
   "DGREMExchangeTerm[fields, matter] returns the gravity<->matter exchange term Q_{\[Alpha]\:0302} "<>
-  "(length 4), Eqs. (138)-(139) of [O22], from the bundle E,B and the matter projections P,S.  "<>
+  "(length 4), from the bundle E,B and the matter projections P,S.  It follows from the balance of energy "<>
+  "and momentum: Q_a = T^{cb} e_b.(nabla_{e_c} e_a), per unit of proper time of the observers.  The lapse is "<>
+  "NOT contained; the balance laws of DGREMEvolutionSystem multiply by it.  "<>
   "Zero for the vacuum default (P=S=0).  Non-vacuum requires tetrad-frame matter "<>
-  "projections (P from DGREMMatterProjections; S in the tetrad spatial frame).  "<>
-  "Matter with momentum density in the frame of the observers: the first term of the spatial exchange term has not been verified.";
+  "projections (P from DGREMMatterProjections; S in the tetrad spatial frame).";
 
 DGREMChargesInvariantCheck::usage =
   "DGREMChargesInvariantCheck[chargeCurrent] returns: the uniform-weight residuals "<>
@@ -128,33 +129,31 @@ DGREMLorentzForce[fields_Association, cc_Association, opts : OptionsPattern[]] :
            <|"Form" -> OptionValue["Form"]|>]]
   ];
 
-(* ---- gravity<->matter exchange term Q_{\[Alpha]\:0302}, Eqs. (138)-(139) of [O22] ---- *)
+(* ---- gravity<->matter exchange term Q_{\[Alpha]\:0302} ---------------------------------- *)
+(*   Balance of energy and momentum of matter:                                       *)
+(*     Q_a = T^{cb} e_b . (nabla_{e_c} e_a),   per unit of proper time (no lapse).   *)
+(*   With P_a = n.T_a and S^{i\:0302}{}_a the momentum flux, in terms of the fields:      *)
+(*     -Q_{0\:0302} = E^{i\:0302}{}_{j\:0302} S^{j\:0302}{}_{i\:0302} + E^{0\:0302}{}_{j\:0302} P_{j\:0302}                                       *)
+(*     -Q_{i\:0302} = E^{k\:0302}{}_{i\:0302} S^{k\:0302}{}_{0\:0302} + E^{0\:0302}{}_{i\:0302} P_{0\:0302} + \[Epsilon]_{i\:0302 j\:0302 k\:0302} B^{l\:0302}{}_{j\:0302} S^{k\:0302}{}_{l\:0302}      *)
 (*   vacuum default (P = S = 0) -> Q = 0.  Non-vacuum needs tetrad-frame P,S.          *)
 DGREMExchangeTerm[fields_Association, matter_Association] :=
   Module[{e = fields["E"], b = fields["B"], eps3 = DGREMLeviCivitaSymbol[3],
           pVec = Lookup[matter, "P", ConstantArray[0, 4]],
           sUp = Lookup[matter, "S", ConstantArray[0, {4, 4}]],
-          sSp, sS0, q0, qSpatial},
-    (* matter momentum flux S^\[Mu]{}_{\[Alpha]\:0302} (4x4 [\[Mu]/slot, field label]); the tetrad spatial block and *)
-    (* the 0\:0302-row are used below.  For the vacuum default every entry is 0, so Q_{\[Alpha]\:0302} = 0.   *)
-    sSp = Table[sUp[[i + 1, a]], {a, 4}, {i, 3}];    (* S^{i\:0302}{}_{\[Alpha]\:0302} : [field label a, spatial i\:0302] *)
-    sS0 = Table[sUp[[1, a]], {a, 4}];                (* S^{0\:0302}{}_{\[Alpha]\:0302} : [field label a] *)
-    (* Eq. (138):  Q_{0\:0302} = -(E^{i\:0302}{}_{j\:0302} S_{i\:0302}{}^{j\:0302} - E^{0\:0302}{}_{j\:0302} P^{j\:0302}) *)
+          sSp, q0, qSpatial},
+    (* matter momentum flux S^{\[Mu]\:0302}{}_{\[Alpha]\:0302} (4x4 [slot, field label]); its slot 0\:0302 vanishes, since S is spatial. *)
+    sSp = Table[sUp[[i + 1, a]], {a, 4}, {i, 3}];    (* S^{i\:0302}{}_{\[Alpha]\:0302} : [field label a, spatial slot i\:0302] *)
     q0 = Sum[e[[i + 1, j]] sSp[[i + 1, j]], {i, 3}, {j, 3}]
-         - Sum[e[[1, j]] pVec[[j + 1]], {j, 3}];
-    (* Eq. (139):  Q_{i\:0302} = -(E^{k\:0302}{}_{i\:0302} S_{k\:0302}{}^{0\:0302} + E^{0\:0302}{}_{i\:0302} P_{0\:0302}
-                   + \[Epsilon]_{i\:0302 j\:0302 k\:0302} B^{l\:0302 j\:0302} S^{k\:0302}{}_{l\:0302})                                                 *)
+         + Sum[e[[1, j]] pVec[[j + 1]], {j, 3}];
     qSpatial = Table[
-       Sum[e[[k + 1, i]] sS0[[k + 1]], {k, 3}]
+       Sum[e[[k + 1, i]] sSp[[1, k]], {k, 3}]
          + e[[1, i]] pVec[[1]]
          + Sum[eps3[[i, j, k]] b[[l + 1, j]] sSp[[l + 1, k]], {j, 3}, {k, 3}, {l, 3}],
        {i, 3}];
     (* The overall minus sign is applied here.                                       *)
     (* Orientation: epsilon_0123 = -1, epsilon_123 = +1.                             *)
-    (* Signs and coefficients are those that follow from this orientation; they are  *)
-    (* checked against the second route, through the Nester-Witten form.             *)
-    (* Matter with momentum density in the frame of the observers: the first term    *)
-    (* of the spatial exchange term has not been verified.                           *)
+    (* Checked against Christoffel symbols for arbitrary symmetric matter and        *)
+    (* against the balance of moving matter: tests/moving_matter.wl.                 *)
     -Prepend[qSpatial, q0]                            (* Q_{\[Alpha]\:0302}, length 4 *)
   ];
 

@@ -54,7 +54,8 @@ DGREMMatterForm::usage =
 
 DGREMMatterConservation::usage =
   "DGREMMatterConservation[matter, metric, tetrad, spinConnection] returns the OPERATIONAL "<>
-  "conservation residual \[PartialD]_\[Mu](Sqrt[-g] T^\[Mu]{}_a) - Sqrt[-g] \[Omega]^b{}_{a\[Mu]} T^\[Mu]{}_b, Eq. (87) of [O22].  Vanishes "<>
+  "conservation residual \[PartialD]_\[Mu](Sqrt[-g] T^\[Mu]{}_a) + Sqrt[-g] \[Omega]^b{}_{a\[Mu]} T^\[Mu]{}_b, with \[Omega] as stored, "<>
+  "d\[Theta]^a = \[Omega]^a{}_b ^ \[Theta]^b.  Vanishes for conserved matter and "<>
   "for the vacuum default.  The covariant exterior derivative is never applied to a.";
 
 Begin["`Private`"];
@@ -108,8 +109,9 @@ DGREMMatterForm[matter_Association, tetrad_Association] :=
     Table[Sum[tHat[[al, a]] sigma[[al, bb, cc, dd]], {al, 4}], {a, 4}, {bb, 4}, {cc, 4}, {dd, 4}]
   ];
 
-(* ---- conservation residual, Eq. (87) of [O22] ---------------------- *)
-(*   \[PartialD]_\[Mu](Sqrt[-g] T^\[Mu]{}_a) - Sqrt[-g] \[Omega]^b{}_{a\[Mu]} T^\[Mu]{}_b ;   \[Omega] is the (110) connection as it is *)
+(* ---- conservation residual ------------------------------------------ *)
+(*   \[PartialD]_\[Mu](Sqrt[-g] T^\[Mu]{}_a) + Sqrt[-g] \[Omega]^b{}_{a\[Mu]} T^\[Mu]{}_b ;  the stored \[Omega] solves d\[Theta]^a = \[Omega]^a{}_b ^ \[Theta]^b, *)
+(*   so it is minus the Levi-Civita connection form and enters with a plus sign.  *)
 DGREMMatterConservation[matter_Association, metric_Association, tetrad_Association,
                         sc_Association] :=
   Module[{tup = matter["TUp"], coords = metric["Coords"], sdg = metric["SqrtDetG"],
@@ -118,7 +120,7 @@ DGREMMatterConservation[matter_Association, metric_Association, tetrad_Associati
     wCoord = Table[Sum[omegaMixed[[b, a, g]] aDown[[g, mu]], {g, 4}], {b, 4}, {a, 4}, {mu, 4}];
     lhs = Table[Sum[D[sdg tup[[mu, a]], coords[[mu]]], {mu, 4}], {a, 4}];
     rhs = Table[sdg Sum[wCoord[[b, a, mu]] tup[[mu, b]], {b, 4}, {mu, 4}], {a, 4}];
-    lhs - rhs                                        (* residual; 0 for vacuum *)
+    lhs + rhs                                        (* residual; 0 for conserved matter *)
   ];
 
 End[];        (* `Private` *)
