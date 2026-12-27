@@ -1,0 +1,30 @@
+BoyerLindquist
+  E, label 0,     slot r      0.0111714071
+  E, label phi,   slot r      0.0035888163
+  B, label theta, slot phi    0.0896437393
+  B, label phi,   slot theta  -0.0892260112
+  D, label 0,     slot r      -0.1788697505
+  D, label r,     slot phi    -0.0017944082
+  D, label phi,   slot r      -0.0017944082
+  H, label 0,     slot theta  0.0017944082
+  H, label theta, slot phi    0.1003974184
+  H, label phi,   slot theta  -0.1008151465
+  the two routes to D and H agree: True
+Doran
+  E, label r,     slot r      -0.0224008928
+  E, label theta, slot theta  0.0448017857
+  E, label phi,   slot phi    0.0446410778
+  B, label r,     slot theta  -0.0013416408
+  B, label theta, slot r      -0.0026832816
+  B, label theta, slot phi    0.1001798383
+  B, label phi,   slot theta  -0.0998204845
+  D, label 0,     slot r      -0.2000003228
+  D, label 0,     slot phi    -0.0013416408
+  D, label r,     slot r      0.0894428635
+  D, label theta, slot theta  0.0222401850
+  D, label phi,   slot phi    0.0224008928
+  H, label r,     slot theta  0.0026832816
+  H, label theta, slot r      0.0013416408
+  H, label theta, slot phi    0.0998204845
+  H, label phi,   slot theta  -0.1001798383
+  the two routes to D and H agree: True

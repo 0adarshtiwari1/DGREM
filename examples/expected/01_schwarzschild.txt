@@ -1,0 +1,11 @@
+Static slicing
+  E, label 0, slot r                          M/Sqrt[r^3*(-2*M + r)]
+  acceleration of the static observers        M/Sqrt[r^3*(-2*M + r)]
+  lapse times E at r = 2M (surface gravity)   1/(4*M)
+  D, label 0, slot r                          -2*Sqrt[(-2*M + r)/r^3]
+  rho, label 0                                (2*M - r)/r^3
+Painleve-Gullstrand slicing (observers in free fall)
+  E, label 0, slot r                          0
+  E, label r, slot r                          -(Sqrt[M/r^3]/Sqrt[2])
+  E, label theta, slot theta                  Sqrt[2]*Sqrt[M/r^3]
+  rho, label 0                                -r^(-2)

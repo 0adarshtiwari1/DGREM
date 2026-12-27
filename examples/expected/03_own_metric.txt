@@ -1,0 +1,6 @@
+Wormhole without tidal force
+  all components of E               {0}
+  B, label theta, slot phi          Sqrt[-b0^2 + r^2]/r^2
+  D, label 0, slot r                (-2*Sqrt[-b0^2 + r^2])/r^2
+  H, label theta, slot phi          Sqrt[-b0^2 + r^2]/r^2
+  rho, label 0                      ((b0 - r)*(b0 + r))/r^4

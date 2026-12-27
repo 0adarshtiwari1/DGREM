@@ -1,6 +1,6 @@
+.DS_Store
+tests/logs/
 *.mx
 *.nb~
-.DS_Store
-
 __pycache__/
 *.pyc

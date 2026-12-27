@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this package, please cite it, and the papers whose formulation it implements."
+title: "DGREM: gravitational fields and charges of the tetrad formulation of general relativity in Mathematica"
+type: software
+authors:
+  - family-names: Tiwari
+    given-names: Adarsh
+    affiliation: "Indian Institute of Technology Kharagpur"
+version: 1.0.0
+date-released: 2026-12-27
+license: MIT
+repository-code: "https://github.com/0adarshtiwari1/DGREM"
+references:
+  - type: article
+    title: "New first-order formulation of the Einstein equations exploiting analogies with electrodynamics"
+    authors:
+      - {family-names: Olivares, given-names: H.}
+      - {family-names: Peshkov, given-names: I. M.}
+      - {family-names: Most, given-names: E. R.}
+      - {family-names: Guercilena, given-names: F. M.}
+      - {family-names: Papenfort, given-names: L. J.}
+    journal: "Physical Review D"
+    volume: 105
+    start: 124038
+    year: 2022
+    doi: 10.1103/PhysRevD.105.124038
+  - type: article
+    title: "Unveiling the Electrodynamic Nature of Spacetime Collisions"
+    authors:
+      - {family-names: Boyeneni, given-names: Siddharth}
+      - {family-names: Wu, given-names: Jiaxi}
+      - {family-names: Most, given-names: Elias R.}
+    journal: "Physical Review Letters"
+    volume: 135
+    start: 101401
+    year: 2025
+    doi: 10.1103/995s-wxl7
