@@ -2,35 +2,29 @@
 
 (* :Title: DGREMConstraints *)
 (* :Context: DGREMConstraints` *)
-(* :Author: DGREM Mathematica Symbolic Engine *)
 (* :Summary:
-     Phase 4 / constraint sector (arch ::5.15).  An ASSEMBLY layer (sibling of
-     DGREMMaxwellSystem; neither imports the other).  It packages the differential
-     constraints and the propagation diagnostic by CONSUMING existing Phase 1-3
-     objects.  It does NOT reconstruct magnetic/electric/vector-potential fields or
-     geometry, and introduces NO frame-conversion helper.
-     Equations assembled (frozen ::12.2, ::8.2):
+     Constraint sector: assembles the differential constraints of the field
+     equations and their propagation from the field, constitutive, foliation and
+     charge objects.  Equations of [O22]:
        (77)   Gauss-electric:  C_{\[Alpha]\:0302} = \[PartialD]_i(Sqrt[\[Gamma]] D^{\[Alpha]\:0302 i}) - Sqrt[\[Gamma]](\[Rho]_{\[Alpha]\:0302} + \[Kappa] P_{\[Alpha]\:0302})
        (119)  Gauss-magnetism:  \[PartialD]_i(Sqrt[\[Gamma]] B^{\[Alpha]\:0302 i}) = 0
        (117a) E^{0\:0302}{}_i = \[PartialD]_i ln \[Alpha]
        (117b) Sqrt[\[Gamma]] B^{0\:0302 i} = 0
        (117c) Sqrt[\[Gamma]] B^{a\:0302 k} = \[Epsilon]^{ijk} \[PartialD]_i A^{a\:0302}{}_j   (per field label a\:0302)
        (83)   constraint propagation:  \[PartialD]_t(Sqrt[-g] C_a) + \[PartialD]_i(Sqrt[-g] F^i_a) = 0
-       (82)   constraint<->Einstein map (documented diagnostic)
+       (82)   constraint<->Einstein map (diagnostic)
 
-     Quantities consumed (NOT recreated):
+     Inputs:
        D^{\[Alpha]\:0302}_i, B^{\[Alpha]\:0302}_i, E^{0\:0302}_i  <- DGREMFieldsObject "D","B","E"
-       A^{a\:0302}{}_j (vector potential, frozen ::5) <- DGREMTetradObject "SpatialBlock"
+       A^{a\:0302}{}_j (vector potential, the tetrad spatial block) <- DGREMTetradObject "SpatialBlock"
        \[Rho]_{\[Alpha]\:0302}              <- DGREMChargeCurrentObject "RhoO22"
        \[Alpha], Sqrt[\[Gamma]]          <- DGREMFoliationObject "Lapse","SqrtGamma"
-       coords (for \[PartialD]_i), Sqrt[-g] <- DGREMMetricObject "Coords","SqrtDetG"  (consumed AS DATA)
-       \[Epsilon] (symbol)         <- DGREMCore DGREMLeviCivitaSymbol[3]  (INV-2; Sqrt[\[Gamma]] explicit)
-     The (117c) symbol A^{a\:0302}{}_j is the tetrad spatial block (frozen ::5), consumed from
-     "SpatialBlock" -- it is NOT an independent vector-potential reconstruction.
-     No DGREMMetric/DGREMTetrad context is imported (data inputs only).
+       coords (for \[PartialD]_i), Sqrt[-g] <- DGREMMetricObject "Coords","SqrtDetG"
+       \[Epsilon] (symbol)         <- DGREMCore DGREMLeviCivitaSymbol[3]  (Sqrt[\[Gamma]] explicit)
 
-   Dependencies: DGREMCore, DGREMFoliation, DGREMFields, DGREMConstitutive, DGREMCharges.
-   Phase: 4. *)
+     Dependencies: DGREMCore, DGREMFoliation, DGREMFields, DGREMConstitutive, DGREMCharges.
+     [O22] = Olivares et al., Phys. Rev. D 105, 124038 (2022);
+     [B25] = Boyeneni, Wu, Most, Phys. Rev. Lett. 135, 101401 (2025). *)
 
 BeginPackage["DGREMConstraints`",
   {"DGREMCore`", "DGREMFoliation`", "DGREMFields`", "DGREMConstitutive`", "DGREMCharges`"}];
@@ -42,7 +36,7 @@ DGREMConstraintObject::usage =
 
 DGREMConstraints::usage =
   "DGREMConstraints[fields, constitutive, foliation, charges] ASSEMBLES the differential-"<>
-  "constraint residuals (77),(119),(117a-c) by consuming existing Phase 1-3 objects.  "<>
+  "constraint residuals (77),(119),(117a-c) from the field, constitutive, foliation and charge objects.  "<>
   "Required options \"Metric\"->m (for \"Coords\"/\[PartialD]_i and \"SqrtDetG\") and \"Tetrad\"->t (for "<>
   "A^{a\:0302}{}_j = t[\"SpatialBlock\"]), consumed as data.  Option \"MatterP\"->vec supplies P_{\[Alpha]\:0302} "<>
   "in (77) (default 0, vacuum).";
@@ -53,11 +47,11 @@ DGREMGaussMagnetic::usage =
   "DGREMGaussMagnetic[constraints] returns the Gauss-magnetism residual (119) (length 4).";
 DGREMCartanConstraints::usage =
   "DGREMCartanConstraints[constraints] returns <|\"117a\",\"117b\",\"117c\"|>, the Cartan "<>
-  "constraint residuals (O22 (117a-c)).";
+  "constraint residuals, Eqs. (117a-c) of [O22].";
 
 DGREMConstraintPropagation::usage =
   "DGREMConstraintPropagation[constraints, system, metric] returns the constraint-"<>
-  "propagation residual (O22 (83)): \[PartialD]_t(Sqrt[-g] C_a) + \[PartialD]_i(Sqrt[-g] F^i_a), where C_a is the "<>
+  "propagation residual, Eq. (83) of [O22]: \[PartialD]_t(Sqrt[-g] C_a) + \[PartialD]_i(Sqrt[-g] F^i_a), where C_a is the "<>
   "Gauss-electric constraint (77) and F^i_a is the Ampere (78) operator reconstructed from "<>
   "the DGREMEvolutionSystemObject (consumed as data).  The propagation IDENTITY (expected 0) "<>
   "couples the constraint and evolution sectors without either importing the other.";
@@ -81,12 +75,11 @@ DGREMConstraints[fields_Association, constitutive_Association, foliation_Associa
     coords = met["Coords"]; sg = foliation["SqrtGamma"]; alpha = foliation["Lapse"];
     eps3 = DGREMLeviCivitaSymbol[3];
     di[e_, i_] := D[e, coords[[i + 1]]];
-    (* consume existing objects (frozen Phase-3 output, slot tag "Tetrad") *)
+    (* tetrad-frame fields *)
     dF = fields["D"]; bF = fields["B"]; eF = fields["E"];   (* tetrad bundle *)
-    aBlock = tet["SpatialBlock"];                            (* A^{a\:0302}{}_j = [tetrad row a\:0302, coord col j] (vector potential, frozen ::5) *)
+    aBlock = tet["SpatialBlock"];                            (* A^{a\:0302}{}_j = [tetrad row a\:0302, coord col j] (vector potential) *)
     aUpSpatial = tet["AUp"][[2 ;; 4, 2 ;; 4]];              (* A^i{}_{i\:0302} = [coord row i, tetrad col i\:0302] *)
-    (* tetrad->coordinate spatial-slot conversion (frozen \[Section]12 / \[Section]10 frame note; via the tetrad   *)
-    (* legs consumed AS DATA -- INV-1 mechanism; no field reconstructed).  The constraints      *)
+    (* tetrad->coordinate spatial-slot conversion, via the tetrad legs.  The constraints         *)
     (* (77),(119),(117a-c) carry COORDINATE spatial slots:                                       *)
     (*   lower slot (E):   E^{a}{}_i = A^{i\:0302}{}_i E^{a}{}_{i\:0302}   ==  eF . aBlock                          *)
     (*   upper slot (B,D): X^{a i}  = A^i{}_{i\:0302} X^{a i\:0302}     ==  X . Transpose[aUpSpatial]            *)
@@ -106,10 +99,9 @@ DGREMConstraints[fields_Association, constitutive_Association, foliation_Associa
     (* (117b)  Sqrt[\[Gamma]] B^{0\:0302 i} *)
     c117b = Table[sg bc[[1, i]], {i, 3}];
     (* (117c)  Sqrt[\[Gamma]] B^{a\:0302 k} = +\[Epsilon]^{ijk} \[PartialD]_i A^{a\:0302}{}_j   (per field label a\:0302 = 1..3) *)
-    (* ORIENTATION (Phase-4 closure): under \[Epsilon]_{0123}=-1 (DGREMCore), B=\[Star]F.n = +curl(A) *)
-    (* (O22 (117c) / B25 (8)).  The earlier +curl patch (a workaround for \[Epsilon]_{0123}=+1) is  *)
-    (* REVERTED to -curl here, so the residual vanishes natively:                                   *)
-    (* residual = Sqrt[\[Gamma]] B^{a\:0302 k} - \[Epsilon]^{ijk} \[PartialD]_i A^{a\:0302}{}_j = 0 (since Sqrt[\[Gamma]] B = +curl A). *)
+    (* Orientation: epsilon_0123 = -1, epsilon_123 = +1.                                            *)
+    (* B = \[Star]F.n = +curl(A), Eq. (117c) of [O22] and Eq. (8) of [B25].                                   *)
+    (* residual = Sqrt[\[Gamma]] B^{a\:0302 k} - \[Epsilon]^{ijk} \[PartialD]_i A^{a\:0302}{}_j                                          *)
     c117c = Table[
        sg bc[[ah + 1, k]] - Sum[eps3[[i, j, k]] di[aBlock[[ah, j]], i], {i, 3}, {j, 3}],
        {ah, 3}, {k, 3}];
@@ -128,7 +120,7 @@ DGREMConstraints[fields_Association, constitutive_Association, foliation_Associa
         "TetradAssumptions" -> Lookup[fields, "TetradAssumptions", True]|>,
       <|"Provenance" -> prov,
         "Frame" -> <|"FieldLabel" -> "CollectionLabel(Tetrad)",
-                     "Fields" -> "coordinate spatial slots (tetrad bundle converted via A^{i\:0302}{}_\[Mu] at consumption; frozen \[Section]12 frame note)"|>,
+                     "Fields" -> "coordinate spatial slots (tetrad-frame fields converted via A^{i\:0302}{}_\[Mu])"|>,
         "Validation" -> valid,
         "CodeGenMeta" -> <|"Role" -> "ConstraintMonitors", "Weights" -> "Sqrt[\[Gamma]] explicit"|>|>]
   ];
@@ -138,9 +130,9 @@ DGREMGaussElectric[c_Association]     := c["GaussElectric"];
 DGREMGaussMagnetic[c_Association]     := c["GaussMagnetic"];
 DGREMCartanConstraints[c_Association] := c["Cartan"];
 
-(* ---- constraint propagation (O22 (83)) -- consumes the evolution system AS DATA ---- *)
+(* ---- constraint propagation, Eq. (83) of [O22], from the evolution system ---- *)
 (*   F^i_a = the (78) Ampere operator, reconstructed from the system's stored             *)
-(*   (78) DensityVar / Flux / Source (NOT re-derived from fields):                        *)
+(*   (78) DensityVar / Flux / Source:                                                    *)
 (*     F^i_a = \[PartialD]_t(Sqrt[\[Gamma]] D^{\[Alpha]\:0302 i}) - \[PartialD]_j(flux78^{i,j}) - Source78^i                            *)
 (*   then  (83) = \[PartialD]_t(Sqrt[-g] C_a) + \[PartialD]_i(Sqrt[-g] F^i_a).                                       *)
 DGREMConstraintPropagation[constraints_Association, system_Association, metric_Association] :=
@@ -158,7 +150,7 @@ DGREMConstraintPropagation[constraints_Association, system_Association, metric_A
     Table[dt[sdg cVec[[a]]] + Sum[di[sdg fAmpere[[a, i]], i], {i, 3}], {a, 4}]
   ];
 
-(* ---- verification-gate helper (potentially expensive) ------------- *)
+(* ---- consistency check (potentially expensive) ------------------- *)
 DGREMConstraintsInvariantCheck[constraints_Association] :=
   Module[{ge = constraints["GaussElectric"], gm = constraints["GaussMagnetic"],
           ca = constraints["Cartan"],
@@ -166,7 +158,11 @@ DGREMConstraintsInvariantCheck[constraints_Association] :=
                       Lookup[constraints, "TetradAssumptions", True]],
           allZeroQ},
     allZeroQ = Function[expr,
-      Assuming[assum, And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}])]];
+      Assuming[assum,
+        (* Under unsatisfiable assumptions FullSimplify proves anything (1==0 -> True), *)
+        (* so such a case returns False.                                                *)
+        ! TrueQ[FullSimplify[1 == 0]] &&
+        (And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}]))]];
     <|"GaussElectricResidual" -> Simplify[ge, assum],    "GaussElectricOK" -> allZeroQ[ge],
       "GaussMagneticResidual" -> Simplify[gm, assum],    "GaussMagneticOK" -> allZeroQ[gm],
       "Cartan117aResidual" -> Simplify[ca["117a"], assum], "Cartan117aOK" -> allZeroQ[ca["117a"]],

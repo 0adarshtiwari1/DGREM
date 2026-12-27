@@ -2,18 +2,16 @@
 
 (* :Title: DGREMFoliation *)
 (* :Context: DGREMFoliation` *)
-(* :Author: DGREM Mathematica Symbolic Engine *)
 (* :Summary:
-     3+1 foliation / observer module (arch ::5.3).  Constructs the Eulerian
-     observer and the 3+1 split that defines the projection frame against
-     which every DGREM field is later projected.  Owns:
-       n_\[Mu], n^\[Mu];  lapse \[Alpha] = (-g^{tt})^{-1/2}   [FROZEN \[Section]3.2, NOT -1/g^{tt}];
+     3+1 foliation / observer module.  Constructs the Eulerian observer and the
+     3+1 split that defines the projection frame of every DGREM field.  Owns:
+       n_\[Mu], n^\[Mu];  lapse \[Alpha] = (-g^{tt})^{-1/2};
        shift \[Beta]^i;  spatial metric \[Gamma]_{ij} = g_{ij};  \[Gamma]^{ij};
-       Sqrt[\[Gamma]] with the identity Sqrt[-g] = \[Alpha] Sqrt[\[Gamma]]  (frozen \[Section]3.3).
-     The observer is a declared DGREM gauge freedom (INV-6): a metric never
-     implies a unique observer.
-   Dependencies: DGREMCore, DGREMMetric.
-   Phase: 1 (Geometry Core). *)
+       Sqrt[\[Gamma]] with the identity Sqrt[-g] = \[Alpha] Sqrt[\[Gamma]].
+     The observer is a gauge freedom: a metric never implies a unique observer.
+     Dependencies: DGREMCore, DGREMMetric.
+     [O22] = Olivares et al., Phys. Rev. D 105, 124038 (2022);
+     [B25] = Boyeneni, Wu, Most, Phys. Rev. Lett. 135, 101401 (2025). *)
 
 BeginPackage["DGREMFoliation`", {"DGREMCore`", "DGREMMetric`"}];
 
@@ -30,7 +28,7 @@ DGREMFoliation::usage =
 
 DGREMObserver::usage =
   "DGREMObserver[metric, class] returns the foliation object for the named observer "<>
-  "class.  Phase 1 supports \"Eulerian\" (the zero-velocity normal observer).";
+  "class.  Only \"Eulerian\" (the zero-velocity normal observer) is supported.";
 
 DGREMLapse::usage          = "DGREMLapse[foliation] returns the lapse \[Alpha].";
 DGREMShift::usage          = "DGREMShift[foliation] returns the shift 3-vector \[Beta]^i.";
@@ -43,8 +41,8 @@ DGREMNormal::usage         =
 
 DGREMFoliationInvariantCheck::usage =
   "DGREMFoliationInvariantCheck[foliation] returns the (potentially expensive) "<>
-  "geometry-identity residuals: n.n+1 (normalization), Sqrt[-g]-\[Alpha] Sqrt[\[Gamma]], and "<>
-  "the spatial-projector idempotency.  Phase-1 verification-gate helper.";
+  "geometry-identity residuals: n.n+1 (normalisation), Sqrt[-g]-\[Alpha] Sqrt[\[Gamma]], and "<>
+  "the spatial-projector idempotency.";
 
 Begin["`Private`"];
 
@@ -55,7 +53,7 @@ eulerianFoliation[metric_Association] :=
     gD = metric["gDown"]; gU = metric["gUp"];
     sdg = metric["SqrtDetG"]; coords = metric["Coords"];
 
-    (* lapse: FROZEN \[Alpha] = (-g^{tt})^{-1/2}  (g^{tt} = gU[[1,1]]) *)
+    (* lapse: \[Alpha] = (-g^{tt})^{-1/2}  (g^{tt} = gU[[1,1]]) *)
     alpha = 1/Sqrt[-gU[[1, 1]]];
 
     (* unit normal: n_\[Mu] = (-\[Alpha],0,0,0);  n^\[Mu] = g^{\[Mu]\[Nu]} n_\[Nu] *)
@@ -73,7 +71,7 @@ eulerianFoliation[metric_Association] :=
     gammaDown = projDown[[2 ;; 4, 2 ;; 4]];
     gammaUp   = projUp[[2 ;; 4, 2 ;; 4]];
 
-    (* Sqrt[\[Gamma]] from the frozen identity Sqrt[-g] = \[Alpha] Sqrt[\[Gamma]] (avoids det noise) *)
+    (* Sqrt[\[Gamma]] from the identity Sqrt[-g] = \[Alpha] Sqrt[\[Gamma]] (avoids det noise) *)
     sqrtGamma = sdg/alpha;
 
     valid = <|"Passed" -> (Length[nDown] === 4 && Length[nUp] === 4),
@@ -107,7 +105,7 @@ DGREMFoliation[metric_Association, opts : OptionsPattern[]] :=
 DGREMObserver[metric_Association, "Eulerian"] := eulerianFoliation[metric];
 DGREMObserver[metric_Association, class_] :=
   DGREMFailure["DGREMUnsupportedObserver",
-    "Phase 1 supports only the \"Eulerian\" observer class.",
+    "Only the \"Eulerian\" observer class is supported.",
     <|"Requested" -> class|>];
 
 (* ---- accessors ---------------------------------------------------- *)
@@ -119,7 +117,7 @@ DGREMSpatialMetric[fol_Association] := fol["GammaDown"];
 DGREMSpatialMetric[fol_Association, "Lower"] := fol["GammaDown"];
 DGREMSpatialMetric[fol_Association, "Upper"] := fol["GammaUp"];
 
-(* ---- verification-gate helper (potentially expensive) ------------- *)
+(* ---- consistency check (potentially expensive) -------------------- *)
 DGREMFoliationInvariantCheck[fol_Association] :=
   Module[{nDown = fol["NDown"], nUp = fol["NUp"],
           assum = Lookup[fol, "MetricAssumptions", True], mixedP, normRes, projRes, allZeroQ},
@@ -127,7 +125,11 @@ DGREMFoliationInvariantCheck[fol_Association] :=
     (* FullSimplifies to 0 UNDER the operative assumptions (structural ===  *)
     (* gives false negatives on assumption-true-only zeros).                *)
     allZeroQ = Function[expr,
-      Assuming[assum, And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}])]];
+      Assuming[assum,
+        (* Under unsatisfiable assumptions FullSimplify proves anything (1==0 -> True), *)
+        (* so such a case returns False.                                                *)
+        ! TrueQ[FullSimplify[1 == 0]] &&
+        (And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}]))]];
     normRes = Simplify[nDown . nUp + 1, assum];
     (* mixed spatial projector h^\[Mu]{}_\[Nu] = \[Delta]^\[Mu]{}_\[Nu] + n^\[Mu] n_\[Nu] is idempotent: h.h = h *)
     mixedP = IdentityMatrix[4] + Outer[Times, nUp, nDown];

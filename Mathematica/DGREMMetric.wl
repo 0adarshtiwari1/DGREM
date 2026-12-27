@@ -2,16 +2,14 @@
 
 (* :Title: DGREMMetric *)
 (* :Context: DGREMMetric` *)
-(* :Author: DGREM Mathematica Symbolic Engine *)
 (* :Summary:
-     Geometry-input module (arch ::5.2).  Owns the fundamental metric object
-       g_{\[Mu]\[Nu]}, g^{\[Mu]\[Nu]}, Sqrt[-g]
-     and the coordinate-chart registry, and a library of verification /
-     research spacetimes.  This module is DELIBERATELY independent of every
-     DGREM field calculation (frozen Reference-Description: "the metric layer
-     should remain independent from DGREM field calculations").
-   Dependencies: DGREMCore.
-   Phase: 1 (Geometry Core). *)
+     Geometry-input module.  Owns the fundamental metric object
+       g_{\[Mu]\[Nu]}, g^{\[Mu]\[Nu]}, Sqrt[-g],
+     the coordinate-chart registry and a library of test and research spacetimes.
+     It is independent of every DGREM field calculation.
+     Dependencies: DGREMCore.
+     [O22] = Olivares et al., Phys. Rev. D 105, 124038 (2022);
+     [B25] = Boyeneni, Wu, Most, Phys. Rev. Lett. 135, 101401 (2025). *)
 
 BeginPackage["DGREMMetric`", {"DGREMCore`"}];
 
@@ -41,7 +39,9 @@ DGREMMetricFromComponents::usage =
 
 DGREMCoordinateSystem::usage =
   "DGREMCoordinateSystem[name] returns the DGREMCoordChart object for the named chart "<>
-  "(one of \"Cartesian\", \"Spherical\", \"Isotropic\", \"BoyerLindquist\").";
+  "(one of \"Cartesian\", \"Spherical\", \"Isotropic\", \"BoyerLindquist\", \"PainleveGullstrand\", "<>
+  "\"EFTime\", \"Doran\", \"IngoingKerrTime\", \"Static\", \"KerrSchildCartesian\", "<>
+  "\"ProperCartesian\", \"QuasiIsotropic\", \"ProperRadial\").";
 
 DGREMMetricList::usage =
   "DGREMMetricList[] returns the list of available {name, chart} library pairs.";
@@ -49,9 +49,8 @@ DGREMMetricList::usage =
 DGREMMetricInvariantCheck::usage =
   "DGREMMetricInvariantCheck[metric] returns an Association of the (potentially "<>
   "expensive) geometry-identity residuals for a metric object: g.g^{-1}-\[Delta], the "<>
-  "metric signature, and the Sqrt[-g] consistency Sqrt[-Det[gDown]]-SqrtDetG.  This "<>
-  "is the Phase-1 verification-gate helper; constructors do only cheap structural "<>
-  "checks (arch ::3 validation strategy).";
+  "metric signature, and the Sqrt[-g] consistency Sqrt[-Det[gDown]]-SqrtDetG.  "<>
+  "Constructors do only cheap structural checks.";
 
 Begin["`Private`"];
 
@@ -90,6 +89,28 @@ chartData["BoyerLindquist"] :=
       "Singularities" -> {"Delta" -> 0, "Sigma" -> 0, th -> 0, th -> Pi},
       "ChartName" -> "BoyerLindquist"|>];
 
+
+(* ---- further charts ----------------------------------------------- *)
+chartData["PainleveGullstrand"] := Append[chartData["Spherical"], "ChartName" -> "PainleveGullstrand"];
+chartData["EFTime"]             := Append[chartData["Spherical"], "ChartName" -> "EFTime"];
+chartData["Doran"]              := Append[chartData["Spherical"], "ChartName" -> "Doran"];
+chartData["IngoingKerrTime"]    := Append[chartData["Spherical"], "ChartName" -> "IngoingKerrTime"];
+chartData["Static"]             := Append[chartData["Spherical"], "ChartName" -> "Static"];
+chartData["KerrSchildCartesian"] := Append[chartData["Cartesian"], "ChartName" -> "KerrSchildCartesian"];
+chartData["ProperCartesian"]    := Append[chartData["Cartesian"], "ChartName" -> "ProperCartesian"];
+chartData["QuasiIsotropic"] :=
+  With[{t = gsym["t"], rb = gsym["rb"], th = gsym["theta"], ph = gsym["phi"]},
+    <|"Symbols" -> {t, rb, th, ph},
+      "Ranges" -> {t \[Element] Reals, rb > 0, 0 < th < Pi, 0 <= ph < 2 Pi},
+      "Singularities" -> {rb -> 0, th -> 0, th -> Pi},
+      "ChartName" -> "QuasiIsotropic"|>];
+chartData["ProperRadial"] :=
+  With[{t = gsym["t"], el = gsym["ell"], th = gsym["theta"], ph = gsym["phi"]},
+    <|"Symbols" -> {t, el, th, ph},
+      "Ranges" -> {t \[Element] Reals, el \[Element] Reals, 0 < th < Pi, 0 <= ph < 2 Pi},
+      "Singularities" -> {th -> 0, th -> Pi},
+      "ChartName" -> "ProperRadial"|>];
+
 chartData[other_] :=
   DGREMFailure["DGREMUnknownChart", "Unknown coordinate chart.", <|"Name" -> other|>];
 
@@ -101,8 +122,7 @@ DGREMCoordinateSystem[name_String] :=
 (* ================================================================== *)
 (*  Metric library                                                     *)
 (*  Each builder returns the metric PAYLOAD (without the envelope).     *)
-(*  Sqrt[-g] is supplied in closed form to avoid Det/Simplify noise     *)
-(*  (frozen \[Section]3.3; arch ::5.2 "exact Sqrt[-g] providers").             *)
+(*  Sqrt[-g] is supplied in closed form to avoid Det/Simplify noise.   *)
 (* ================================================================== *)
 
 (* -- Minkowski ----------------------------------------------------- *)
@@ -228,9 +248,388 @@ metricPayload["FLRW", "Cartesian"] :=
       "gUp"   -> DiagonalMatrix[{-1, 1/at^2, 1/at^2, 1/at^2}],
       "SqrtDetG" -> at^3,
       "Parameters" -> {gsym["a"]},
-      "Assumptions" -> (x \[Element] Reals && y \[Element] Reals && z \[Element] Reals),
+      "Assumptions" -> (at > 0 && x \[Element] Reals && y \[Element] Reals && z \[Element] Reals),
       "ChartName" -> "Cartesian",
       "Singularities" -> {at -> 0}|>];
+
+(* -- flat FLRW / proper-Cartesian (PG-type) slicing ------------------ *)
+(*  Same physical spacetime as FLRW/Cartesian, in proper coordinates    *)
+(*  X^i = a(t) x^i_comoving.  Eulerian-observer = comoving, but now      *)
+(*  alpha=1, beta^i = -H x^i (H=a'/a) != 0, flat spatial slices, sqrt-g=1.*)
+metricPayload["FLRW", "ProperCartesian"] :=
+  Module[{c = chartData["Cartesian"], t, x, y, z, at, H, r2},
+    {t, x, y, z} = c["Symbols"];
+    at = gsym["a"][t]; H = D[at, t]/at; r2 = x^2 + y^2 + z^2;
+    <|"Coords" -> {t, x, y, z},
+      "gDown" -> {{-(1 - H^2 r2), -H x, -H y, -H z},
+                  {-H x, 1, 0, 0}, {-H y, 0, 1, 0}, {-H z, 0, 0, 1}},
+      "gUp"   -> {{-1, -H x, -H y, -H z},
+                  {-H x, 1 - H^2 x^2, -H^2 x y, -H^2 x z},
+                  {-H y, -H^2 x y, 1 - H^2 y^2, -H^2 y z},
+                  {-H z, -H^2 x z, -H^2 y z, 1 - H^2 z^2}},
+      "SqrtDetG" -> 1,
+      "Parameters" -> {gsym["a"]},
+      "Assumptions" -> (at > 0 && x \[Element] Reals && y \[Element] Reals && z \[Element] Reals),
+      "ChartName" -> "ProperCartesian",
+      "Singularities" -> {at -> 0}|>];
+
+
+(* ==================================================================== *)
+(*  Further metrics.                                                     *)
+(*  PG family:      alpha=1, beta^r=Sqrt[1-f], flat slices.             *)
+(*  EFTime family:  Kerr-Schild spherical form (t=v-r slicing).  The    *)
+(*                  null EF (v,r) chart has g^vv=0, hence no Eulerian   *)
+(*                  lapse, and is not registered.                       *)
+(* ==================================================================== *)
+
+(* -- Schwarzschild / Painleve-Gullstrand (raindrop; Martel-Poisson) --- *)
+metricPayload["Schwarzschild", "PainleveGullstrand"] :=
+  Module[{c = chartData["PainleveGullstrand"], t, r, th, ph, M, P},
+    {t, r, th, ph} = c["Symbols"]; M = gsym["M"]; P = 2 M/r;
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> {{-(1 - P), Sqrt[P], 0, 0}, {Sqrt[P], 1, 0, 0},
+                  {0, 0, r^2, 0}, {0, 0, 0, r^2 Sin[th]^2}},
+      "gUp"   -> {{-1, Sqrt[P], 0, 0}, {Sqrt[P], 1 - P, 0, 0},
+                  {0, 0, 1/r^2, 0}, {0, 0, 0, 1/(r^2 Sin[th]^2)}},
+      "SqrtDetG" -> r^2 Sin[th],
+      "Parameters" -> {M},
+      "Assumptions" -> (M > 0 && r > 0 && 0 < th < Pi),
+      "ChartName" -> "PainleveGullstrand",
+      "Singularities" -> {r -> 0, th -> 0, th -> Pi}|>];
+
+(* -- Schwarzschild / EF-time (KS spherical form; horizon-penetrating) - *)
+metricPayload["Schwarzschild", "EFTime"] :=
+  Module[{c = chartData["EFTime"], t, r, th, ph, M, P},
+    {t, r, th, ph} = c["Symbols"]; M = gsym["M"]; P = 2 M/r;
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> {{-(1 - P), P, 0, 0}, {P, 1 + P, 0, 0},
+                  {0, 0, r^2, 0}, {0, 0, 0, r^2 Sin[th]^2}},
+      "gUp"   -> {{-(1 + P), P, 0, 0}, {P, 1 - P, 0, 0},
+                  {0, 0, 1/r^2, 0}, {0, 0, 0, 1/(r^2 Sin[th]^2)}},
+      "SqrtDetG" -> r^2 Sin[th],
+      "Parameters" -> {M},
+      "Assumptions" -> (M > 0 && r > 0 && 0 < th < Pi),
+      "ChartName" -> "EFTime",
+      "Singularities" -> {r -> 0, th -> 0, th -> Pi}|>];
+
+(* -- Reissner-Nordstrom / PG (Lin-Soo 0905.3244; domain 2Mr > Q^2) ---- *)
+metricPayload["ReissnerNordstrom", "PainleveGullstrand"] :=
+  Module[{c = chartData["PainleveGullstrand"], t, r, th, ph, M, Q, P},
+    {t, r, th, ph} = c["Symbols"]; M = gsym["M"]; Q = gsym["Q"]; P = 2 M/r - Q^2/r^2;
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> {{-(1 - P), Sqrt[P], 0, 0}, {Sqrt[P], 1, 0, 0},
+                  {0, 0, r^2, 0}, {0, 0, 0, r^2 Sin[th]^2}},
+      "gUp"   -> {{-1, Sqrt[P], 0, 0}, {Sqrt[P], 1 - P, 0, 0},
+                  {0, 0, 1/r^2, 0}, {0, 0, 0, 1/(r^2 Sin[th]^2)}},
+      "SqrtDetG" -> r^2 Sin[th],
+      "Parameters" -> {M, Q},
+      "Assumptions" -> (M > 0 && Q > 0 && r > Q^2/(2 M) && 0 < th < Pi),
+      "ChartName" -> "PainleveGullstrand",
+      "Singularities" -> {r -> 0, r -> Q^2/(2 M), th -> 0, th -> Pi}|>];
+
+(* -- Reissner-Nordstrom / EF-time ------------------------------------- *)
+metricPayload["ReissnerNordstrom", "EFTime"] :=
+  Module[{c = chartData["EFTime"], t, r, th, ph, M, Q, P},
+    {t, r, th, ph} = c["Symbols"]; M = gsym["M"]; Q = gsym["Q"]; P = 2 M/r - Q^2/r^2;
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> {{-(1 - P), P, 0, 0}, {P, 1 + P, 0, 0},
+                  {0, 0, r^2, 0}, {0, 0, 0, r^2 Sin[th]^2}},
+      "gUp"   -> {{-(1 + P), P, 0, 0}, {P, 1 - P, 0, 0},
+                  {0, 0, 1/r^2, 0}, {0, 0, 0, 1/(r^2 Sin[th]^2)}},
+      "SqrtDetG" -> r^2 Sin[th],
+      "Parameters" -> {M, Q},
+      "Assumptions" -> (M > 0 && Q > 0 && r > 0 && 0 < th < Pi),
+      "ChartName" -> "EFTime",
+      "Singularities" -> {r -> 0, th -> 0, th -> Pi}|>];
+
+(* -- Kerr / Doran (raindrop, unit lapse; Doran gr-qc/9910099).          *)
+(*    NOTE (lit.: Visser et al. 2210.11057): no flat-slice PG chart      *)
+(*    exists for Kerr; Doran is the unit-lapse raindrop, slices curved. - *)
+metricPayload["Kerr", "Doran"] :=
+  Module[{c = chartData["Doran"], t, r, th, ph, M, a, Sig, R2, bf, s2},
+    {t, r, th, ph} = c["Symbols"]; M = gsym["M"]; a = gsym["a"];
+    Sig = r^2 + a^2 Cos[th]^2; R2 = r^2 + a^2; s2 = Sin[th]^2;
+    bf = Sqrt[2 M r R2]/Sig;
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> {{-1 + Sig/R2 bf^2, Sig/R2 bf, 0, -Sig/R2 bf^2 a s2},
+                  {Sig/R2 bf, Sig/R2, 0, -Sig/R2 bf a s2},
+                  {0, 0, Sig, 0},
+                  {-Sig/R2 bf^2 a s2, -Sig/R2 bf a s2, 0, R2 s2 + Sig/R2 bf^2 a^2 s2^2}},
+      "gUp"   -> {{-1, Sqrt[2 M r R2]/Sig, 0, 0},
+                  {Sqrt[2 M r R2]/Sig, (r^2 - 2 M r + a^2)/Sig, 0, Sqrt[2 M r] a/(Sqrt[R2] Sig)},
+                  {0, 0, 1/Sig, 0},
+                  {0, Sqrt[2 M r] a/(Sqrt[R2] Sig), 0, 1/(R2 s2)}},
+      "SqrtDetG" -> Sig Sin[th],
+      "Parameters" -> {M, a},
+      "Assumptions" -> (M > 0 && a > 0 && r > 0 && 0 < th < Pi),
+      "ChartName" -> "Doran",
+      "Singularities" -> {"Sigma=0" -> Sig, th -> 0, th -> Pi}|>];
+
+(* -- Kerr / Ingoing-Kerr-time (t = v - r slicing; horizon-penetrating) - *)
+metricPayload["Kerr", "IngoingKerrTime"] :=
+  Module[{c = chartData["IngoingKerrTime"], t, r, th, ph, M, a, Sig, R2, H, s2},
+    {t, r, th, ph} = c["Symbols"]; M = gsym["M"]; a = gsym["a"];
+    Sig = r^2 + a^2 Cos[th]^2; R2 = r^2 + a^2; H = 2 M r/Sig; s2 = Sin[th]^2;
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> {{-(1 - H), H, 0, -a H s2},
+                  {H, 1 + H, 0, -a (1 + H) s2},
+                  {0, 0, Sig, 0},
+                  {-a H s2, -a (1 + H) s2, 0, (R2 + a^2 H s2) s2}},
+      "gUp"   -> {{-(1 + H), H, 0, 0},
+                  {H, (R2 + a^2 H s2 - H^2 Sig)/((1 + H) Sig), 0, a/Sig},
+                  {0, 0, 1/Sig, 0},
+                  {0, a/Sig, 0, 1/(Sig s2)}},
+      "SqrtDetG" -> Sig Sin[th],
+      "Parameters" -> {M, a},
+      "Assumptions" -> (M > 0 && a > 0 && r > 0 && 0 < th < Pi),
+      "ChartName" -> "IngoingKerrTime",
+      "Singularities" -> {"Sigma=0" -> Sig, th -> 0, th -> Pi}|>];
+
+(* -- Kerr / Quasi-isotropic (used in App. C of [B25]) ------------------ *)
+metricPayload["Kerr", "QuasiIsotropic"] :=
+  Module[{c = chartData["QuasiIsotropic"], t, rb, th, ph, M, a, r, Sig, Del, At, alsq, bp, s2},
+    {t, rb, th, ph} = c["Symbols"]; M = gsym["M"]; a = gsym["a"];
+    r = rb + M + (M^2 - a^2)/(4 rb);
+    Sig = r^2 + a^2 Cos[th]^2; Del = r^2 - 2 M r + a^2;
+    At = (r^2 + a^2)^2 - a^2 Del Sin[th]^2; s2 = Sin[th]^2;
+    alsq = Sig Del/At; bp = -2 M a r/At;
+    <|"Coords" -> {t, rb, th, ph},
+      "gDown" -> {{-alsq + (At/Sig) s2 bp^2, 0, 0, (At/Sig) s2 bp},
+                  {0, Sig/rb^2, 0, 0}, {0, 0, Sig, 0},
+                  {(At/Sig) s2 bp, 0, 0, (At/Sig) s2}},
+      "gUp"   -> {{-1/alsq, 0, 0, bp/alsq},
+                  {0, rb^2/Sig, 0, 0}, {0, 0, 1/Sig, 0},
+                  {bp/alsq, 0, 0, Sig/(At s2) - bp^2/alsq}},
+      "SqrtDetG" -> Sqrt[alsq] Sqrt[(Sig/rb^2) Sig (At/Sig) s2],
+      "Parameters" -> {M, a},
+      "Assumptions" -> (M > 0 && a > 0 && M > a && rb > 0 && 0 < th < Pi),
+      "ChartName" -> "QuasiIsotropic",
+      "Singularities" -> {rb -> 0, th -> 0, th -> Pi}|>];
+
+(* -- Kerr / Kerr-Schild Cartesian (horizon-penetrating) ---------------- *)
+metricPayload["Kerr", "KerrSchildCartesian"] :=
+  Module[{c = chartData["KerrSchildCartesian"], t, x, y, z, M, a, R2c, r2, rv, f, lx, ly, lz, lDown, lUp, eta, gD, gU},
+    {t, x, y, z} = c["Symbols"]; M = gsym["M"]; a = gsym["a"];
+    R2c = x^2 + y^2 + z^2;
+    r2 = (R2c - a^2)/2 + Sqrt[(R2c - a^2)^2/4 + a^2 z^2]; rv = Sqrt[r2];
+    f = 2 M rv^3/(r2^2 + a^2 z^2);
+    lx = (rv x + a y)/(r2 + a^2); ly = (rv y - a x)/(r2 + a^2); lz = z/rv;
+    lDown = {1, lx, ly, lz}; lUp = {-1, lx, ly, lz};
+    eta = DiagonalMatrix[{-1, 1, 1, 1}];
+    gD = Table[eta[[mu, nu]] + f lDown[[mu]] lDown[[nu]], {mu, 4}, {nu, 4}];
+    gU = Table[eta[[mu, nu]] - f lUp[[mu]] lUp[[nu]], {mu, 4}, {nu, 4}];
+    <|"Coords" -> {t, x, y, z},
+      "gDown" -> gD, "gUp" -> gU,
+      "SqrtDetG" -> 1,
+      "Parameters" -> {M, a},
+      "Assumptions" -> (M > 0 && a > 0 && x \[Element] Reals && y \[Element] Reals && z \[Element] Reals && R2c > a^2),
+      "ChartName" -> "KerrSchildCartesian",
+      "Singularities" -> {"RingSingularity" -> (r2 + a^2 z^2)}|>];
+
+(* -- Bardeen / static, PG, EF-time (f = 1 - 2 M r^2/(r^2+Qm^2)^(3/2)) -- *)
+metricPayload["Bardeen", "Spherical"] :=
+  Module[{c = chartData["Spherical"], t, r, th, ph, M, Qm, f},
+    {t, r, th, ph} = c["Symbols"]; M = gsym["M"]; Qm = gsym["Qm"];
+    f = 1 - 2 M r^2/(r^2 + Qm^2)^(3/2);
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> DiagonalMatrix[{-f, 1/f, r^2, r^2 Sin[th]^2}],
+      "gUp"   -> DiagonalMatrix[{-1/f, f, 1/r^2, 1/(r^2 Sin[th]^2)}],
+      "SqrtDetG" -> r^2 Sin[th],
+      "Parameters" -> {M, Qm},
+      "Assumptions" -> (M > 0 && Qm > 0 && r > 0 && 0 < th < Pi),
+      "ChartName" -> "Spherical",
+      "Singularities" -> {th -> 0, th -> Pi}|>];
+metricPayload["Bardeen", "PainleveGullstrand"] :=
+  Module[{c = chartData["PainleveGullstrand"], t, r, th, ph, M, Qm, P},
+    {t, r, th, ph} = c["Symbols"]; M = gsym["M"]; Qm = gsym["Qm"];
+    P = 2 M r^2/(r^2 + Qm^2)^(3/2);
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> {{-(1 - P), Sqrt[P], 0, 0}, {Sqrt[P], 1, 0, 0},
+                  {0, 0, r^2, 0}, {0, 0, 0, r^2 Sin[th]^2}},
+      "gUp"   -> {{-1, Sqrt[P], 0, 0}, {Sqrt[P], 1 - P, 0, 0},
+                  {0, 0, 1/r^2, 0}, {0, 0, 0, 1/(r^2 Sin[th]^2)}},
+      "SqrtDetG" -> r^2 Sin[th],
+      "Parameters" -> {M, Qm},
+      "Assumptions" -> (M > 0 && Qm > 0 && r > 0 && 0 < th < Pi),
+      "ChartName" -> "PainleveGullstrand",
+      "Singularities" -> {th -> 0, th -> Pi}|>];
+metricPayload["Bardeen", "EFTime"] :=
+  Module[{c = chartData["EFTime"], t, r, th, ph, M, Qm, P},
+    {t, r, th, ph} = c["Symbols"]; M = gsym["M"]; Qm = gsym["Qm"];
+    P = 2 M r^2/(r^2 + Qm^2)^(3/2);
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> {{-(1 - P), P, 0, 0}, {P, 1 + P, 0, 0},
+                  {0, 0, r^2, 0}, {0, 0, 0, r^2 Sin[th]^2}},
+      "gUp"   -> {{-(1 + P), P, 0, 0}, {P, 1 - P, 0, 0},
+                  {0, 0, 1/r^2, 0}, {0, 0, 0, 1/(r^2 Sin[th]^2)}},
+      "SqrtDetG" -> r^2 Sin[th],
+      "Parameters" -> {M, Qm},
+      "Assumptions" -> (M > 0 && Qm > 0 && r > 0 && 0 < th < Pi),
+      "ChartName" -> "EFTime",
+      "Singularities" -> {th -> 0, th -> Pi}|>];
+
+(* -- Bardeen / Cartesian (radial-stretch tetrad) ------------------------ *)
+metricPayload["Bardeen", "Cartesian"] :=
+  Module[{c = chartData["Cartesian"], t, x, y, z, M, Qm, r, f, gU, gD, Cinv},
+    {t, x, y, z} = c["Symbols"]; M = gsym["M"]; Qm = gsym["Qm"];
+    r = Sqrt[x^2 + y^2 + z^2];
+    f = 1 - 2 M r^2/(r^2 + Qm^2)^(3/2); Cinv = f - 1;
+    gU = ArrayFlatten[{{{{-1/f}}, ConstantArray[0, {1, 3}]},
+          {ConstantArray[0, {3, 1}],
+           IdentityMatrix[3] + Cinv Outer[Times, {x, y, z}, {x, y, z}]/r^2}}];
+    gD = ArrayFlatten[{{{{-f}}, ConstantArray[0, {1, 3}]},
+          {ConstantArray[0, {3, 1}],
+           IdentityMatrix[3] + (1/f - 1) Outer[Times, {x, y, z}, {x, y, z}]/r^2}}];
+    <|"Coords" -> {t, x, y, z},
+      "gDown" -> gD, "gUp" -> gU,
+      "SqrtDetG" -> 1,
+      "Parameters" -> {M, Qm},
+      "Assumptions" -> (M > 0 && Qm > 0 && x \[Element] Reals && y \[Element] Reals && z \[Element] Reals),
+      "ChartName" -> "Cartesian",
+      "Singularities" -> {}|>];
+
+(* -- Hayward / static, PG, EF-time (f = 1 - 2 M r^2/(r^3 + 2 M l^2)) --- *)
+metricPayload["Hayward", "Spherical"] :=
+  Module[{c = chartData["Spherical"], t, r, th, ph, M, lp, f},
+    {t, r, th, ph} = c["Symbols"]; M = gsym["M"]; lp = gsym["l"];
+    f = 1 - 2 M r^2/(r^3 + 2 M lp^2);
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> DiagonalMatrix[{-f, 1/f, r^2, r^2 Sin[th]^2}],
+      "gUp"   -> DiagonalMatrix[{-1/f, f, 1/r^2, 1/(r^2 Sin[th]^2)}],
+      "SqrtDetG" -> r^2 Sin[th],
+      "Parameters" -> {M, lp},
+      "Assumptions" -> (M > 0 && lp > 0 && r > 0 && 0 < th < Pi),
+      "ChartName" -> "Spherical",
+      "Singularities" -> {th -> 0, th -> Pi}|>];
+metricPayload["Hayward", "PainleveGullstrand"] :=
+  Module[{c = chartData["PainleveGullstrand"], t, r, th, ph, M, lp, P},
+    {t, r, th, ph} = c["Symbols"]; M = gsym["M"]; lp = gsym["l"];
+    P = 2 M r^2/(r^3 + 2 M lp^2);
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> {{-(1 - P), Sqrt[P], 0, 0}, {Sqrt[P], 1, 0, 0},
+                  {0, 0, r^2, 0}, {0, 0, 0, r^2 Sin[th]^2}},
+      "gUp"   -> {{-1, Sqrt[P], 0, 0}, {Sqrt[P], 1 - P, 0, 0},
+                  {0, 0, 1/r^2, 0}, {0, 0, 0, 1/(r^2 Sin[th]^2)}},
+      "SqrtDetG" -> r^2 Sin[th],
+      "Parameters" -> {M, lp},
+      "Assumptions" -> (M > 0 && lp > 0 && r > 0 && 0 < th < Pi),
+      "ChartName" -> "PainleveGullstrand",
+      "Singularities" -> {th -> 0, th -> Pi}|>];
+metricPayload["Hayward", "EFTime"] :=
+  Module[{c = chartData["EFTime"], t, r, th, ph, M, lp, P},
+    {t, r, th, ph} = c["Symbols"]; M = gsym["M"]; lp = gsym["l"];
+    P = 2 M r^2/(r^3 + 2 M lp^2);
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> {{-(1 - P), P, 0, 0}, {P, 1 + P, 0, 0},
+                  {0, 0, r^2, 0}, {0, 0, 0, r^2 Sin[th]^2}},
+      "gUp"   -> {{-(1 + P), P, 0, 0}, {P, 1 - P, 0, 0},
+                  {0, 0, 1/r^2, 0}, {0, 0, 0, 1/(r^2 Sin[th]^2)}},
+      "SqrtDetG" -> r^2 Sin[th],
+      "Parameters" -> {M, lp},
+      "Assumptions" -> (M > 0 && lp > 0 && r > 0 && 0 < th < Pi),
+      "ChartName" -> "EFTime",
+      "Singularities" -> {th -> 0, th -> Pi}|>];
+
+(* -- Bronnikov-Ellis wormhole: r-chart and proper-l chart -------------- *)
+metricPayload["BronnikovEllis", "Spherical"] :=
+  Module[{c = chartData["Spherical"], t, r, th, ph, b0, fr},
+    {t, r, th, ph} = c["Symbols"]; b0 = gsym["b0"]; fr = 1 - b0^2/r^2;
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> DiagonalMatrix[{-1, 1/fr, r^2, r^2 Sin[th]^2}],
+      "gUp"   -> DiagonalMatrix[{-1, fr, 1/r^2, 1/(r^2 Sin[th]^2)}],
+      "SqrtDetG" -> Sqrt[1/fr] r^2 Sin[th],
+      "Parameters" -> {b0},
+      "Assumptions" -> (b0 > 0 && r > b0 && 0 < th < Pi),
+      "ChartName" -> "Spherical",
+      "Singularities" -> {r -> b0, th -> 0, th -> Pi}|>];
+metricPayload["BronnikovEllis", "ProperRadial"] :=
+  Module[{c = chartData["ProperRadial"], t, el, th, ph, b0, R2},
+    {t, el, th, ph} = c["Symbols"]; b0 = gsym["b0"]; R2 = el^2 + b0^2;
+    <|"Coords" -> {t, el, th, ph},
+      "gDown" -> DiagonalMatrix[{-1, 1, R2, R2 Sin[th]^2}],
+      "gUp"   -> DiagonalMatrix[{-1, 1, 1/R2, 1/(R2 Sin[th]^2)}],
+      "SqrtDetG" -> R2 Sin[th],
+      "Parameters" -> {b0},
+      "Assumptions" -> (b0 > 0 && el \[Element] Reals && 0 < th < Pi),
+      "ChartName" -> "ProperRadial",
+      "Singularities" -> {th -> 0, th -> Pi}|>];
+
+(* -- Kar wormholes ------------------------------------------------------ *)
+metricPayload["ZeroTidalSchwarzschild", "Spherical"] :=
+  Module[{c = chartData["Spherical"], t, r, th, ph, M, fr},
+    {t, r, th, ph} = c["Symbols"]; M = gsym["M"]; fr = 1 - 2 M/r;
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> DiagonalMatrix[{-1, 1/fr, r^2, r^2 Sin[th]^2}],
+      "gUp"   -> DiagonalMatrix[{-1, fr, 1/r^2, 1/(r^2 Sin[th]^2)}],
+      "SqrtDetG" -> Sqrt[1/fr] r^2 Sin[th],
+      "Parameters" -> {M},
+      "Assumptions" -> (M > 0 && r > 2 M && 0 < th < Pi),
+      "ChartName" -> "Spherical",
+      "Singularities" -> {r -> 2 M, th -> 0, th -> Pi}|>];
+metricPayload["KappaLambdaWormhole", "Spherical"] :=
+  Module[{c = chartData["Spherical"], t, r, th, ph, M, kap, lam, fr, al},
+    {t, r, th, ph} = c["Symbols"]; M = gsym["M"];
+    kap = gsym["kappa"]; lam = gsym["lambda"];
+    fr = 1 - 2 M/r; al = kap + lam Sqrt[fr];
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> DiagonalMatrix[{-al^2, 1/fr, r^2, r^2 Sin[th]^2}],
+      "gUp"   -> DiagonalMatrix[{-1/al^2, fr, 1/r^2, 1/(r^2 Sin[th]^2)}],
+      "SqrtDetG" -> al Sqrt[1/fr] r^2 Sin[th],
+      "Parameters" -> {M, kap, lam},
+      "Assumptions" -> (M > 0 && kap > 0 && lam > 0 && r > 2 M && 0 < th < Pi),
+      "ChartName" -> "Spherical",
+      "Singularities" -> {r -> 2 M, th -> 0, th -> Pi}|>];
+
+(* -- Morris-Thorne template (function-valued Phi(r), b(r); MT 1988) ---- *)
+metricPayload["MorrisThorne", "Spherical"] :=
+  Module[{c = chartData["Spherical"], t, r, th, ph, Ph, bf},
+    {t, r, th, ph} = c["Symbols"];
+    Ph = gsym["Phi"][r]; bf = gsym["b"][r];
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> DiagonalMatrix[{-E^(2 Ph), 1/(1 - bf/r), r^2, r^2 Sin[th]^2}],
+      "gUp"   -> DiagonalMatrix[{-E^(-2 Ph), 1 - bf/r, 1/r^2, 1/(r^2 Sin[th]^2)}],
+      "SqrtDetG" -> E^Ph Sqrt[1/(1 - bf/r)] r^2 Sin[th],
+      "Parameters" -> {gsym["Phi"], gsym["b"]},
+      "Assumptions" -> (r > 0 && 0 < th < Pi),
+      "ChartName" -> "Spherical",
+      "Singularities" -> {"Throat b(r)=r" -> (r - bf), th -> 0, th -> Pi}|>];
+
+(* -- de Sitter / Anti-de Sitter --------------------------------------- *)
+metricPayload["DeSitter", "Static"] :=
+  Module[{c = chartData["Static"], t, r, th, ph, L, f},
+    {t, r, th, ph} = c["Symbols"]; L = gsym["L"]; f = 1 - r^2/L^2;
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> DiagonalMatrix[{-f, 1/f, r^2, r^2 Sin[th]^2}],
+      "gUp"   -> DiagonalMatrix[{-1/f, f, 1/r^2, 1/(r^2 Sin[th]^2)}],
+      "SqrtDetG" -> r^2 Sin[th],
+      "Parameters" -> {L},
+      "Assumptions" -> (L > 0 && 0 < r < L && 0 < th < Pi),
+      "ChartName" -> "Static",
+      "Singularities" -> {r -> L, th -> 0, th -> Pi}|>];
+metricPayload["DeSitter", "PainleveGullstrand"] :=
+  Module[{c = chartData["PainleveGullstrand"], t, r, th, ph, L},
+    {t, r, th, ph} = c["Symbols"]; L = gsym["L"];
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> {{-(1 - r^2/L^2), r/L, 0, 0}, {r/L, 1, 0, 0},
+                  {0, 0, r^2, 0}, {0, 0, 0, r^2 Sin[th]^2}},
+      "gUp"   -> {{-1, r/L, 0, 0}, {r/L, 1 - r^2/L^2, 0, 0},
+                  {0, 0, 1/r^2, 0}, {0, 0, 0, 1/(r^2 Sin[th]^2)}},
+      "SqrtDetG" -> r^2 Sin[th],
+      "Parameters" -> {L},
+      "Assumptions" -> (L > 0 && r > 0 && 0 < th < Pi),
+      "ChartName" -> "PainleveGullstrand",
+      "Singularities" -> {th -> 0, th -> Pi}|>];
+metricPayload["AntiDeSitter", "Static"] :=
+  Module[{c = chartData["Static"], t, r, th, ph, L, f},
+    {t, r, th, ph} = c["Symbols"]; L = gsym["L"]; f = 1 + r^2/L^2;
+    <|"Coords" -> {t, r, th, ph},
+      "gDown" -> DiagonalMatrix[{-f, 1/f, r^2, r^2 Sin[th]^2}],
+      "gUp"   -> DiagonalMatrix[{-1/f, f, 1/r^2, 1/(r^2 Sin[th]^2)}],
+      "SqrtDetG" -> r^2 Sin[th],
+      "Parameters" -> {L},
+      "Assumptions" -> (L > 0 && r > 0 && 0 < th < Pi),
+      "ChartName" -> "Static",
+      "Singularities" -> {th -> 0, th -> Pi}|>];
 
 metricPayload[name_, chart_] :=
   DGREMFailure["DGREMUnknownMetric", "Unknown (metric, chart) pair.",
@@ -240,9 +639,20 @@ metricPayload[name_, chart_] :=
 $DGREMMetricCatalogue = {
    {"Minkowski", "Cartesian"}, {"Minkowski", "Spherical"},
    {"Schwarzschild", "Spherical"}, {"Schwarzschild", "Isotropic"},
+   {"Schwarzschild", "PainleveGullstrand"}, {"Schwarzschild", "EFTime"},
    {"ReissnerNordstrom", "Spherical"}, {"ReissnerNordstrom", "Isotropic"},
-   {"Kerr", "BoyerLindquist"},
-   {"FLRW", "Cartesian"}};
+   {"ReissnerNordstrom", "PainleveGullstrand"}, {"ReissnerNordstrom", "EFTime"},
+   {"Kerr", "BoyerLindquist"}, {"Kerr", "Doran"}, {"Kerr", "IngoingKerrTime"},
+   {"Kerr", "QuasiIsotropic"}, {"Kerr", "KerrSchildCartesian"},
+   {"Bardeen", "Spherical"}, {"Bardeen", "Cartesian"},
+   {"Bardeen", "PainleveGullstrand"}, {"Bardeen", "EFTime"},
+   {"Hayward", "Spherical"}, {"Hayward", "PainleveGullstrand"}, {"Hayward", "EFTime"},
+   {"BronnikovEllis", "Spherical"}, {"BronnikovEllis", "ProperRadial"},
+   {"ZeroTidalSchwarzschild", "Spherical"}, {"KappaLambdaWormhole", "Spherical"},
+   {"MorrisThorne", "Spherical"},
+   {"DeSitter", "Static"}, {"DeSitter", "PainleveGullstrand"},
+   {"AntiDeSitter", "Static"},
+   {"FLRW", "Cartesian"}, {"FLRW", "ProperCartesian"}};
 
 DGREMMetricList[] := $DGREMMetricCatalogue;
 
@@ -250,8 +660,8 @@ DGREMMetricList[] := $DGREMMetricCatalogue;
 (*  Constructors                                                       *)
 (* ================================================================== *)
 
-(* light structural validation (cheap; arch ::3).  Expensive g.g^{-1}=\[Delta]    *)
-(* identities are deferred to DGREMMetricInvariantCheck / Phase-4 verify. *)
+(* light structural validation (cheap).  The expensive g.g^{-1}=\[Delta]        *)
+(* identities are checked by DGREMMetricInvariantCheck.                   *)
 structuralMetricValidation[gDown_, gUp_] :=
   Module[{ok},
     ok = MatchQ[Dimensions[gDown], {4, 4}] && MatchQ[Dimensions[gUp], {4, 4}];
@@ -313,7 +723,7 @@ DGREMMetricFromComponents[g_?MatrixQ, coords_List, opts : OptionsPattern[]] :=
   ];
 
 (* ================================================================== *)
-(*  Verification-gate helper (potentially expensive)                   *)
+(*  Consistency check (potentially expensive)                          *)
 (* ================================================================== *)
 DGREMMetricInvariantCheck[metric_Association] :=
   Module[{gD = metric["gDown"], gU = metric["gUp"], sdg = metric["SqrtDetG"],
@@ -321,7 +731,11 @@ DGREMMetricInvariantCheck[metric_Association] :=
     (* assumption-aware zero test (structural === gives false negatives on   *)
     (* assumption-true-only zeros such as Sqrt[r^4 Sin[\[Theta]]^2]-r^2 Sin[\[Theta]]).  *)
     allZeroQ = Function[expr,
-      Assuming[assum, And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}])]];
+      Assuming[assum,
+        (* Under unsatisfiable assumptions FullSimplify proves anything (1==0 -> True), *)
+        (* so such a case returns False.                                                *)
+        ! TrueQ[FullSimplify[1 == 0]] &&
+        (And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}]))]];
     idRes = Simplify[gD . gU - IdentityMatrix[4], assum];
     detRes = Simplify[Sqrt[-Det[gD]] - sdg, assum];
     <|"InverseResidual" -> idRes,

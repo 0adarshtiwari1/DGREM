@@ -2,24 +2,20 @@
 
 (* :Title: DGREMSparling *)
 (* :Context: DGREMSparling` *)
-(* :Author: DGREM Mathematica Symbolic Engine *)
 (* :Summary:
-     Phase 3 / Sparling form and gravitational charge/current (arch ::5.11).
-     du_a = t_a + \[Kappa] T_a  IS the Einstein equation; \[Rho],s are the geometric sources.
-     Objects owned:
+     Sparling form and gravitational charge/current.
+     du_a = t_a + \[Kappa] T_a  is the Einstein equation; \[Rho],s are the geometric sources.
        t_a (66), t^b{}_a (67);  the quadratic-in-connection form (132)-(133)
          (trace dummy \[Lambda]\:0302);  projections \[Rho]_a = n_\[Mu] t^\[Mu]{}_a, s^i_a = \[Gamma]^i{}_\[Mu] t^\[Mu]{}_a (76);
-       field-bilinear forms (134)-(137).
+       field-bilinear forms (134)-(137).  Equation numbers are those of [O22].
 
-     (137) is reproduced VERBATIM (C1 resolution): the magnetic term is
-       B^{\[Alpha]\:0302}{}_{i\:0302} H_{\[Alpha]\:0302}{}^{j\:0302}  (i\:0302 down, j\:0302 up) -- a NOTATIONAL transpose, not a
-       mathematical error.  In the orthonormal frame spatial tetrad indices
-       raise/lower with \[Delta], so the placement is numerically vacuous; on-shell the
-       spatial stress is symmetric.  (137) is NOT "corrected".
+     In the magnetic term of (137), B^{\[Alpha]\:0302}{}_{i\:0302} H_{\[Alpha]\:0302}{}^{j\:0302} (i\:0302 down, j\:0302 up), spatial tetrad
+     indices raise/lower with \[Delta], so the placement is numerically vacuous; on-shell
+     the spatial stress is symmetric.
 
        \[Rho]_{0\:0302} = -1/2 (E^{\[Alpha]\:0302}{}_{k\:0302} D_{\[Alpha]\:0302}{}^{k\:0302} + B^{\[Alpha]\:0302}{}_{k\:0302} H_{\[Alpha]\:0302}{}^{k\:0302})            (134)
        \[Rho]_{i\:0302} = -\[Epsilon]_{i\:0302 j\:0302 k\:0302} B^{\[Alpha]\:0302 j\:0302} D_{\[Alpha]\:0302}{}^{k\:0302}                             (135)
-       s^{i\:0302}{}_{0\:0302} = -\[Epsilon]^{i\:0302 j\:0302 k\:0302} E^{\[Alpha]\:0302}{}_{j\:0302} H_{\[Alpha]\:0302 k\:0302}                          (136)  [grav. Poynting]
+       s^{i\:0302}{}_{0\:0302} = +\[Epsilon]^{i\:0302 j\:0302 k\:0302} E^{\[Alpha]\:0302}{}_{j\:0302} H_{\[Alpha]\:0302 k\:0302}                          (136)  [grav. Poynting]
        s^{i\:0302}{}_{j\:0302} = E^{\[Alpha]\:0302}{}_{j\:0302} D_{\[Alpha]\:0302}{}^{i\:0302} + B^{\[Alpha]\:0302}{}_{i\:0302} H_{\[Alpha]\:0302}{}^{j\:0302}
                   - 1/2 \[Delta]^{i\:0302}_{j\:0302} (E . D + B . H)                                (137)
 
@@ -30,10 +26,14 @@
      "Commutation") and (\[Star]u)^{\[Delta]\:0302 \[Beta]\:0302 \[Gamma]\:0302} = DGREMNesterWitten "DualU".
 
      t_a is a PSEUDOTENSOR (basis-dependent); no metric factors on spatial tetrad
-     slots (use \[Delta]); s^{i\:0302}{}_{j\:0302} symmetry asserted only on constraint-satisfying data.
+     slots (use \[Delta]); s^{i\:0302}{}_{j\:0302} symmetry is asserted only on constraint-satisfying data.
+     Orientation: epsilon_0123 = -1, epsilon_123 = +1.
+     Signs and coefficients are those that follow from this orientation; they are
+     checked against the second route, through the Nester-Witten form.
 
-   Dependencies: DGREMCore, DGREMFields, DGREMSpinConnection, DGREMNesterWitten.
-   Phase: 3. *)
+     Dependencies: DGREMCore, DGREMFields, DGREMSpinConnection, DGREMNesterWitten.
+     [O22] = Olivares et al., Phys. Rev. D 105, 124038 (2022);
+     [B25] = Boyeneni, Wu, Most, Phys. Rev. Lett. 135, 101401 (2025). *)
 
 BeginPackage["DGREMSparling`",
   {"DGREMCore`", "DGREMFields`", "DGREMSpinConnection`", "DGREMNesterWitten`"}];
@@ -53,21 +53,20 @@ DGREMSparling::usage =
 
 DGREMSparlingForm::usage =
   "DGREMSparlingForm[spinConnection, nesterWitten] returns the \[Omega]-quadratic Sparling "<>
-  "pseudotensor t^{\[Gamma]\:0302}{}_{\[Alpha]\:0302} (O22 (133)) as a 4x4 array, built from the tetrad-frame "<>
+  "pseudotensor t^{\[Gamma]\:0302}{}_{\[Alpha]\:0302}, Eq. (133) of [O22], as a 4x4 array, built from the tetrad-frame "<>
   "commutation coefficients (\"Commutation\") and the Nester-Witten dual (\"DualU\").";
 
 DGREMChargeDensity::usage =
   "DGREMChargeDensity[fields] returns the gravitational charge density \[Rho]_{\[Alpha]\:0302} (length 4) "<>
-  "from the field-bilinear forms O22 (134)-(135).";
+  "from the field-bilinear forms, Eqs. (134)-(135) of [O22].";
 
 DGREMCurrent::usage =
   "DGREMCurrent[fields] returns the gravitational current s^{i\:0302}{}_{\[Alpha]\:0302} (4x3, [field label "<>
-  "\[Alpha]\:0302, spatial direction i\:0302]) from the field-bilinear forms O22 (136)-(137) (the latter "<>
-  "reproduced verbatim, C1).";
+  "\[Alpha]\:0302, spatial direction i\:0302]) from the field-bilinear forms, Eqs. (136)-(137) of [O22].";
 
 DGREMSparlingInvariantCheck::usage =
   "DGREMSparlingInvariantCheck[sparling] returns: the spatial-stress symmetry residual "<>
-  "s^{i\:0302}{}_{j\:0302}-s^{j\:0302}{}_{i\:0302} (vanishes ONLY on constraint-satisfying data, C1 -- reported, not "<>
+  "s^{i\:0302}{}_{j\:0302}-s^{j\:0302}{}_{i\:0302} (vanishes ONLY on constraint-satisfying data -- reported, not "<>
   "asserted); and, when \"T\" is present, the agreement residual between the \[Omega]-quadratic "<>
   "projections (\[Rho]=-t^{0\:0302}{}_{\[Alpha]\:0302}, s^{i\:0302}{}_{\[Alpha]\:0302}=t^{i\:0302}{}_{\[Alpha]\:0302}) and the field-bilinear \[Rho],s.";
 
@@ -75,7 +74,7 @@ Begin["`Private`"];
 
 (* spatial slot s (1..3) maps to orthonormal-frame array position s+1 *)
 
-(* ---- field-bilinear charge density \[Rho]_{\[Alpha]\:0302}  (O22 (134)-(135)) ---------------- *)
+(* ---- field-bilinear charge density \[Rho]_{\[Alpha]\:0302}, Eqs. (134)-(135) of [O22] ------- *)
 chargeDensity[e_, b_, d_, h_] :=
   Module[{eps3 = DGREMLeviCivitaSymbol[3], eDotD, bDotH},
     eDotD = DGREMDot[e, d];                       (* E^{\[Alpha]\:0302}{}_{k\:0302} D_{\[Alpha]\:0302}{}^{k\:0302} = E . D *)
@@ -87,24 +86,26 @@ chargeDensity[e_, b_, d_, h_] :=
       -(1/2) (eDotD + bDotH)]
   ];
 
-(* ---- field-bilinear current s^{i\:0302}{}_{\[Alpha]\:0302}  (O22 (136)-(137), (137) VERBATIM) ----- *)
+(* ---- field-bilinear current s^{i\:0302}{}_{\[Alpha]\:0302}, Eqs. (136)-(137) of [O22] ------ *)
 current[e_, b_, d_, h_] :=
   Module[{eps3 = DGREMLeviCivitaSymbol[3], eDotD, bDotH},
     eDotD = DGREMDot[e, d];
     bDotH = DGREMDot[b, h];
     Table[
       Which[
-        a == 1,                                    (* s^{i\:0302}{}_{0\:0302} = -\[Epsilon]^{i\:0302 j\:0302 k\:0302} E^{\[Alpha]\:0302}{}_{j\:0302} H_{\[Alpha]\:0302 k\:0302}   (136) *)
-          -Sum[eps3[[i, j, k]] e[[al, j]] h[[al, k]], {al, 4}, {j, 3}, {k, 3}],
-        True,                                      (* s^{i\:0302}{}_{j\:0302}   (137) VERBATIM (C1) *)
+        a == 1,
+          (* s^{i\:0302}{}_{0\:0302}  (136):                                        *)
+          (* +\[Epsilon]^{i\:0302 j\:0302 k\:0302} E^{\[Alpha]\:0302}{}_{j\:0302} H_{\[Alpha]\:0302 k\:0302}                              *)
+          Sum[eps3[[i, j, k]] e[[al, j]] h[[al, k]], {al, 4}, {j, 3}, {k, 3}],
+        True,                                      (* s^{i\:0302}{}_{j\:0302}   (137) *)
           With[{j = a - 1},
             Sum[e[[al, j]] d[[al, i]], {al, 4}]     (* electric: E^{\[Alpha]\:0302}{}_{j\:0302} D_{\[Alpha]\:0302}{}^{i\:0302} *)
-              + Sum[b[[al, i]] h[[al, j]], {al, 4}]  (* magnetic: B^{\[Alpha]\:0302}{}_{i\:0302} H_{\[Alpha]\:0302}{}^{j\:0302}  (notational transpose, kept) *)
+              + Sum[b[[al, i]] h[[al, j]], {al, 4}]  (* magnetic: B^{\[Alpha]\:0302}{}_{i\:0302} H_{\[Alpha]\:0302}{}^{j\:0302} *)
               - (1/2) KroneckerDelta[i, j] (eDotD + bDotH)]],
       {a, 4}, {i, 3}]                              (* result [field label \[Alpha]\:0302, spatial direction i\:0302] *)
   ];
 
-(* ---- \[Omega]-quadratic Sparling pseudotensor t^{\[Gamma]\:0302}{}_{\[Alpha]\:0302}  (O22 (133)) ------------- *)
+(* ---- \[Omega]-quadratic Sparling pseudotensor t^{\[Gamma]\:0302}{}_{\[Alpha]\:0302}, Eq. (133) of [O22] ---- *)
 DGREMSparlingForm[sc_Association, nw_Association] :=
   Module[{c = sc["Commutation"], du = nw["DualU"], traceTerm},
     (* trace  F^{\[Delta]\:0302}{}_{\[Beta]\:0302 \[Lambda]\:0302} (\[Star]u)^{\[Delta]\:0302 \[Beta]\:0302 \[Lambda]\:0302}  (\[Lambda]\:0302 = 0..3 orthonormal dummy) *)
@@ -137,7 +138,7 @@ DGREMSparling[fields_Association, opts : OptionsPattern[]] :=
     valid = <|"Passed" -> (Length[rho] === 4 && Dimensions[s] === {4, 3}),
               "Residuals" -> <||>,
               "Checks" -> {"\[Rho] length 4, s 4x3",
-                           "(137) verbatim (C1); s-symmetry only on-shell; \[Omega]-quadratic vs bilinear deferred"}|>;
+                           "s-symmetry only on-shell; \[Omega]-quadratic vs bilinear deferred"}|>;
     prov = Join[DGREMProvenance[fields], <|"Sparling" -> "field-bilinear(134)-(137)"|>];
     DGREMObject[DGREMSparlingObject, payload,
       <|"Provenance" -> prov,
@@ -148,32 +149,34 @@ DGREMSparling[fields_Association, opts : OptionsPattern[]] :=
                            "Preferred" -> "field-bilinear (algebraic in fields)"|>|>]
   ];
 
-(* ---- verification-gate helper (potentially expensive) ------------- *)
+(* ---- consistency check (potentially expensive) -------------------- *)
 DGREMSparlingInvariantCheck[sparling_Association] :=
   Module[{s = sparling["S"], rho = sparling["Rho"], tQuad = Lookup[sparling, "T", None],
           assum = And[Lookup[sparling, "MetricAssumptions", True],
                       Lookup[sparling, "TetradAssumptions", True]],
           symRes, quadRhoRes, quadSRes, allZeroQ, out, route, routeConsistent},
     allZeroQ = Function[expr,
-      Assuming[assum, And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}])]];
+      Assuming[assum,
+        (* Under unsatisfiable assumptions FullSimplify proves anything (1==0 -> True), *)
+        (* so such a case returns False.                                                *)
+        ! TrueQ[FullSimplify[1 == 0]] &&
+        (And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}]))]];
     (* spatial-stress symmetry s^{i\:0302}{}_{j\:0302} - s^{j\:0302}{}_{i\:0302}; field-label rows 2..4 (spatial), cols 1..3 *)
     symRes = Simplify[
        Table[s[[i + 1, j]] - s[[j + 1, i]], {i, 3}, {j, 3}], assum];
     out = <|"StressSymmetryResidual" -> symRes,
             "StressSymmetryNote" ->
-              "vanishes ONLY on constraint-satisfying (on-shell) data, C1; not asserted"|>;
+              "vanishes ONLY on constraint-satisfying (on-shell) data; not asserted"|>;
     (* \[Omega]-quadratic vs field-bilinear agreement (when t is present):           *)
     (*   \[Rho]_{\[Alpha]\:0302} = n_{\[Gamma]\:0302} t^{\[Gamma]\:0302}{}_{\[Alpha]\:0302} = -t^{0\:0302}{}_{\[Alpha]\:0302};  s^{i\:0302}{}_{\[Alpha]\:0302} = \[Gamma]^{i\:0302}{}_{\[Gamma]\:0302} t^{\[Gamma]\:0302}{}_{\[Alpha]\:0302} = t^{i\:0302}{}_{\[Alpha]\:0302}  *)
     (*                                                                          *)
-    (* ROUTE-CONSISTENCY (Phase-3 debug patch).  The \[Omega]-quadratic (133) is built from  *)
-    (* the FromU \[Star]u (Nester-Witten u-route).  Its projection equals the field-     *)
-    (* bilinear (134)-(137) ONLY when the bundle's D,H are route-consistent (FromU) *)
-    (* AND the data lies on the DGREM constraint surface -- O22 \[Section]V D states (134), *)
-    (* (135) are CONSTRAINTS among independently evolved variables, not off-shell   *)
-    (* identities.  A FromEB bundle differs off-shell by the route mismatch         *)
-    (* (verified: the residual vanishes exactly for a FromU bundle).  Hence the      *)
-    (* boolean is asserted only when DHRoute=FromU; otherwise it is reported         *)
-    (* "NotApplicable" with the residual retained (parallel to StressSymmetry).      *)
+    (* Route consistency.  The \[Omega]-quadratic form (133) is built from the FromU     *)
+    (* \[Star]u (Nester-Witten u-route).  Its projection equals the field-bilinear      *)
+    (* (134)-(137) only when the bundle's D,H come from the same route (FromU)     *)
+    (* and the data lie on the constraint surface: Sec. V D of [O22] states that   *)
+    (* (134), (135) are CONSTRAINTS among independently evolved variables, not     *)
+    (* off-shell identities.  Hence the boolean is asserted only when              *)
+    (* DHRoute=FromU; otherwise it is "NotApplicable", with the residual retained. *)
     If[tQuad =!= None,
       route = Lookup[DGREMProvenance[sparling], "DHRoute", "Unknown"];
       routeConsistent = (route === "FromU");
@@ -187,7 +190,7 @@ DGREMSparlingInvariantCheck[sparling_Association] :=
             If[routeConsistent, allZeroQ[quadRhoRes],
               "NotApplicable: \[Omega]-quadratic (133) uses the FromU \[Star]u; equality with the "<>
               "field-bilinear (134)-(137) holds only with route-consistent (FromU) D,H on "<>
-              "the constraint surface (O22 \[Section]V D)"],
+              "the constraint surface (Sec. V D of [O22])"],
           "QuadVsBilinearSOK" ->
             If[routeConsistent, allZeroQ[quadSRes],
               "NotApplicable: see QuadVsBilinearRhoOK"],

@@ -2,36 +2,23 @@
 
 (* :Title: DGREMExplore *)
 (* :Context: DGREMExplore` *)
-(* :Author: DGREM Mathematica Symbolic Engine *)
 (* :Summary:
-     Phase 4.5 / Exploration & Analysis (research laboratory + publication engine).
-     Sits BETWEEN Phase 4 (Verification) and Phase 5 (Code Generation).  It does
-     NOT modify or re-derive any Phase 1-4 mathematics: it CONSUMES already-verified
-     DGREM objects and exposes / contracts / compares / renders them.
+     Exploration and analysis.  Runs the whole chain for one metric and exposes,
+     contracts, compares and renders the resulting objects, including a registry
+     of scalar invariants.  Every physical quantity is read from the object of the
+     module that computes it; nothing here is evolved.
+     Orientation: epsilon_0123 = -1, epsilon_123 = +1.
 
-     INVARIANTS (Phase-4.5, INV-E):
-       INV-E1  READ-ONLY.   No physical DGREM quantity is recomputed; every value is a
-               key-read of a frozen object (or a DGREMCore contraction of such reads).
-       INV-E2  NON-EVOLVING. Off the evolution path and out of the verification
-               hierarchy; honours INV-5 (GEM diagnostics stay DoNotEvolve).
-       INV-E3  CONVENTION-FAITHFUL. Inherits (never overrides) the Phase-4 fixes:
-               \[Epsilon]_{0123}=-1 (rank 4), reverted (117c), (125)/(127) signs, the (78)
-               -\[Alpha]\[Epsilon]\[CapitalEpsilon]H Ampere sign.  All contractions use DGREMCore primitives.
-       INV-E4  PROVENANCE-PRESERVING.  Every exposed quantity records its owning
-               module + object key (see DGREM_Phase4_5_Architecture.md, audit).
-
-     Build (exactly the frozen pipeline, each constructor invoked ONCE):
+     Order of the chain (each constructor is called once):
        Metric -> Foliation -> Tetrad -> FieldStrength -> SpinConnection
               -> NesterWitten -> [Geometry] -> Constitutive -> Fields
               -> Sparling -> Charges.
 
-   Dependencies (public contexts only -- no Private reach-in):
-     DGREMCore, DGREMMetric, DGREMFoliation, DGREMTetrad, DGREMFieldStrength,
-     DGREMSpinConnection, DGREMGeometry, DGREMNesterWitten, DGREMConstitutive,
-     DGREMFields, DGREMSparling, DGREMCharges, DGREMMatter.
-   (DGREMMaxwellSystem / DGREMConstraints are NOT imported -- Phase 4.5 is off the
-    evolution path.)
-   Phase: 4.5. *)
+     Dependencies: DGREMCore, DGREMMetric, DGREMFoliation, DGREMTetrad,
+     DGREMFieldStrength, DGREMSpinConnection, DGREMGeometry, DGREMNesterWitten,
+     DGREMConstitutive, DGREMFields, DGREMSparling, DGREMCharges, DGREMMatter.
+     [O22] = Olivares et al., Phys. Rev. D 105, 124038 (2022);
+     [B25] = Boyeneni, Wu, Most, Phys. Rev. Lett. 135, 101401 (2025). *)
 
 BeginPackage["DGREMExplore`",
   {"DGREMCore`", "DGREMMetric`", "DGREMFoliation`", "DGREMTetrad`",
@@ -44,30 +31,29 @@ BeginPackage["DGREMExplore`",
 (* ------------------------------------------------------------------ *)
 
 DGREMExplore$Version::usage =
-  "DGREMExplore$Version is the version string of the DGREMExplore (Phase 4.5) module.";
+  "DGREMExplore$Version is the version string of the DGREMExplore module.";
 
 DGREMExplorationObject::usage =
-  "DGREMExplorationObject is the \"Type\" tag of a Phase-4.5 exploration object: a "<>
-  "DGREMObject whose payload bundles the full Phase 1-4 pipeline handles (\"Stages\"), the "<>
+  "DGREMExplorationObject is the \"Type\" tag of an exploration object: a "<>
+  "DGREMObject whose payload bundles the objects of all stages of the chain (\"Stages\"), the "<>
   "exposed geometry/tetrad/field/Nester-Witten/Sparling/charge quantities, the computed "<>
   "scalar \"Invariants\", and the LaTeX \"Symbols\" map.  Every value is a key-read of a "<>
-  "frozen object (INV-E1); nothing is recomputed.";
+  "stage object; nothing is recomputed.";
 
 DGREMComparisonObject::usage =
-  "DGREMComparisonObject is the \"Type\" tag of a Phase-4.5 observer/tetrad comparison "<>
+  "DGREMComparisonObject is the \"Type\" tag of an observer/tetrad comparison "<>
   "object produced by DGREMCompareObservers / DGREMCompareTetrads.";
 
 DGREMExplore::usage =
   "DGREMExplore[metric] (or DGREMExplore[name, chart]) assembles the complete DGREM "<>
-  "research-analysis object for the given DGREMMetricObject, building the frozen pipeline "<>
+  "research-analysis object for the given DGREMMetricObject, building the chain "<>
   "Metric->Foliation->Tetrad->FieldStrength->SpinConnection->NesterWitten->Constitutive->"<>
   "Fields->Sparling->Charges and exposing all physically meaningful quantities plus a "<>
   "registry of scalar invariants.  Options: \"Observer\"->foliation|class, \"Tetrad\"->"<>
   "tetrad|strategy, \"Route\"->\"FromEB\"|\"FromU\", \"Invariants\"->True|False|sector|list, "<>
   "\"Diagnostics\"->False, \"Matter\"->\"Vacuum\", \"Output\"->Association|\"Summary\"|"<>
   "\"Latex\"|\"Notebook\"|\"Verbose\", \"Assumptions\"->expr.  DGREMExplore[explorationObject, "<>
-  "\"Output\"->mode] re-renders an already-built object (it is NOT rebuilt).  No Phase 1-4 "<>
-  "mathematics is modified (INV-E1..E4).";
+  "\"Output\"->mode] re-renders an already-built object (it is NOT rebuilt).";
 
 DGREMExploreReport::usage =
   "DGREMExploreReport[exploration, mode] renders a DGREMExplorationObject.  mode is one of "<>
@@ -90,7 +76,7 @@ DGREMInvariantRegistry::usage =
 DGREMRegisterInvariant::usage =
   "DGREMRegisterInvariant[name, sector, latex, fn] adds (or replaces) an invariant in the "<>
   "registry.  fn[ctx] consumes the contraction context Association and returns a scalar. "<>
-  "Optional 5th arg observerInvariantQ (default False).  This is the Phase-4.5 extension point.";
+  "Optional 5th arg observerInvariantQ (default False).  This is the extension point.";
 
 DGREMLatex::usage =
   "DGREMLatex[exploration] returns the complete LaTeX report (= DGREMExploreReport[..,\"Latex\"]). "<>
@@ -113,12 +99,12 @@ DGREMCompareTetrads::usage =
   "E,B,D,H,\[Rho],s and all scalar invariants between two tetrad gauges (same metric and observer).";
 
 DGREMExploreInvariantCheck::usage =
-  "DGREMExploreInvariantCheck[exploration] returns the Phase-4.5 self-check residuals: stage "<>
+  "DGREMExploreInvariantCheck[exploration] returns the self-check residuals: stage "<>
   "object validity, the convention probe (\[Epsilon]_{0123}=-1), and the no-recomputation structural "<>
-  "check (payload values are key-identical to the frozen stage objects).";
+  "check (payload values are key-identical to the stage objects).";
 
 DGREMExploreStage::usage =
-  "DGREMExploreStage[exploration, name] returns the underlying frozen object for a build stage "<>
+  "DGREMExploreStage[exploration, name] returns the underlying object for a build stage "<>
   "(\"Metric\",\"Foliation\",\"Tetrad\",\"FieldStrength\",\"SpinConnection\",\"Geometry\","<>
   "\"NesterWitten\",\"Constitutive\",\"Fields\",\"Sparling\",\"Charges\").";
 
@@ -128,10 +114,10 @@ DGREMExploreSources::usage  = "DGREMExploreSources[exploration] returns the expo
 
 Begin["`Private`"];
 
-DGREMExplore$Version = "1.0.0 (Phase 4.5)";
+DGREMExplore$Version = "1.0.0 (exploration)";
 
 (* ================================================================== *)
-(*  Contraction primitives (DGREMCore only; no physics re-derived)     *)
+(*  Contraction primitives (DGREMCore only)                           *)
 (* ================================================================== *)
 
 (* coordinate 2-form * coordinate 2-form:  X^{a}{}_{\[Mu]\[Nu]} Y_{a}{}^{\[Mu]\[Nu]}                 *)
@@ -287,7 +273,7 @@ resolveTetrad[met_, fol_, tt_] := Which[
   StringQ[tt], DGREMTetrad[met, fol, tt],
   True, DGREMTetrad[met, fol]];
 
-(* the single frozen-pipeline build; each constructor invoked once *)
+(* the build of the whole chain; each constructor is called once *)
 buildStages[met_, fol_, tet_, route_, diagQ_] :=
   Module[{fs, sc, nw, geom, con, fld, spar, chg},
     fs   = DGREMFieldStrength[met, fol, tet];
@@ -330,7 +316,7 @@ DGREMExplore[met_Association, opts : OptionsPattern[]] :=
                                Lookup[tet, "TetradAssumptions", True]]];
     st = buildStages[met, fol, tet, route, diagQ];
 
-    (* --- exposed quantities (pure key-reads; INV-E1) --- *)
+    (* --- exposed quantities, read from the stage objects --- *)
     geomSec = <|"gDown" -> met["gDown"], "gUp" -> met["gUp"], "SqrtDetG" -> met["SqrtDetG"],
                 "gammaDown" -> fol["GammaDown"], "gammaUp" -> fol["GammaUp"],
                 "alpha" -> fol["Lapse"], "shift" -> fol["Shift"], "SqrtGamma" -> fol["SqrtGamma"],
@@ -372,7 +358,7 @@ DGREMExplore[met_Association, opts : OptionsPattern[]] :=
     valid = <|"Passed" -> (DGREMValidateObject[met] === True),
               "Residuals" -> <||>,
               "Checks" -> {"all stages built once (no recomputation)",
-                           "conventions inherited from Phase 1-4 (INV-E3)"}|>;
+                           "conventions inherited from the stage objects"}|>;
     prov = Join[DGREMProvenance[met],
                 <|"Explore" -> "Phase4.5(read-only)", "Observer" -> fol["ObserverClass"],
                   "Route" -> route|>];
@@ -448,7 +434,7 @@ DGREMExploreReport[expl_Association, "Latex"] :=
             ToString[#2, TeXForm] <> " \\\\") &,
           expl["Invariants"]], "\n"] <> "\n\\end{align*}\n";
     body = StringJoin[
-      "% DGREM Phase 4.5 exploration report (auto-generated; read-only).\n",
+      "% DGREM exploration report (generated by DGREMLatex; read-only).\n",
       sec["Geometry", expl["Geometry"]],
       sec["Tetrad", expl["TetradData"]],
       sec["DGREM fields", expl["DGREMFields"]],
@@ -465,7 +451,7 @@ DGREMExploreReport[expl_Association, "Notebook"] :=
     secOf[title_, assoc_] :=
       Prepend[KeyValueMap[cellOf, DeleteMissing[assoc]], TextCell[title, "Section"]];
     Flatten[{
-      TextCell["DGREM Phase 4.5 Exploration", "Title"],
+      TextCell["DGREM Exploration", "Title"],
       secOf["Geometry", expl["Geometry"]],
       secOf["Tetrad", expl["TetradData"]],
       secOf["DGREM fields", expl["DGREMFields"]],
@@ -503,7 +489,7 @@ DGREMExploreReport[expl_Association, m : ("Verbose" | "FullReport")] :=
             Style[title, Bold, 14, titlc]],
           Spacings -> 1.2],
         RoundingRadius -> 6, FrameMargins -> 8, Background -> face, FrameStyle -> frmc];
-    (* Diagnostics section: only the four requested tensors (GEM omitted -- bulky/quarantined) *)
+    (* Diagnostics section: Riemann, Ricci, Ricci scalar and torsion (GEM omitted: bulky) *)
     diag = KeyTake[Lookup[expl, "Diagnostics", <||>], {"Riemann", "Ricci", "RicciScalar", "Torsion"}];
     invPanel =
       Framed[
@@ -517,11 +503,11 @@ DGREMExploreReport[expl_Association, m : ("Verbose" | "FullReport")] :=
             Style["8. Invariants", Bold, 14, titlc]],
           Spacings -> 1.2],
         RoundingRadius -> 6, FrameMargins -> 8, Background -> face, FrameStyle -> frmc];
-    (* Outer Framed forces white bg + dark ink so the report stays legible    *)
-    (* regardless of the notebook's light/dark theme (the previous faint look).*)
+    (* Outer Framed forces a white background and dark text so the report is  *)
+    (* legible in both light and dark notebook themes.                        *)
     Framed[
       Column[{
-        Style["DGREM Phase 4.5 \[LongDash] Verbose Report  (Route: " <> ToString[expl["Route"]] <> ")", Bold, 18, titlc],
+        Style["DGREM \[LongDash] Verbose Report  (Route: " <> ToString[expl["Route"]] <> ")", Bold, 18, titlc],
         Style["index structure shown in gray to the right of each quantity (\\,= the symbol table\\,)", idxc, Small, Italic],
         panel["1. Geometry", expl["Geometry"]],
         panel["2. TetradData", expl["TetradData"]],
@@ -575,7 +561,7 @@ compareExplorations[e1_, e2_, label_] :=
       <|"Axis" -> label, "Quantities" -> qd, "Invariants" -> invc,
         "Invariant" -> Select[names, invc[#]["Equal?"] &],
         "Dependent" -> Select[names, ! invc[#]["Equal?"] &]|>,
-      <|"Provenance" -> <|"Explore" -> "Phase4.5 comparison", "Axis" -> label|>,
+      <|"Provenance" -> <|"Explore" -> "observer/tetrad comparison", "Axis" -> label|>,
         "Frame" -> <|"Note" -> "two explorations differing along one build axis"|>,
         "Validation" -> <|"Passed" -> True, "Residuals" -> <||>,
           "Checks" -> {"genuine scalars expected in \"Invariant\"; n-projections in \"Dependent\""}|>,
@@ -593,7 +579,7 @@ DGREMCompareTetrads[met_Association, tet1_, tet2_, opts : OptionsPattern[DGREMEx
     DGREMExplore[met, "Tetrad" -> tet2, opts], "Tetrad"];
 
 (* ================================================================== *)
-(*  Phase-4.5 self-check (non-gating)                                  *)
+(*  Self-check (diagnostic)                                             *)
 (* ================================================================== *)
 
 DGREMExploreInvariantCheck[expl_Association] :=
@@ -602,7 +588,7 @@ DGREMExploreInvariantCheck[expl_Association] :=
                           (DGREMValidateObject[#] === True) &];
     conv = (DGREMLeviCivitaSymbol[4][[1, 2, 3, 4]] === -1) &&
            (DGREMLeviCivitaSymbol[3][[1, 2, 3]] === 1);
-    (* no-recomputation: exposed values are key-identical to the frozen stage objects *)
+    (* no-recomputation: exposed values are key-identical to the stage objects *)
     noRecomp = And[
       expl["DGREMFields"]["FDown"] === st["FieldStrength"]["FDown"],
       expl["DGREMFields"]["D"] === st["Fields"]["D"],
@@ -611,11 +597,11 @@ DGREMExploreInvariantCheck[expl_Association] :=
       expl["ChargeSec"]["q"] === st["Charges"]["QB25"]];
     <|"StagesValidOK" -> stagesValid,
       "ConventionInheritedOK" -> conv,   (* \[Epsilon]_{0123}=-1 (rank 4); \[Epsilon]_{123}=+1 (rank 3) *)
-      "NoRecomputationOK" -> noRecomp,    (* INV-E1 structural check *)
+      "NoRecomputationOK" -> noRecomp,
       "ObserverInvariantList" ->
         Select[Keys[expl["Invariants"]],
           Lookup[$DGREMInvariantRegistry, #, <|"Observer" -> False|>]["Observer"] &],
-      "Note" -> "Phase 4.5 is non-gating; use DGREMCompareObservers for the cross-observer scalar test."|>
+      "Note" -> "Use DGREMCompareObservers for the cross-observer scalar test."|>
   ];
 
 End[];        (* `Private` *)

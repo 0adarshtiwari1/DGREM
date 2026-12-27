@@ -2,29 +2,27 @@
 
 (* :Title: DGREMMatter *)
 (* :Context: DGREMMatter` *)
-(* :Author: DGREM Mathematica Symbolic Engine *)
 (* :Summary:
-     Phase 3 / pluggable matter provider (arch ::5.13).  Supplies the matter
-     energy-momentum to the gravitational system behind a stable interface, with
-     a VACUUM default reproducing B25 (T_a = 0).  The gravitational core stays
-     matter-agnostic; matter closure is model-dependent and not part of DGREM proper.
-     Objects owned:
-       T_a = T^\[Mu]{}_a \[CapitalSigma]_\[Mu]   (69);
-       projections  P_a = n_\[Mu] T^\[Mu]{}_a ,  S^i_a = \[Gamma]^i{}_\[Mu] T^\[Mu]{}_a   (76);
-       conservation  d T_a = \[Omega]^b{}_a \[Wedge] T_b   (85)/(87), OPERATIONAL component form
+     Pluggable matter provider.  Supplies the matter energy-momentum to the
+     gravitational system behind a stable interface; the default is vacuum
+     (T_a = 0).  The gravitational core does not depend on the matter model.
+       T_a = T^\[Mu]{}_a \[CapitalSigma]_\[Mu]   (Eq. (69) of [O22]);
+       projections  P_a = n_\[Mu] T^\[Mu]{}_a ,  S^i_a = \[Gamma]^i{}_\[Mu] T^\[Mu]{}_a   (Eq. (76) of [O22]);
+       conservation  d T_a = \[Omega]^b{}_a \[Wedge] T_b   (Eqs. (85), (87) of [O22]), in component form
          \[PartialD]_\[Mu](Sqrt[-g] T^\[Mu]{}_a) = Sqrt[-g] \[Omega]^b{}_{a\[Mu]} T^\[Mu]{}_b.
 
-     INV-3 (CRITICAL): the collection label a is non-tensorial.  The covariant
-     exterior derivative is NEVER applied to it.  "D T_a = 0" is O22's formal
-     shorthand for \[Del]_\[Mu] T^\[Mu]{}_a = 0; the OPERATIONAL implementation here uses the
-     d + \[Omega]\[Wedge] form (87) with a carried as a plain label.
+     The collection label a is non-tensorial: the covariant exterior derivative is
+     never applied to it.  "D T_a = 0" is the formal shorthand of [O22] for
+     \[Del]_\[Mu] T^\[Mu]{}_a = 0; the implementation uses the d + \[Omega]\[Wedge] form (87) with a
+     carried as a plain label.
 
-     The (87) connection is O22's spin connection (DGREMSpinConnection, the (110)
-     convention) used AS-IS; the Phase-2 DGREMGeometry sign bridge (Patch 1, for
-     the standard Cartan curvature/torsion) does NOT apply to this O22 equation.
+     The connection in (87) is the spin connection of DGREMSpinConnection
+     (Eq. (110) of [O22]), used as it is.  The sign reversal that DGREMGeometry
+     applies for the Cartan curvature and torsion does not apply here.
 
-   Dependencies: DGREMCore, DGREMFoliation, DGREMSpinConnection, DGREMGeometry (for \[CapitalSigma]).
-   Phase: 3. *)
+     Dependencies: DGREMCore, DGREMFoliation, DGREMSpinConnection, DGREMGeometry (for \[CapitalSigma]).
+     [O22] = Olivares et al., Phys. Rev. D 105, 124038 (2022);
+     [B25] = Boyeneni, Wu, Most, Phys. Rev. Lett. 135, 101401 (2025). *)
 
 BeginPackage["DGREMMatter`",
   {"DGREMCore`", "DGREMFoliation`", "DGREMSpinConnection`", "DGREMGeometry`"}];
@@ -41,23 +39,23 @@ DGREMMatter::usage =
 
 DGREMVacuum::usage =
   "DGREMVacuum[] returns the vacuum DGREMMatterObject (T^\[Mu]{}_a = 0), the default matter "<>
-  "closure reproducing the B25 vacuum study.";
+  "closure used in the vacuum study of [B25].";
 
 DGREMMatterProjections::usage =
   "DGREMMatterProjections[matter, foliation] returns the matter object with the Eulerian "<>
   "projections attached: P_a = n_\[Mu] T^\[Mu]{}_a (energy density, length 4) and S^\[Mu]{}_a = "<>
-  "\[Gamma]^\[Mu]{}_\[Nu] T^\[Nu]{}_a (momentum flux, spatially projected 4x4; spatial block = S^i_a) (O22 (76)).";
+  "\[Gamma]^\[Mu]{}_\[Nu] T^\[Nu]{}_a (momentum flux, spatially projected 4x4; spatial block = S^i_a), Eq. (76) of [O22].";
 
 DGREMMatterForm::usage =
   "DGREMMatterForm[matter, tetrad] returns the energy-momentum 3-form T_a = T^\[Mu]{}_a \[CapitalSigma]_\[Mu] "<>
-  "(O22 (69)) in the orthonormal frame, as a 4x4x4x4 array [field label a, \[CapitalSigma]-form indices]: "<>
+  "(Eq. (69) of [O22]) in the orthonormal frame, as a 4x4x4x4 array [field label a, \[CapitalSigma]-form indices]: "<>
   "(T_a)_{b\:0302 c\:0302 d\:0302} = \[Sum]_{\[Alpha]\:0302} (A^{\[Alpha]\:0302}{}_\[Mu] T^\[Mu]{}_a) \[CapitalSigma]_{\[Alpha]\:0302 b\:0302 c\:0302 d\:0302}, with \[CapitalSigma]_{\[Alpha]\:0302..} the rank-1 "<>
   "hypersurface form from DGREMHypersurfaceForm.";
 
 DGREMMatterConservation::usage =
   "DGREMMatterConservation[matter, metric, tetrad, spinConnection] returns the OPERATIONAL "<>
-  "conservation residual \[PartialD]_\[Mu](Sqrt[-g] T^\[Mu]{}_a) - Sqrt[-g] \[Omega]^b{}_{a\[Mu]} T^\[Mu]{}_b (O22 (87)).  Vanishes "<>
-  "for the vacuum default.  INV-3: the covariant exterior derivative is never applied to a.";
+  "conservation residual \[PartialD]_\[Mu](Sqrt[-g] T^\[Mu]{}_a) - Sqrt[-g] \[Omega]^b{}_{a\[Mu]} T^\[Mu]{}_b, Eq. (87) of [O22].  Vanishes "<>
+  "for the vacuum default.  The covariant exterior derivative is never applied to a.";
 
 Begin["`Private`"];
 
@@ -81,7 +79,7 @@ matterObject[tup_, model_] :=
                         "Residuals" -> <||>, "Checks" -> {"T^\[Mu]{}_a shape 4x4"}|>,
       "CodeGenMeta" -> <|"Model" -> model, "Default" -> "Vacuum (T=0)"|>|>];
 
-(* ---- Eulerian projections P_a, S^i_a  (O22 (76)) ------------------- *)
+(* ---- Eulerian projections P_a, S^i_a, Eq. (76) of [O22] ------------ *)
 DGREMMatterProjections[matter_Association, foliation_Association] :=
   Module[{tup = matter["TUp"], nDown = foliation["NDown"], nUp = foliation["NUp"],
           pVec, hMixed, sUp},
@@ -100,7 +98,7 @@ DGREMMatterProjections[matter_Association, foliation_Association] :=
         "CodeGenMeta" -> <|"P" -> "MatterEnergyDensity", "S" -> "MatterMomentumFlux"|>|>]
   ];
 
-(* ---- energy-momentum 3-form T_a = T^\[Mu]{}_a \[CapitalSigma]_\[Mu]  (O22 (69)) --------------------- *)
+(* ---- energy-momentum 3-form T_a = T^\[Mu]{}_a \[CapitalSigma]_\[Mu], Eq. (69) of [O22] --------- *)
 DGREMMatterForm[matter_Association, tetrad_Association] :=
   Module[{tup = matter["TUp"], aDown = tetrad["ADown"], sigma, tHat},
     sigma = DGREMHypersurfaceForm[tetrad, 1];        (* \[CapitalSigma]_{\[Mu]\:0302 ...} = \[Epsilon] in the orthonormal frame *)
@@ -110,14 +108,13 @@ DGREMMatterForm[matter_Association, tetrad_Association] :=
     Table[Sum[tHat[[al, a]] sigma[[al, bb, cc, dd]], {al, 4}], {a, 4}, {bb, 4}, {cc, 4}, {dd, 4}]
   ];
 
-(* ---- operational conservation residual  (O22 (87)) ---------------- *)
-(*   \[PartialD]_\[Mu](Sqrt[-g] T^\[Mu]{}_a) - Sqrt[-g] \[Omega]^b{}_{a\[Mu]} T^\[Mu]{}_b ;   \[Omega] is O22's (110) connection AS-IS *)
+(* ---- conservation residual, Eq. (87) of [O22] ---------------------- *)
+(*   \[PartialD]_\[Mu](Sqrt[-g] T^\[Mu]{}_a) - Sqrt[-g] \[Omega]^b{}_{a\[Mu]} T^\[Mu]{}_b ;   \[Omega] is the (110) connection as it is *)
 DGREMMatterConservation[matter_Association, metric_Association, tetrad_Association,
                         sc_Association] :=
   Module[{tup = matter["TUp"], coords = metric["Coords"], sdg = metric["SqrtDetG"],
           omegaMixed = sc["OmegaMixed"], aDown = tetrad["ADown"], wCoord, lhs, rhs},
-    (* coordinate-form connection \[Omega]^b{}_{a\[Mu]} = \[Omega]^b{}_{a\[Gamma]\:0302} A^{\[Gamma]\:0302}{}_\[Mu]  (O22 convention, not the *)
-    (* Geometry Patch-1 bridge) *)
+    (* coordinate-form connection \[Omega]^b{}_{a\[Mu]} = \[Omega]^b{}_{a\[Gamma]\:0302} A^{\[Gamma]\:0302}{}_\[Mu]  (sign as stored) *)
     wCoord = Table[Sum[omegaMixed[[b, a, g]] aDown[[g, mu]], {g, 4}], {b, 4}, {a, 4}, {mu, 4}];
     lhs = Table[Sum[D[sdg tup[[mu, a]], coords[[mu]]], {mu, 4}], {a, 4}];
     rhs = Table[sdg Sum[wCoord[[b, a, mu]] tup[[mu, b]], {b, 4}, {mu, 4}], {a, 4}];

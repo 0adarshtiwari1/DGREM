@@ -2,29 +2,27 @@
 
 (* :Title: DGREMNesterWitten *)
 (* :Context: DGREMNesterWitten` *)
-(* :Author: DGREM Mathematica Symbolic Engine *)
 (* :Summary:
-     Phase 2 / Field Construction (arch ::5.8).  Builds the Nester-Witten form
-     (the field "excitation" / medium response) and projects it to the
-     gravitational displacement / magnetizing fields with the EXACT u-sector
-     signs (frozen ::3.4, ::8; O22 (73)-(75)) -- NOT the F-sector signs.
-       \[Star]u_a^{bc}   = \[Omega]^{[bc]}{}_a + \[Delta]^b_a \[Omega]^{[cd]}{}_d - \[Delta]^c_a \[Omega]^{[bd]}{}_d        (O22 (93))
-       u_a       = -\[Star](\[Star]u_a)                                            (double dual, A26/A27)
-       H_a^\[Mu]     =  u_a^{\[Mu]\[Nu]} n_\[Nu]                                       (O22 (73))
-       D_a^\[Mu]     = -(\[Star]u_a)^{\[Mu]\[Nu]} n_\[Nu]   <-- MINUS on D            (O22 (73))
-       reconstruction (O22 (74)-(75)); free rotation-gauge slot H^{0\:0302}{}_{i\:0302} (frozen ::8.3).
-     The hatted field label a is the non-tensorial CollectionLabel (INV-3); the
-     covariant exterior derivative is never applied to it.
-   HIGH-RISK: u-sector sign audit (Resolution Report ::3.4).  See the dedicated
-     sign audit in DGREM_Phase2_Report.md.  All projections are performed in the
-     ORTHONORMAL (tetrad) frame, where the DGREM Eulerian-adapted tetrad gives
-     n^{a\:0302} = (1,0,0,0) and n_{a\:0302} = (-1,0,0,0) (since A^{0\:0302}{}_\[Mu] = -n_\[Mu], frozen ::5).
-   Dependencies: DGREMCore, DGREMFoliation, DGREMSpinConnection, DGREMGeometry.
-     DGREMGeometry is carried as a declared dependency (frozen graph: NesterWitten
-     <- Geometry, "for \[CapitalSigma]"), supplying the hypersurface forms \[CapitalSigma]_a of the ALTERNATIVE
-     (64) route u_a = -1/2 \[Omega]_{bc} \[Wedge] \[CapitalSigma]_a^{bc}.  The OPERATIVE path here uses the
-     equivalent connection route (93), giving \[Star]u_a directly from \[Omega].
-   Phase: 2. *)
+     Builds the Nester-Witten form (the field "excitation" / medium response) and
+     projects it to the gravitational displacement / magnetizing fields with the
+     u-sector signs of Eqs. (73)-(75) of [O22] (not the F-sector signs):
+       \[Star]u_a^{bc}   = \[Omega]^{[bc]}{}_a + \[Delta]^b_a \[Omega]^{[cd]}{}_d - \[Delta]^c_a \[Omega]^{[bd]}{}_d        (93)
+       u_a       = -\[Star](\[Star]u_a)                                            (double dual)
+       H_a^\[Mu]     =  u_a^{\[Mu]\[Nu]} n_\[Nu]                                       (73)
+       D_a^\[Mu]     = -(\[Star]u_a)^{\[Mu]\[Nu]} n_\[Nu]   <-- minus on D              (73)
+       reconstruction: (74)-(75); free rotation-gauge slot H^{0\:0302}{}_{i\:0302}.
+     The hatted field label a is the non-tensorial CollectionLabel; the covariant
+     exterior derivative is never applied to it.  All projections are performed in
+     the ORTHONORMAL (tetrad) frame, where the Eulerian-adapted tetrad gives
+     n^{a\:0302} = (1,0,0,0) and n_{a\:0302} = (-1,0,0,0) (since A^{0\:0302}{}_\[Mu] = -n_\[Mu]).
+     Orientation: epsilon_0123 = -1, epsilon_123 = +1.
+
+     Dependencies: DGREMCore, DGREMFoliation, DGREMSpinConnection, DGREMGeometry.
+     DGREMGeometry supplies the hypersurface forms \[CapitalSigma]_a of the equivalent form
+     u_a = -1/2 \[Omega]_{bc} \[Wedge] \[CapitalSigma]_a^{bc} (Eq. (64) of [O22]); the computation here uses
+     the connection form (93), giving \[Star]u_a directly from \[Omega].
+     [O22] = Olivares et al., Phys. Rev. D 105, 124038 (2022);
+     [B25] = Boyeneni, Wu, Most, Phys. Rev. Lett. 135, 101401 (2025). *)
 
 BeginPackage["DGREMNesterWitten`",
   {"DGREMCore`", "DGREMFoliation`", "DGREMSpinConnection`", "DGREMGeometry`"}];
@@ -35,13 +33,13 @@ DGREMNesterWittenObject::usage =
   "\"H\" (H^{a\:0302}{}_{i\:0302}, 4x3), \"H0Free\" (H^{0\:0302}{}_{i\:0302}, the rotation-gauge slot)).";
 
 DGREMDualU::usage =
-  "DGREMDualU[spinConnection] returns \[Star]u_a^{b\:0302c\:0302} (O22 (93)) as a 4x4x4 array "<>
+  "DGREMDualU[spinConnection] returns \[Star]u_a^{b\:0302c\:0302}, Eq. (93) of [O22], as a 4x4x4 array "<>
   "[a, b\:0302, c\:0302], antisymmetric in (b\:0302,c\:0302).  Built purely from the spin connection.";
 
 DGREMNesterWitten::usage =
   "DGREMNesterWitten[spinConnection, foliation] returns the DGREMNesterWittenObject: "<>
-  "\[Star]u_a (O22 (93)), u_a = -\[Star](\[Star]u_a), and the u-sector projections D^{a\:0302}{}_{i\:0302} = "<>
-  "-(\[Star]u_a)^{i\:0302\[Nu]\:0302}n_{\[Nu]\:0302}, H^{a\:0302}{}_{i\:0302} = u_a^{i\:0302\[Nu]\:0302}n_{\[Nu]\:0302} with the EXACT (73) signs.  "<>
+  "\[Star]u_a (Eq. (93) of [O22]), u_a = -\[Star](\[Star]u_a), and the u-sector projections D^{a\:0302}{}_{i\:0302} = "<>
+  "-(\[Star]u_a)^{i\:0302\[Nu]\:0302}n_{\[Nu]\:0302}, H^{a\:0302}{}_{i\:0302} = u_a^{i\:0302\[Nu]\:0302}n_{\[Nu]\:0302}, Eq. (73) of [O22].  "<>
   "Requires the Eulerian-adapted DGREM tetrad (n^{a\:0302}=(1,0,0,0)).";
 
 DGREMExcitationFields::usage =
@@ -50,23 +48,23 @@ DGREMExcitationFields::usage =
 
 DGREMRotationGauge::usage =
   "DGREMRotationGauge[nesterWitten] returns the free rotation-gauge slot H^{0\:0302}{}_{i\:0302} "<>
-  "(frozen ::8.3); not determined by any constitutive relation -- a gauge input alongside "<>
+  "(not determined by any constitutive relation -- a gauge input alongside "<>
   "\[Alpha], \[Beta]^i.  The u-route assigns it the geometric value reported here.";
 
 DGREMNesterWittenInvariantCheck::usage =
   "DGREMNesterWittenInvariantCheck[nesterWitten, spinConnection] returns the "<>
   "(potentially expensive) residuals: the contraction identity (\[Star]u_c)^{b\:0302c\:0302}=-2\[Omega]^{[b\:0302c\:0302]}{}_{c\:0302} "<>
-  "(O22 (94)); and the u-sector reconstruction (O22 (74)) u_a^{\[Mu]\:0302\[Nu]\:0302}=n^{\[Mu]\:0302}H_a^{\[Nu]\:0302}-n^{\[Nu]\:0302}H_a^{\[Mu]\:0302}"<>
-  "+\[CurlyEpsilon]^{\[Mu]\:0302\[Nu]\:0302a\:0302b\:0302}n_{a\:0302}D_{a b\:0302} in the orthonormal frame (sign audit).";
+  "(Eq. (94) of [O22]); and the u-sector reconstruction (Eq. (74) of [O22]) u_a^{\[Mu]\:0302\[Nu]\:0302}=n^{\[Mu]\:0302}H_a^{\[Nu]\:0302}-n^{\[Nu]\:0302}H_a^{\[Mu]\:0302}"<>
+  "+\[CurlyEpsilon]^{\[Mu]\:0302\[Nu]\:0302a\:0302b\:0302}n_{a\:0302}D_{a b\:0302} in the orthonormal frame.";
 
 Begin["`Private`"];
 
-(* tetrad-frame unit normal for the Eulerian-adapted DGREM tetrad (frozen ::5): *)
+(* tetrad-frame unit normal for the Eulerian-adapted DGREM tetrad:             *)
 (*   n^{a\:0302} = (1,0,0,0),  n_{a\:0302} = (-1,0,0,0)                                   *)
 nUpTetrad   = {1, 0, 0, 0};
 nDownTetrad = {-1, 0, 0, 0};
 
-(* ---- \[Star]u_a via the spin connection (O22 (93)) ----------------------- *)
+(* ---- \[Star]u_a via the spin connection, Eq. (93) of [O22] ------------- *)
 (*   raise the first two (metricity-antisymmetric) indices of \[Omega] with \[Eta]:        *)
 (*   \[CapitalOmega]U[b,c,a] = \[Omega]^{[bc]}{}_a ;  V[k] = \[Sum]_d \[CapitalOmega]U[k,d,d] = \[Omega]^{[kd]}{}_d                 *)
 dualUFromOmega[omegaLow_] :=
@@ -84,7 +82,7 @@ dualUFromOmega[omegaLow_] :=
 DGREMDualU[sc_Association] := dualUFromOmega[sc["Omega"]];
 
 (* ---- orthonormal Hodge of a single 2-form X^{bc} (upper) --------- *)
-(*   (\[Star]X)_{cd} = 1/2 \[Epsilon]_{abcd} X^{ab}  (orthonormal: \[CurlyEpsilon]=\[Epsilon], A24); then raise both with \[Eta] *)
+(*   (\[Star]X)_{cd} = 1/2 \[Epsilon]_{abcd} X^{ab}  (orthonormal: \[CurlyEpsilon]=\[Epsilon]); then raise both with \[Eta] *)
 orthoHodge2Up[X_] :=
   Module[{eps = DGREMLeviCivitaSymbol[4], eta = DGREMEta[], low},
     low = (1/2) TensorContract[TensorProduct[eps, X], {{1, 5}, {2, 6}}];
@@ -94,7 +92,7 @@ orthoHodge2Up[X_] :=
 DGREMNesterWitten[sc_Association, foliation_Association] :=
   Module[{dualU, uForm, dBlock, hBlock, h0Free, valid, prov},
     dualU = dualUFromOmega[sc["Omega"]];                  (* \[Star]u_a^{bc} (93) *)
-    (* u_a = -\[Star](\[Star]u_a)  (double dual, A26: \[Star]\[Star]=-1 on a 2-form) *)
+    (* u_a = -\[Star](\[Star]u_a)  (double dual: \[Star]\[Star]=-1 on a 2-form) *)
     uForm = Table[-orthoHodge2Up[dualU[[a]]], {a, 4}];
     (* u-sector projections in the tetrad frame, n_{\[Nu]\:0302}=(-1,0,0,0):                 *)
     (*   D^{a\:0302}{}_{i\:0302} = -(\[Star]u_a)^{i\:0302\[Nu]\:0302} n_{\[Nu]\:0302} = +(\[Star]u_a)^{i\:0302 0\:0302}   (MINUS on D, then n_{0\:0302}=-1) *)
@@ -125,7 +123,7 @@ DGREMExcitationFields[nw_Association] := <|"D" -> nw["D"], "H" -> nw["H"]|>;
 DGREMRotationGauge[nw_Association]    := nw["H0Free"];
 
 (* ------------------------------------------------------------------ *)
-(*  Verification-gate helper (potentially expensive) -- SIGN AUDIT      *)
+(*  Consistency check (potentially expensive): signs and reconstruction *)
 (* ------------------------------------------------------------------ *)
 DGREMNesterWittenInvariantCheck[nw_Association, sc_Association] :=
   Module[{dualU = nw["DualU"], uForm = nw["U"], dBlock = nw["D"], hBlock = nw["H"],
@@ -134,7 +132,11 @@ DGREMNesterWittenInvariantCheck[nw_Association, sc_Association] :=
                       Lookup[nw, "TetradAssumptions", True]],
           omegaU, contractionRes, epsUp, dFull, hFull, reconRes, allZeroQ},
     allZeroQ = Function[expr,
-      Assuming[assum, And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}])]];
+      Assuming[assum,
+        (* Under unsatisfiable assumptions FullSimplify proves anything (1==0 -> True), *)
+        (* so such a case returns False.                                                *)
+        ! TrueQ[FullSimplify[1 == 0]] &&
+        (And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}]))]];
     (* (94): (\[Star]u_c)^{bc} = -2 \[Omega]^{[bc]}{}_c  *)
     omegaU = DGREMRaise[DGREMRaise[omegaLow, 1, eta], 2, eta];   (* \[CapitalOmega]U[b,c,a] *)
     contractionRes = Simplify[

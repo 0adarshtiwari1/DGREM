@@ -2,27 +2,22 @@
 
 (* :Title: DGREMGeometry *)
 (* :Context: DGREMGeometry` *)
-(* :Author: DGREM Mathematica Symbolic Engine *)
 (* :Summary:
-     Phase 2 / Field Construction (arch ::5.5).  Two roles:
-     (A) Geometric SCAFFOLDING (frozen ::15):
-         hypersurface forms   \[CapitalSigma]_{a1..ar} = 1/(4-r)! \[CurlyEpsilon]_{a1..ar c..} \[Theta]^c \[Wedge] ...      (O22 (50))
-         torsion 2-form       \[CapitalXi]^a = d\[Theta]^a + \[Omega]^a{}_b \[Wedge] \[Theta]^b                       (O22 (52))
-         curvature 2-form     \[CapitalOmega]^a{}_b = d\[Omega]^a{}_b + \[Omega]^a{}_c \[Wedge] \[Omega]^c{}_b           (O22 (53))
-         curvature -> tensor maps (Riemann/Ricci/scalar)                  (O22 (55),(57)-(59))
+     Two roles:
+     (A) Geometric forms, Eqs. (50)-(59) of [O22]:
+         hypersurface forms   \[CapitalSigma]_{a1..ar} = 1/(4-r)! \[CurlyEpsilon]_{a1..ar c..} \[Theta]^c \[Wedge] ...      (50)
+         torsion 2-form       \[CapitalXi]^a = d\[Theta]^a + \[Omega]^a{}_b \[Wedge] \[Theta]^b                       (52)
+         curvature 2-form     \[CapitalOmega]^a{}_b = d\[Omega]^a{}_b + \[Omega]^a{}_c \[Wedge] \[Omega]^c{}_b           (53)
+         curvature -> tensor maps (Riemann/Ricci/scalar)                  (55), (57)-(59)
          GR uses \[CapitalXi]^a = 0 (torsion-free); first Bianchi check.
-     (B) QUARANTINED curvature-route GEM diagnostics (frozen ::15.3):
-         F^{\[Alpha]\:0302\[Beta]\:0302}{}_{\[Mu]\[Nu]} = R^{\[Alpha]\:0302\[Beta]\:0302}{}_{\[Mu]\[Nu]};  E^{\[Alpha]\:0302\[Beta]\:0302}{}_\[Mu] = n^\[Nu] F^{\[Alpha]\:0302\[Beta]\:0302}{}_{\[Mu]\[Nu]}; ...  (O22 (162)-(164))
-         These are TIDAL (one order higher) and are DIAGNOSTICS ONLY.
-
-     ARCHITECTURE INVARIANT INV-5 (enforced here):
-       every curvature-route GEM object carries  "DoNotEvolve" -> True
-       and MUST NEVER enter DGREMFields / DGREMConstitutive / DGREMSparling /
-       DGREMCharges / DGREMMaxwellSystem.  The tag is the machine-readable
-       guard a code generator / evolution assembler checks before admitting a
-       variable into a state vector.
-   Dependencies: DGREMCore, DGREMMetric, DGREMTetrad, DGREMSpinConnection.
-   Phase: 2. *)
+     (B) Curvature-route GEM diagnostics, Eqs. (162)-(164) of [O22]:
+         F^{\[Alpha]\:0302\[Beta]\:0302}{}_{\[Mu]\[Nu]} = R^{\[Alpha]\:0302\[Beta]\:0302}{}_{\[Mu]\[Nu]};  E^{\[Alpha]\:0302\[Beta]\:0302}{}_\[Mu] = n^\[Nu] F^{\[Alpha]\:0302\[Beta]\:0302}{}_{\[Mu]\[Nu]}; ...
+         These are tidal (one order higher) and are diagnostics only: every such
+         object carries "DoNotEvolve" -> True and must not enter DGREMFields,
+         DGREMConstitutive, DGREMSparling, DGREMCharges or DGREMMaxwellSystem.
+     Dependencies: DGREMCore, DGREMMetric, DGREMTetrad, DGREMSpinConnection.
+     [O22] = Olivares et al., Phys. Rev. D 105, 124038 (2022);
+     [B25] = Boyeneni, Wu, Most, Phys. Rev. Lett. 135, 101401 (2025). *)
 
 BeginPackage["DGREMGeometry`",
   {"DGREMCore`", "DGREMMetric`", "DGREMTetrad`", "DGREMSpinConnection`"}];
@@ -33,40 +28,40 @@ DGREMGeometryObject::usage =
   "\"ConnectionCoordinate\" (\[Omega]^a{}_{b\[Mu]})).";
 
 DGREMGEMObject::usage =
-  "DGREMGEMObject is the \"Type\" tag of a QUARANTINED curvature-route GEM diagnostic "<>
-  "(frozen ::15.3).  Payload keys: \"RUp\" (R^{\[Alpha]\:0302\[Beta]\:0302}{}_{\[Mu]\[Nu]}), \"E\" (E^{\[Alpha]\:0302\[Beta]\:0302}{}_\[Mu]), "<>
-  "\"B\" (B^{\[Alpha]\:0302\[Beta]\:0302}{}_\[Mu]), and ALWAYS \"DoNotEvolve\"->True (INV-5).  These are tidal "<>
+  "DGREMGEMObject is the \"Type\" tag of a curvature-route GEM diagnostic.  "<>
+  "Payload keys: \"RUp\" (R^{\[Alpha]\:0302\[Beta]\:0302}{}_{\[Mu]\[Nu]}), \"E\" (E^{\[Alpha]\:0302\[Beta]\:0302}{}_\[Mu]), "<>
+  "\"B\" (B^{\[Alpha]\:0302\[Beta]\:0302}{}_\[Mu]), and ALWAYS \"DoNotEvolve\"->True.  These are tidal "<>
   "diagnostics; they must never enter the DGREM evolution path.";
 
 DGREMHypersurfaceForm::usage =
-  "DGREMHypersurfaceForm[tetrad, r] returns the hypersurface form \[CapitalSigma]_{a1..ar} (O22 (50)) "<>
+  "DGREMHypersurfaceForm[tetrad, r] returns the hypersurface form \[CapitalSigma]_{a1..ar}, Eq. (50) of [O22], "<>
   "in the ORTHONORMAL frame, where it equals the Levi-Civita SYMBOL \[Epsilon]_{a1..ar c1..c_{4-r}}: a "<>
   "rank-4 array whose first r slots are the collection labels and whose last (4-r) "<>
   "slots are the (totally antisymmetric) form indices.";
 
 DGREMCurvatureForms::usage =
   "DGREMCurvatureForms[metric, tetrad, spinConnection] returns the DGREMGeometryObject "<>
-  "with the curvature 2-form \[CapitalOmega]^a{}_b (O22 (53)) and torsion 2-form \[CapitalXi]^a (O22 (52)) as "<>
+  "with the curvature 2-form \[CapitalOmega]^a{}_b (Eq. (53) of [O22]) and torsion 2-form \[CapitalXi]^a (Eq. (52) of [O22]) as "<>
   "coordinate 2-forms [a,b,\[Mu],\[Nu]] / [a,\[Mu],\[Nu]].  \[CapitalOmega]^a{}_{b\[Mu]\[Nu]} are the Riemann components "<>
   "R^a{}_{b\[Mu]\[Nu]} (tetrad a,b; coordinate \[Mu],\[Nu]).";
 
 DGREMRiemannTensor::usage =
   "DGREMRiemannTensor[geometry, tetrad] returns the fully tetrad-frame Riemann tensor "<>
-  "R^{\[Alpha]\:0302}{}_{\[Beta]\:0302\[Gamma]\:0302\[Delta]\:0302} = \[CapitalOmega]^{\[Alpha]\:0302}{}_{\[Beta]\:0302\[Mu]\[Nu]} A^\[Mu]{}_{\[Gamma]\:0302} A^\[Nu]{}_{\[Delta]\:0302} (diagnostic, O22 (55)).";
+  "R^{\[Alpha]\:0302}{}_{\[Beta]\:0302\[Gamma]\:0302\[Delta]\:0302} = \[CapitalOmega]^{\[Alpha]\:0302}{}_{\[Beta]\:0302\[Mu]\[Nu]} A^\[Mu]{}_{\[Gamma]\:0302} A^\[Nu]{}_{\[Delta]\:0302} (diagnostic, Eq. (55) of [O22]).";
 DGREMRicciTensor::usage =
   "DGREMRicciTensor[geometry, tetrad] returns the Ricci tensor R_{\[Beta]\:0302\[Delta]\:0302}=R^{\[Alpha]\:0302}{}_{\[Beta]\:0302\[Alpha]\:0302\[Delta]\:0302} (diagnostic).";
 DGREMRicciScalar::usage =
   "DGREMRicciScalar[geometry, tetrad] returns the Ricci scalar R=\[Eta]^{\[Beta]\:0302\[Delta]\:0302}R_{\[Beta]\:0302\[Delta]\:0302} (diagnostic).";
 
 DGREMGEMFields::usage =
-  "DGREMGEMFields[metric, foliation, tetrad, spinConnection] returns the QUARANTINED "<>
+  "DGREMGEMFields[metric, foliation, tetrad, spinConnection] returns the "<>
   "curvature-route GEM diagnostic (DGREMGEMObject, \"DoNotEvolve\"->True): the tidal "<>
-  "E^{\[Alpha]\:0302\[Beta]\:0302}{}_\[Mu]=n^\[Nu] R^{\[Alpha]\:0302\[Beta]\:0302}{}_{\[Mu]\[Nu]} and B^{\[Alpha]\:0302\[Beta]\:0302}{}_\[Mu]=n^\[Nu](\[Star]R^{\[Alpha]\:0302\[Beta]\:0302})_{\[Mu]\[Nu]} (frozen ::15.3).  "<>
+  "E^{\[Alpha]\:0302\[Beta]\:0302}{}_\[Mu]=n^\[Nu] R^{\[Alpha]\:0302\[Beta]\:0302}{}_{\[Mu]\[Nu]} and B^{\[Alpha]\:0302\[Beta]\:0302}{}_\[Mu]=n^\[Nu](\[Star]R^{\[Alpha]\:0302\[Beta]\:0302})_{\[Mu]\[Nu]}.  "<>
   "NEVER feed the result into the DGREM evolution path.";
 
 DGREMGeometryInvariantCheck::usage =
   "DGREMGeometryInvariantCheck[geometry, metric] returns the (potentially expensive) "<>
-  "residuals: torsion-free condition \[CapitalXi]^a=0 (GR, O22 (52)); Riemann antisymmetry in "<>
+  "residuals: torsion-free condition \[CapitalXi]^a=0 (GR, Eq. (52) of [O22]); Riemann antisymmetry in "<>
   "[\[Mu]\[Nu]]; and a first-Bianchi pair-antisymmetry diagnostic.";
 
 Begin["`Private`"];
@@ -78,23 +73,13 @@ DGREMHypersurfaceForm[tetrad_Association, r_Integer] /; (0 <= r <= 4) :=
 (* ---- coordinate components of the connection 1-form --------------- *)
 (*   \[Omega]^a{}_{b\[Mu]} = \[Omega]^a{}_{b\[Gamma]\:0302} A^{\[Gamma]\:0302}{}_\[Mu]                                          *)
 (*                                                                       *)
-(* CONVENTION BRIDGE (Phase 2 debug, Patch 1).  The frozen (110)/(113)   *)
-(* spin connection stored by DGREMSpinConnection is the DGREM-convention *)
-(* connection, which equals the NEGATIVE of the standard                 *)
-(*   \[Del]_{e_c} e_b = \[Omega]^a{}_{bc} e_a   (Levi-Civita)                          *)
-(* connection that the Cartan structure equations (52)/(53) assume.      *)
-(* Verified on Schwarzschild (single component, by hand and at runtime): *)
-(*   \[Omega]_{\[Theta]\:0302 r\:0302 \[Theta]\:0302} = -Sqrt[f]/r   (stored)   vs   +Sqrt[f]/r  (standard),        *)
-(*   so \[CapitalXi]^{\[Theta]\:0302} = d\[Theta]^{\[Theta]\:0302} + \[Omega]_(110)\[Wedge]\[Theta] = 2 (Sqrt[f]/r) \[Theta]^{r\:0302}\[Wedge]\[Theta]^{\[Theta]\:0302} = 2c \[NotEqual] 0.   *)
-(* Root cause: frozen 6.1 identifies the 2-form-route coefficient        *)
-(* c = F = d\[Theta], whereas the standard (110) formula takes the commutator  *)
-(* coefficients C = -F.  We bridge the sign LOCALLY here (\[Omega]_std = -\[Omega]_(110)) *)
-(* and use it UNIFORMLY in both Cartan equations, so:                     *)
-(*   torsion   \[CapitalXi] = d\[Theta] + \[Omega]_std\[Wedge]\[Theta]            = d\[Theta] - \[Omega]_(110)\[Wedge]\[Theta] = c - c = 0,  *)
-(*   curvature \[CapitalOmega] = d\[Omega]_std + \[Omega]_std\[Wedge]\[Omega]_std    = -d\[Omega]_(110) + \[Omega]_(110)\[Wedge]\[Omega]_(110)    *)
-(*             = the true Riemann (Ricci of a vacuum metric -> 0).        *)
-(* DGREMSpinConnection and the DGREM physics route that consumes it are   *)
-(* left UNTOUCHED; this bridge is confined to the GR-diagnostic Geometry. *)
+(* Sign convention.  The spin connection stored by DGREMSpinConnection is the  *)
+(* negative of the standard Levi-Civita connection                             *)
+(*   \[Del]_{e_c} e_b = \[Omega]^a{}_{bc} e_a                                              *)
+(* that the Cartan structure equations (52)/(53) of [O22] assume.  The sign is *)
+(* therefore reversed here, \[Omega]_std = -\[Omega]_stored, in both equations:            *)
+(*   torsion   \[CapitalXi] = d\[Theta] + \[Omega]_std\[Wedge]\[Theta]                                          *)
+(*   curvature \[CapitalOmega] = d\[Omega]_std + \[Omega]_std\[Wedge]\[Omega]_std      (the Riemann tensor).       *)
 connectionCoordinate[omegaMixed_, aDown_] :=
   Table[-Sum[omegaMixed[[a, b, g]] aDown[[g, mu]], {g, 4}],
     {a, 4}, {b, 4}, {mu, 4}];
@@ -147,7 +132,7 @@ DGREMRicciScalar[geom_Association, tetrad_Association] :=
     Sum[eta[[b, d]] ric[[b, d]], {b, 4}, {d, 4}]
   ];
 
-(* ---- QUARANTINED curvature-route GEM (INV-5) ---------------------- *)
+(* ---- curvature-route GEM diagnostics (never evolved) -------------- *)
 DGREMGEMFields[metric_Association, foliation_Association, tetrad_Association, sc_Association] :=
   Module[{geom, curv, eta = DGREMEta[], gUp = metric["gUp"], sdg = metric["SqrtDetG"],
           nUp = foliation["NUp"], rUp, eGEM, bGEM, eps, prov},
@@ -159,7 +144,7 @@ DGREMGEMFields[metric_Association, foliation_Association, tetrad_Association, sc
     (* E^{\[Alpha]\:0302\[Beta]\:0302}{}_\[Mu] = n^\[Nu] R^{\[Alpha]\:0302\[Beta]\:0302}{}_{\[Mu]\[Nu]} *)
     eGEM = Table[Sum[rUp[[a, b, mu, nu]] nUp[[nu]], {nu, 4}], {a, 4}, {b, 4}, {mu, 4}];
     (* B^{\[Alpha]\:0302\[Beta]\:0302}{}_\[Mu] = n^\[Nu] (\[Star]R^{\[Alpha]\:0302\[Beta]\:0302})_{\[Mu]\[Nu]} ; orthonormal-consistent Hodge on \[Mu]\[Nu]    *)
-    (*   (\[Star]R)_{\[Mu]\[Nu]} = 1/2 \[CurlyEpsilon]_{\[Mu]\[Nu]\[Rho]\[Sigma]} R^{\[Rho]\[Sigma]}, \[CurlyEpsilon]=Sqrt[-g]\[Epsilon] (volume TENSOR, frozen ::2.4) *)
+    (*   (\[Star]R)_{\[Mu]\[Nu]} = 1/2 \[CurlyEpsilon]_{\[Mu]\[Nu]\[Rho]\[Sigma]} R^{\[Rho]\[Sigma]}, \[CurlyEpsilon]=Sqrt[-g]\[Epsilon] (volume TENSOR) *)
     eps = DGREMVolumeTensor[sdg, 4];
     bGEM = Table[
        Module[{Rcontra = Table[Sum[gUp[[rho, p]] gUp[[sig, q]] rUp[[a, b, p, q]],
@@ -172,18 +157,18 @@ DGREMGEMFields[metric_Association, foliation_Association, tetrad_Association, sc
                 <|"GEM" -> "CurvatureRoute(162)-DIAGNOSTIC-ONLY"|>];
     DGREMObject[DGREMGEMObject,
       <|"RUp" -> rUp, "E" -> eGEM, "B" -> bGEM,
-        "DoNotEvolve" -> True,                       (* INV-5 machine-readable guard *)
+        "DoNotEvolve" -> True,                       (* machine-readable guard *)
         "MetricAssumptions" -> Lookup[metric, "Assumptions", True],
         "TetradAssumptions" -> Lookup[tetrad, "TetradAssumptions", True]|>,
       <|"Provenance" -> prov,
         "Frame" -> <|"TetradPair" -> "Tetrad", "ProjectionSlot" -> "Coordinate"|>,
         "Validation" -> <|"Passed" -> True, "Residuals" -> <||>,
-                          "Checks" -> {"GEM tidal diagnostic; quarantined"}|>,
+                          "Checks" -> {"GEM tidal diagnostic; not evolved"}|>,
         "CodeGenMeta" -> <|"DoNotEvolve" -> True, "Character" -> "Tidal(OneOrderHigher)"|>|>]
   ];
 
 (* ------------------------------------------------------------------ *)
-(*  Verification-gate helper (potentially expensive)                   *)
+(*  Consistency check (potentially expensive)                          *)
 (* ------------------------------------------------------------------ *)
 DGREMGeometryInvariantCheck[geom_Association, metric_Association] :=
   Module[{torsion = geom["Torsion"], curv = geom["Curvature"],
@@ -191,8 +176,12 @@ DGREMGeometryInvariantCheck[geom_Association, metric_Association] :=
                       Lookup[geom, "TetradAssumptions", True]],
           torsionRes, riemAntisymRes, allZeroQ},
     allZeroQ = Function[expr,
-      Assuming[assum, And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}])]];
-    (* GR: torsion-free \[CapitalXi]^a = 0 (O22 (52), GR uses \[CapitalXi]^a=0) *)
+      Assuming[assum,
+        (* Under unsatisfiable assumptions FullSimplify proves anything (1==0 -> True), *)
+        (* so such a case returns False.                                                *)
+        ! TrueQ[FullSimplify[1 == 0]] &&
+        (And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}]))]];
+    (* GR: torsion-free \[CapitalXi]^a = 0, Eq. (52) of [O22] *)
     torsionRes = Simplify[torsion, assum];
     (* Riemann antisymmetry in the form indices [\[Mu]\[Nu]] *)
     riemAntisymRes = Simplify[

@@ -2,32 +2,25 @@
 
 (* :Title: DGREMFields *)
 (* :Context: DGREMFields` *)
-(* :Author: DGREM Mathematica Symbolic Engine *)
 (* :Summary:
-     Phase 3 / Field-object aggregation and field algebra (arch ::5.9).  Bundles
-     the four gravitational fields into one frame-consistent object
+     Bundles the four gravitational fields into one frame-consistent object
        (E, B, D, H)^{\[Alpha]\:0302}{}_{i\:0302}     (each 4x3, tetrad spatial slot)
-     and provides the B25 field-collection algebra used by diagnostics:
-       dot     A . B = A_{\[Alpha]\:0302 j\:0302} B^{\[Alpha]\:0302 j\:0302}                (scalar; frozen ::2.9)
-       cross   (A x B)_{i\:0302} = \[Epsilon]_{i\:0302 j\:0302 k\:0302} A^{\[Alpha]\:0302 j\:0302} B_{\[Alpha]\:0302}{}^{k\:0302}   (frozen ::2.9)
+     and provides the field-collection algebra of [B25] used by diagnostics:
+       dot     A . B = A_{\[Alpha]\:0302 j\:0302} B^{\[Alpha]\:0302 j\:0302}                (scalar)
+       cross   (A x B)_{i\:0302} = \[Epsilon]_{i\:0302 j\:0302 k\:0302} A^{\[Alpha]\:0302 j\:0302} B_{\[Alpha]\:0302}{}^{k\:0302}
                and  (\[Beta] x B^{\[Alpha]\:0302})_{i\:0302} = \[Epsilon]_{i\:0302 j\:0302 k\:0302} \[Beta]^{j\:0302} B^{\[Alpha]\:0302 k\:0302}
-       invariants (research surface).
-     The COLON product is SCHEMATIC ONLY (frozen ::2.9) and is deliberately NOT
-     implemented as a standalone operator.
+       invariants.
+     The COLON product is schematic only and is not implemented as an operator.
 
-     This module owns ONLY field aggregation + field algebra.  It does NOT
-     implement Sparling forms, charge densities, currents, sources, evolution,
-     or constraints (later phases).
+     The bundle records which route supplied D,H ("DHRoute" -> "FromEB" or
+     "FromU").  E,B come from the field-strength object through the tetrad-frame
+     conversion of the constitutive module, so all four fields share the tetrad frame.
 
-     ROUTE BOOKKEEPING: the bundle records which route supplied D,H
-     ("DHRoute" -> "FromEB" or "FromU"); E,B are sourced from the field-strength
-     object through the constitutive boundary's tetrad-frame conversion, so all
-     four fields share the tetrad frame (frame-consistency requirement).
-
-   Dependencies: DGREMCore, DGREMFieldStrength, DGREMConstitutive.
-     (A Nester-Witten object may be supplied as DATA via the option "DHFrom" to
-      bundle the u-route D,H instead; its context is not imported.)
-   Phase: 3. *)
+     Dependencies: DGREMCore, DGREMFieldStrength, DGREMConstitutive.
+     (A Nester-Witten object may be supplied as data via the option "DHFrom" to
+     bundle the u-route D,H instead.)
+     [O22] = Olivares et al., Phys. Rev. D 105, 124038 (2022);
+     [B25] = Boyeneni, Wu, Most, Phys. Rev. Lett. 135, 101401 (2025). *)
 
 BeginPackage["DGREMFields`",
   {"DGREMCore`", "DGREMFieldStrength`", "DGREMConstitutive`"}];
@@ -47,10 +40,10 @@ DGREMFields::usage =
 DGREMDot::usage =
   "DGREMDot[A, B] returns the field-collection dot product A . B = A_{\[Alpha]\:0302 j\:0302} B^{\[Alpha]\:0302 j\:0302} "<>
   "(full contraction over the field label \[Alpha]\:0302 and the spatial slot j\:0302; \[Delta]-contraction in the "<>
-  "orthonormal frame) for two 4x3 field blocks, returning a scalar (frozen ::2.9).";
+  "orthonormal frame) for two 4x3 field blocks, returning a scalar.";
 
 DGREMCross::usage =
-  "DGREMCross[A, B] returns the field-collection cross product (frozen ::2.9).  For two "<>
+  "DGREMCross[A, B] returns the field-collection cross product.  For two "<>
   "4x3 blocks: (A x B)_{i\:0302} = \[Sum]_{\[Alpha]\:0302} \[Epsilon]_{i\:0302 j\:0302 k\:0302} A^{\[Alpha]\:0302 j\:0302} B^{\[Alpha]\:0302 k\:0302} (a spatial 3-vector, field "<>
   "label contracted).  For a spatial 3-vector v and a 4x3 block B: (v x B)^{\[Alpha]\:0302}{}_{i\:0302} = "<>
   "\[Epsilon]_{i\:0302 j\:0302 k\:0302} v^{j\:0302} B^{\[Alpha]\:0302 k\:0302} (a 4x3 block, field label retained), e.g. \[Beta] x B^{\[Alpha]\:0302}.";
@@ -59,7 +52,7 @@ DGREMFieldInvariants::usage =
   "DGREMFieldInvariants[fields] returns an Association of scalar field invariants built "<>
   "from the bundle via DGREMDot: \"EE\", \"BB\", \"DD\", \"HH\", \"ED\", \"BH\", \"EB\", the "<>
   "Lagrangian-like \"L\" = E.E - B.B, and the Pontryagin-like \"EB\".  Research surface "<>
-  "(observer/invariant studies); optional.";
+  "(for observer/invariant studies); optional.";
 
 DGREMFieldBundle::usage =
   "DGREMFieldBundle[fields] returns <|\"E\"->, \"B\"->, \"D\"->, \"H\"->|>, the four 4x3 blocks.";
@@ -70,11 +63,11 @@ DGREMFieldsInvariantCheck::usage =
 
 Begin["`Private`"];
 
-(* ---- field-collection dot product (frozen 2.9) -------------------- *)
+(* ---- field-collection dot product --------------------------------- *)
 (*   A . B = A_{\[Alpha]\:0302 j\:0302} B^{\[Alpha]\:0302 j\:0302} : sum over field label \[Alpha]\:0302 (1..4) and spatial j\:0302 (1..3) *)
 DGREMDot[a_?MatrixQ, b_?MatrixQ] := Sum[a[[al, j]] b[[al, j]], {al, 4}, {j, 3}];
 
-(* ---- field-collection cross product (frozen 2.9) ------------------ *)
+(* ---- field-collection cross product ------------------------------- *)
 (* (i)  both 4x3 field blocks -> spatial 3-vector, field label contracted:   *)
 (*        (A x B)_{i\:0302} = \[Sum]_{\[Alpha]\:0302} \[Epsilon]_{i\:0302 j\:0302 k\:0302} A^{\[Alpha]\:0302 j\:0302} B^{\[Alpha]\:0302 k\:0302}                      *)
 DGREMCross[a_?MatrixQ, b_?MatrixQ] /; (Dimensions[a] === {4, 3} && Dimensions[b] === {4, 3}) :=
@@ -91,7 +84,7 @@ DGREMCross[___] :=
   DGREMFailure["DGREMBadCrossArgs",
     "DGREMCross expects two 4x3 field blocks, or a length-3 vector and a 4x3 block.", <||>];
 
-(* ---- field invariants (research surface) -------------------------- *)
+(* ---- field invariants --------------------------------------------- *)
 DGREMFieldInvariants[fields_Association] :=
   Module[{e = fields["E"], b = fields["B"], d = fields["D"], h = fields["H"]},
     <|"EE" -> DGREMDot[e, e], "BB" -> DGREMDot[b, b],
@@ -115,10 +108,9 @@ DGREMFields[fieldStrength_Association, constitutive_Association, opts : OptionsP
     If[dhSource === Automatic, dhSource = constitutive];
     dBlock = dhSource["D"];
     hBlock = dhSource["H"];
-    (* Route bookkeeping (strict separation of the two D,H routes).  The         *)
-    (* constitutive object carries an explicit "Route"->"FromEB"; a Nester-Witten *)
-    (* object (frozen Phase 2) has no "Route" key, so it is identified by its     *)
-    (* Type tag and labelled "FromU".  The two routes are never silently merged.  *)
+    (* The two routes are kept apart.  The constitutive object carries an        *)
+    (* explicit "Route"->"FromEB"; a Nester-Witten object has no "Route" key, so *)
+    (* it is identified by its Type tag and labelled "FromU".                    *)
     dhRoute = Which[
        KeyExistsQ[dhSource, "Route"], dhSource["Route"],
        SymbolName[DGREMObjectType[dhSource]] === "DGREMNesterWittenObject", "FromU",
@@ -128,11 +120,8 @@ DGREMFields[fieldStrength_Association, constitutive_Association, opts : OptionsP
                Dimensions[dBlock] === {4, 3} && Dimensions[hBlock] === {4, 3});
     payload = <|"E" -> eTet, "B" -> bTet, "D" -> dBlock, "H" -> hBlock,
                 "DHRoute" -> dhRoute,
-                (* carry the domain assumptions forward so downstream verification    *)
-                (* layers (DGREMSparling / DGREMSparlingInvariantCheck) simplify under *)
-                (* the real metric/tetrad domain instead of defaulting to True (Phase-3 *)
-                (* assumption-propagation fix; restores the Phase-1 assumption-aware    *)
-                (* zero test through the field bundle).                                *)
+                (* carry the domain assumptions forward, so that later checks *)
+                (* simplify under the metric/tetrad domain                    *)
                 "MetricAssumptions" -> Lookup[fieldStrength, "MetricAssumptions", True],
                 "TetradAssumptions" -> Lookup[fieldStrength, "TetradAssumptions", True]|>;
     If[TrueQ[OptionValue["Invariants"]],

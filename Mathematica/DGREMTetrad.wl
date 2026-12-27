@@ -2,20 +2,20 @@
 
 (* :Title: DGREMTetrad *)
 (* :Context: DGREMTetrad` *)
-(* :Author: DGREM Mathematica Symbolic Engine *)
 (* :Summary:
-     Tetrad module (arch ::5.4).  Treats the tetrad
+     Tetrad module.  Treats the tetrad
        A^{\[Alpha]\:0302}{}_\[Mu]  (and its inverse A^\[Mu]{}_{\[Alpha]\:0302})
-     as a FIRST-CLASS object: the DGREM "vector potential" (frozen \[Section]5).  A metric
-     never implies a unique tetrad (INV-6): the same (metric, foliation) admits
-     many tetrad gauges, each a distinct observer/frame.  Every constructor
-     populates the mandatory tetrad metadata (ClaudeInstructions \[Section]7).
-     Conventions enforced (frozen \[Section]5):
+     as a FIRST-CLASS object: the DGREM "vector potential".  A metric never
+     implies a unique tetrad: the same (metric, foliation) admits many tetrad
+     gauges, each a distinct observer/frame.  Every constructor records the
+     tetrad metadata.
+     Conventions:
        \[Eta]_{\[Alpha]\:0302\[Beta]\:0302} A^{\[Alpha]\:0302}{}_\[Mu] A^{\[Beta]\:0302}{}_\[Nu] = g_{\[Mu]\[Nu]};   A^{\[Alpha]\:0302}{}_\[Mu] A^\[Mu]{}_{\[Beta]\:0302} = \[Delta]^{\[Alpha]\:0302}{}_{\[Beta]\:0302};
        \[Delta]_{i\:0302j\:0302} A^{i\:0302}{}_i A^{j\:0302}{}_j = \[Gamma]_{ij};   Eulerian: A^{0\:0302}{}_\[Mu] = -n_\[Mu], A^\[Mu]{}_{0\:0302} = n^\[Mu];
        \[Alpha] Det[A^{i\:0302}{}_i] = Sqrt[-g].
-   Dependencies: DGREMCore, DGREMMetric, DGREMFoliation.
-   Phase: 1 (Geometry Core). *)
+     Dependencies: DGREMCore, DGREMMetric, DGREMFoliation.
+     [O22] = Olivares et al., Phys. Rev. D 105, 124038 (2022);
+     [B25] = Boyeneni, Wu, Most, Phys. Rev. Lett. 135, 101401 (2025). *)
 
 BeginPackage["DGREMTetrad`", {"DGREMCore`", "DGREMMetric`", "DGREMFoliation`"}];
 
@@ -54,7 +54,7 @@ DGREMTetradInvariantCheck::usage =
   "DGREMTetradInvariantCheck[tetrad, metric, foliation] returns the (potentially "<>
   "expensive) tetrad identity residuals: orthonormality A^T \[Eta] A - g, inverse A.A^{-1}-\[Delta], "<>
   "spatial S^T S - \[Gamma], Eulerian-adaptation A^{0\:0302}{}_\[Mu]+n_\[Mu] and A^\[Mu]{}_{0\:0302}-n^\[Mu], and "<>
-  "the determinant identity \[Alpha] Det[A^{i\:0302}{}_i] - Sqrt[-g].  Phase-1 verification gate.";
+  "the determinant identity \[Alpha] Det[A^{i\:0302}{}_i] - Sqrt[-g].";
 
 Begin["`Private`"];
 
@@ -62,7 +62,6 @@ gsym[s_String] := Symbol["Global`" <> s];
 
 (* ================================================================== *)
 (*  Closed-form natural tetrads  A^{\[Alpha]\:0302}{}_\[Mu]  (row = \[Alpha]\:0302, col = \[Mu])           *)
-(*  Reproduced from the frozen reference (DGREM.py 'Tetrad' matrices).  *)
 (* ================================================================== *)
 
 naturalTetrad["Minkowski", "Cartesian"] := IdentityMatrix[4];
@@ -114,6 +113,139 @@ naturalTetrad["FLRW", "Cartesian"] :=
     With[{at = gsym["a"][t]},
       DiagonalMatrix[{1, at, at, at}]]];
 
+(* FLRW proper-Cartesian (PG-type) slicing.  Eulerian coframe A^{ahat}_mu:     *)
+(* alpha=1 (row 0), flat triad delta (spatial block), shift -H x^i in the time *)
+(* column (H=a'/a).                                                            *)
+naturalTetrad["FLRW", "ProperCartesian"] :=
+  With[{t = gsym["t"], x = gsym["x"], y = gsym["y"], z = gsym["z"]},
+    With[{H = D[gsym["a"][t], t]/gsym["a"][t]},
+      {{1, 0, 0, 0}, {-H x, 1, 0, 0}, {-H y, 0, 1, 0}, {-H z, 0, 0, 1}}]];
+
+
+(* ==================================================================== *)
+(*  Further natural tetrads.                                             *)
+(*  PG family rows:     {{1,0,0,0},{Sqrt[P],1,0,0},{0,0,r,0},{0,0,0,r s}} *)
+(*  EFTime family rows: alpha = 1/Sqrt[1+P]; A_1 = (P/Sqrt[1+P], Sqrt[1+P], 0, 0) *)
+(*  Doran/IngoingKerr:  closed-form Cholesky of the (r,phi)-coupled      *)
+(*  spatial block (S33 simplifies to Sqrt[R2] s resp. Sqrt[Sig] s).      *)
+(* ==================================================================== *)
+
+naturalTetrad["Schwarzschild", "PainleveGullstrand"] :=
+  With[{r = gsym["r"], th = gsym["theta"], M = gsym["M"]},
+    {{1, 0, 0, 0}, {Sqrt[2 M/r], 1, 0, 0}, {0, 0, r, 0}, {0, 0, 0, r Sin[th]}}];
+naturalTetrad["Schwarzschild", "EFTime"] :=
+  With[{r = gsym["r"], th = gsym["theta"], M = gsym["M"]},
+    With[{P = 2 M/r},
+      {{1/Sqrt[1 + P], 0, 0, 0}, {P/Sqrt[1 + P], Sqrt[1 + P], 0, 0},
+       {0, 0, r, 0}, {0, 0, 0, r Sin[th]}}]];
+naturalTetrad["ReissnerNordstrom", "PainleveGullstrand"] :=
+  With[{r = gsym["r"], th = gsym["theta"], M = gsym["M"], Q = gsym["Q"]},
+    {{1, 0, 0, 0}, {Sqrt[2 M/r - Q^2/r^2], 1, 0, 0}, {0, 0, r, 0}, {0, 0, 0, r Sin[th]}}];
+naturalTetrad["ReissnerNordstrom", "EFTime"] :=
+  With[{r = gsym["r"], th = gsym["theta"], M = gsym["M"], Q = gsym["Q"]},
+    With[{P = 2 M/r - Q^2/r^2},
+      {{1/Sqrt[1 + P], 0, 0, 0}, {P/Sqrt[1 + P], Sqrt[1 + P], 0, 0},
+       {0, 0, r, 0}, {0, 0, 0, r Sin[th]}}]];
+naturalTetrad["Kerr", "Doran"] :=
+  With[{r = gsym["r"], th = gsym["theta"], M = gsym["M"], a = gsym["a"]},
+    With[{Sig = r^2 + a^2 Cos[th]^2, R2 = r^2 + a^2, s = Sin[th]},
+      {{1, 0, 0, 0},
+       {Sqrt[2 M r/Sig], Sqrt[Sig/R2], 0, -a s^2 Sqrt[2 M r/Sig]},
+       {0, 0, Sqrt[Sig], 0},
+       {0, 0, 0, Sqrt[R2] s}}]];
+naturalTetrad["Kerr", "IngoingKerrTime"] :=
+  With[{r = gsym["r"], th = gsym["theta"], M = gsym["M"], a = gsym["a"]},
+    With[{Sig = r^2 + a^2 Cos[th]^2, s = Sin[th]},
+      With[{H = 2 M r/Sig},
+        {{1/Sqrt[1 + H], 0, 0, 0},
+         {H/Sqrt[1 + H], Sqrt[1 + H], 0, -a s^2 Sqrt[1 + H]},
+         {0, 0, Sqrt[Sig], 0},
+         {0, 0, 0, Sqrt[Sig] s}}]]];
+naturalTetrad["Kerr", "QuasiIsotropic"] :=
+  With[{rb = gsym["rb"], th = gsym["theta"], M = gsym["M"], a = gsym["a"]},
+    Module[{r, Sig, Del, At, al, bp},
+      r = rb + M + (M^2 - a^2)/(4 rb);
+      Sig = r^2 + a^2 Cos[th]^2; Del = r^2 - 2 M r + a^2;
+      At = (r^2 + a^2)^2 - a^2 Del Sin[th]^2;
+      al = Sqrt[Sig Del/At]; bp = -2 M a r/At;
+      {{al, 0, 0, 0},
+       {0, Sqrt[Sig]/rb, 0, 0},
+       {0, 0, Sqrt[Sig], 0},
+       {bp Sqrt[(At/Sig)] Sin[th], 0, 0, Sqrt[(At/Sig)] Sin[th]}}]];
+naturalTetrad["Kerr", "KerrSchildCartesian"] :=
+  With[{x = gsym["x"], y = gsym["y"], z = gsym["z"], M = gsym["M"], a = gsym["a"]},
+    Module[{R2c, r2, rv, f, lv, T},
+      R2c = x^2 + y^2 + z^2;
+      r2 = (R2c - a^2)/2 + Sqrt[(R2c - a^2)^2/4 + a^2 z^2]; rv = Sqrt[r2];
+      f = 2 M rv^3/(r2^2 + a^2 z^2);
+      lv = {(rv x + a y)/(r2 + a^2), (rv y - a x)/(r2 + a^2), z/rv};
+      T = ConstantArray[0, {4, 4}];
+      T[[1, 1]] = 1/Sqrt[1 + f];
+      Do[T[[k + 1, 1]] = (f/Sqrt[1 + f]) lv[[k]];
+         Do[T[[k + 1, i + 1]] = KroneckerDelta[k, i] + (Sqrt[1 + f] - 1) lv[[k]] lv[[i]],
+           {i, 3}], {k, 3}];
+      T]];
+naturalTetrad["Bardeen", "Spherical"] :=
+  With[{r = gsym["r"], th = gsym["theta"], M = gsym["M"], Qm = gsym["Qm"]},
+    With[{al = Sqrt[1 - 2 M r^2/(r^2 + Qm^2)^(3/2)]},
+      DiagonalMatrix[{al, 1/al, r, r Sin[th]}]]];
+naturalTetrad["Bardeen", "PainleveGullstrand"] :=
+  With[{r = gsym["r"], th = gsym["theta"], M = gsym["M"], Qm = gsym["Qm"]},
+    {{1, 0, 0, 0}, {Sqrt[2 M r^2/(r^2 + Qm^2)^(3/2)], 1, 0, 0},
+     {0, 0, r, 0}, {0, 0, 0, r Sin[th]}}];
+naturalTetrad["Bardeen", "EFTime"] :=
+  With[{r = gsym["r"], th = gsym["theta"], M = gsym["M"], Qm = gsym["Qm"]},
+    With[{P = 2 M r^2/(r^2 + Qm^2)^(3/2)},
+      {{1/Sqrt[1 + P], 0, 0, 0}, {P/Sqrt[1 + P], Sqrt[1 + P], 0, 0},
+       {0, 0, r, 0}, {0, 0, 0, r Sin[th]}}]];
+naturalTetrad["Bardeen", "Cartesian"] :=
+  With[{x = gsym["x"], y = gsym["y"], z = gsym["z"], M = gsym["M"], Qm = gsym["Qm"]},
+    Module[{r, al, B, T},
+      r = Sqrt[x^2 + y^2 + z^2];
+      al = Sqrt[1 - 2 M r^2/(r^2 + Qm^2)^(3/2)]; B = 1/al - 1;
+      T = ConstantArray[0, {4, 4}]; T[[1, 1]] = al;
+      Do[Do[T[[k + 1, i + 1]] = KroneckerDelta[k, i]
+              + B ({x, y, z}[[k]] {x, y, z}[[i]])/r^2, {i, 3}], {k, 3}];
+      T]];
+naturalTetrad["Hayward", "Spherical"] :=
+  With[{r = gsym["r"], th = gsym["theta"], M = gsym["M"], lp = gsym["l"]},
+    With[{al = Sqrt[1 - 2 M r^2/(r^3 + 2 M lp^2)]},
+      DiagonalMatrix[{al, 1/al, r, r Sin[th]}]]];
+naturalTetrad["Hayward", "PainleveGullstrand"] :=
+  With[{r = gsym["r"], th = gsym["theta"], M = gsym["M"], lp = gsym["l"]},
+    {{1, 0, 0, 0}, {Sqrt[2 M r^2/(r^3 + 2 M lp^2)], 1, 0, 0},
+     {0, 0, r, 0}, {0, 0, 0, r Sin[th]}}];
+naturalTetrad["Hayward", "EFTime"] :=
+  With[{r = gsym["r"], th = gsym["theta"], M = gsym["M"], lp = gsym["l"]},
+    With[{P = 2 M r^2/(r^3 + 2 M lp^2)},
+      {{1/Sqrt[1 + P], 0, 0, 0}, {P/Sqrt[1 + P], Sqrt[1 + P], 0, 0},
+       {0, 0, r, 0}, {0, 0, 0, r Sin[th]}}]];
+naturalTetrad["BronnikovEllis", "Spherical"] :=
+  With[{r = gsym["r"], th = gsym["theta"], b0 = gsym["b0"]},
+    DiagonalMatrix[{1, 1/Sqrt[1 - b0^2/r^2], r, r Sin[th]}]];
+naturalTetrad["BronnikovEllis", "ProperRadial"] :=
+  With[{el = gsym["ell"], th = gsym["theta"], b0 = gsym["b0"]},
+    DiagonalMatrix[{1, 1, Sqrt[el^2 + b0^2], Sqrt[el^2 + b0^2] Sin[th]}]];
+naturalTetrad["ZeroTidalSchwarzschild", "Spherical"] :=
+  With[{r = gsym["r"], th = gsym["theta"], M = gsym["M"]},
+    DiagonalMatrix[{1, 1/Sqrt[1 - 2 M/r], r, r Sin[th]}]];
+naturalTetrad["KappaLambdaWormhole", "Spherical"] :=
+  With[{r = gsym["r"], th = gsym["theta"], M = gsym["M"],
+        kap = gsym["kappa"], lam = gsym["lambda"]},
+    DiagonalMatrix[{kap + lam Sqrt[1 - 2 M/r], 1/Sqrt[1 - 2 M/r], r, r Sin[th]}]];
+naturalTetrad["MorrisThorne", "Spherical"] :=
+  With[{r = gsym["r"], th = gsym["theta"]},
+    DiagonalMatrix[{E^(gsym["Phi"][r]), 1/Sqrt[1 - gsym["b"][r]/r], r, r Sin[th]}]];
+naturalTetrad["DeSitter", "Static"] :=
+  With[{r = gsym["r"], th = gsym["theta"], L = gsym["L"]},
+    With[{al = Sqrt[1 - r^2/L^2]}, DiagonalMatrix[{al, 1/al, r, r Sin[th]}]]];
+naturalTetrad["DeSitter", "PainleveGullstrand"] :=
+  With[{r = gsym["r"], th = gsym["theta"], L = gsym["L"]},
+    {{1, 0, 0, 0}, {r/L, 1, 0, 0}, {0, 0, r, 0}, {0, 0, 0, r Sin[th]}}];
+naturalTetrad["AntiDeSitter", "Static"] :=
+  With[{r = gsym["r"], th = gsym["theta"], L = gsym["L"]},
+    With[{al = Sqrt[1 + r^2/L^2]}, DiagonalMatrix[{al, 1/al, r, r Sin[th]}]]];
+
 naturalTetrad[name_, chart_] :=
   DGREMFailure["DGREMNoNaturalTetrad",
     "No closed-form natural tetrad registered for this (metric, chart); "<>
@@ -122,15 +254,26 @@ naturalTetrad[name_, chart_] :=
 $DGREMNaturalCatalogue = {
    {"Minkowski", "Cartesian"}, {"Minkowski", "Spherical"},
    {"Schwarzschild", "Spherical"}, {"Schwarzschild", "Isotropic"},
+   {"Schwarzschild", "PainleveGullstrand"}, {"Schwarzschild", "EFTime"},
    {"ReissnerNordstrom", "Spherical"}, {"ReissnerNordstrom", "Isotropic"},
-   {"Kerr", "BoyerLindquist"}, {"FLRW", "Cartesian"}};
+   {"ReissnerNordstrom", "PainleveGullstrand"}, {"ReissnerNordstrom", "EFTime"},
+   {"Kerr", "BoyerLindquist"}, {"Kerr", "Doran"}, {"Kerr", "IngoingKerrTime"},
+   {"Kerr", "QuasiIsotropic"}, {"Kerr", "KerrSchildCartesian"},
+   {"Bardeen", "Spherical"}, {"Bardeen", "Cartesian"},
+   {"Bardeen", "PainleveGullstrand"}, {"Bardeen", "EFTime"},
+   {"Hayward", "Spherical"}, {"Hayward", "PainleveGullstrand"}, {"Hayward", "EFTime"},
+   {"BronnikovEllis", "Spherical"}, {"BronnikovEllis", "ProperRadial"},
+   {"ZeroTidalSchwarzschild", "Spherical"}, {"KappaLambdaWormhole", "Spherical"},
+   {"MorrisThorne", "Spherical"},
+   {"DeSitter", "Static"}, {"DeSitter", "PainleveGullstrand"},
+   {"AntiDeSitter", "Static"}, {"FLRW", "Cartesian"}, {"FLRW", "ProperCartesian"}};
 
 DGREMTetradList[] :=
   <|"Natural" -> $DGREMNaturalCatalogue,
     "Generic" -> {"Eulerian", "ADMAdapted", "Custom"}|>;
 
 (* ================================================================== *)
-(*  Metadata (mandatory; ClaudeInstructions \[Section]7)                       *)
+(*  Metadata                                                           *)
 (* ================================================================== *)
 
 naturalMeta[name_, chart_, sings_] :=
@@ -145,7 +288,7 @@ naturalMeta[name_, chart_, sings_] :=
        "Coordinate-singular at the listed loci; not horizon-penetrating for static charts.",
     "CoordinateCoverage" -> chart,
     "PhysicalMotivation" ->
-       "Diagonal/closed-form frame reproducing the reference DGREM fields for "<>name<>".",
+       "Diagonal/closed-form frame of the natural tetrad for "<>name<>".",
     "CoordinateSingularities" -> sings|>;
 
 genericMeta[strategy_, sings_] :=
@@ -209,9 +352,9 @@ assembleTetrad[aDown_, meta_, strategy_, metric_, foliation_] :=
     DGREMObject[DGREMTetradObject,
       Join[
         <|"ADown" -> aDown, "AUp" -> aUp, "SpatialBlock" -> spatialBlock,
-          (* operative assumptions carried on the object so the verification *)
-          (* layer is self-contained (machine-readable companion to the     *)
-          (* DomainOfValidity / Limitations prose):                         *)
+          (* assumptions carried on the object so that later checks are    *)
+          (* self-contained (machine-readable companion to the             *)
+          (* DomainOfValidity / Limitations text):                         *)
           "MetricAssumptions" -> metricAssum,
           "TetradAssumptions" -> tetradAssum|>,
         meta],
@@ -288,7 +431,7 @@ DGREMTetradMetadata[tetrad_Association] :=
                    "Limitations", "CoordinateCoverage", "PhysicalMotivation",
                    "CoordinateSingularities", "TetradAssumptions"}];
 
-(* ---- verification-gate helper (potentially expensive) ------------- *)
+(* ---- consistency check (potentially expensive) -------------------- *)
 DGREMTetradInvariantCheck[tetrad_Association, metric_Association, foliation_Association] :=
   Module[{aDown = tetrad["ADown"], aUp = tetrad["AUp"], S = tetrad["SpatialBlock"],
           eta = DGREMEta[], gD = metric["gDown"], gammaDown = foliation["GammaDown"],
@@ -308,14 +451,18 @@ DGREMTetradInvariantCheck[tetrad_Association, metric_Association, foliation_Asso
     (* Sqrt[1/(-2M+r)] Sqrt[-2M+r]-1 -> 0 for r>2M).  Structural === would    *)
     (* give a false negative on such assumption-true-only zeros.             *)
     allZeroQ = Function[expr,
-      Assuming[assum, And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}])]];
+      Assuming[assum,
+        (* Under unsatisfiable assumptions FullSimplify proves anything (1==0 -> True), *)
+        (* so such a case returns False.                                                *)
+        ! TrueQ[FullSimplify[1 == 0]] &&
+        (And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[{expr}]))]];
     <|"OrthonormalityResidual" -> orthoRes,
       "InverseResidual" -> invRes,
       "SpatialResidual" -> spatRes,
       "EulerianNormalCovariantResidual" -> euA0,
       "EulerianNormalContravariantResidual" -> euAm,
       "DeterminantResidual" -> detRes,
-      "AllZeroQ" -> allZeroQ[{orthoRes, invRes, spatRes, detRes}]|>]
+      "AllZeroOK" -> allZeroQ[{orthoRes, invRes, spatRes, detRes}]|>]
 
 End[];        (* `Private` *)
 EndPackage[]; (* DGREMTetrad` *)

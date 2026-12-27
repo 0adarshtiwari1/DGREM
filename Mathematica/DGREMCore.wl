@@ -2,22 +2,17 @@
 
 (* :Title: DGREMCore *)
 (* :Context: DGREMCore` *)
-(* :Author: DGREM Mathematica Symbolic Engine *)
 (* :Summary:
-     Foundation (leaf) module of the DGREM Mathematica Symbolic Engine.
-     Single source of truth for the sacred conventions (INV-1 .. INV-4 of
-     DGREM_Architecture.md ::5.1):
-       - the six index families (DGREM_Mathematical_Definitions_v1.0.md ::1.1),
+     Foundation module: the conventions used by every other module.
+       - the six index families,
        - the strict separation of the Levi-Civita SYMBOL (numeric +/-1,0) from
-         the volume TENSOR (sqrt(-g) * symbol)  [INV-2, frozen ::4.1],
-       - the tagged-Association object envelope and validation [INV-4, arch ::4.1],
-       - the CollectionLabel tag protecting the non-tensorial hatted field index
-         [INV-3, frozen ::8.4],
-       - a light memoization harness used by every higher module.
-   Target: Wolfram Mathematica 14.3.  Depends on Mathematica built-ins only. *)
-
-(* :Phase: 1 (Geometry Core).  This module owns NO physical DGREM quantity;
-   it owns conventions.  A convention leak here corrupts the whole framework. *)
+         the volume TENSOR (sqrt(-g) * symbol),
+       - the tagged-Association object envelope and validation,
+       - the CollectionLabel tag protecting the non-tensorial hatted field index,
+       - a light memoisation harness.
+     Target: Wolfram Mathematica 14.3.  Dependencies: Mathematica built-ins only.
+     [O22] = Olivares et al., Phys. Rev. D 105, 124038 (2022);
+     [B25] = Boyeneni, Wu, Most, Phys. Rev. Lett. 135, 101401 (2025). *)
 
 BeginPackage["DGREMCore`"];
 
@@ -30,7 +25,7 @@ DGREMCore$Version::usage =
 
 DGREMIndexSignature::usage =
   "DGREMIndexSignature[] returns an Association describing the six DGREM index "<>
-  "families (frozen spec \[Section]1.1).  DGREMIndexSignature[name] returns the "<>
+  "families.  DGREMIndexSignature[name] returns the "<>
   "record <|\"Letters\"->, \"Range\"->{lo,hi}, \"Frame\"->, \"Metric\"->|> for the "<>
   "named family (one of \"Generic\", \"GenericOrthonormal\", \"Coordinate\", "<>
   "\"CoordinateSpatial\", \"Tetrad\", \"TetradSpatial\").";
@@ -38,26 +33,26 @@ DGREMIndexSignature::usage =
 DGREMLeviCivitaSymbol::usage =
   "DGREMLeviCivitaSymbol[rank] returns the Levi-Civita SYMBOL of the given rank "<>
   "as a dense numeric array of +1/-1/0 (NOT a tensor; carries no metric weight). "<>
-  "This is \[Epsilon] in the frozen \[Epsilon]/\[CurlyEpsilon] separation (INV-2). Memoized.";
+  "This is \[Epsilon] in the \[Epsilon]/\[CurlyEpsilon] separation.  Orientation: epsilon_0123 = -1, epsilon_123 = +1.  Memoized.";
 
 DGREMVolumeTensor::usage =
   "DGREMVolumeTensor[weight, rank:4] returns the (fully lowered) volume TENSOR "<>
   "\[CurlyEpsilon] = weight * \[Epsilon] of the given rank, where weight = Sqrt[-g] for the "<>
-  "spacetime 4-form or Sqrt[\[Gamma]] for the spatial 3-form (frozen \[Section]4.1).  The "<>
+  "spacetime 4-form or Sqrt[\[Gamma]] for the spatial 3-form.  The "<>
   "weight is kept EXPLICIT so the symbol and the tensor are never silently mixed.";
 
 DGREMEta::usage =
   "DGREMEta[] returns the orthonormal-frame metric \[Eta] = DiagonalMatrix[{-1,1,1,1}] "<>
-  "used to raise/lower hatted (tetrad) spacetime indices (frozen \[Section]1.1).";
+  "used to raise/lower hatted (tetrad) spacetime indices.";
 
 DGREMKronecker::usage =
   "DGREMKronecker[n] returns the n-dimensional Kronecker delta IdentityMatrix[n]. "<>
-  "Spatial hatted indices raise/lower with DGREMKronecker[3] (frozen \[Section]1.1).";
+  "Spatial hatted indices raise/lower with DGREMKronecker[3].";
 
 DGREMRaise::usage =
   "DGREMRaise[tensor, slot, gUp] raises index 'slot' (1-based) of 'tensor' using the "<>
   "supplied UPPER metric gUp (one of g^{\[Mu]\[Nu]}, \[Eta], \[Delta], \[Gamma]^{ij}).  The metric is passed "<>
-  "explicitly to keep the coordinate/tetrad family of the slot transparent (INV-1).";
+  "explicitly to keep the coordinate/tetrad family of the slot transparent.";
 
 DGREMLower::usage =
   "DGREMLower[tensor, slot, gDown] lowers index 'slot' (1-based) of 'tensor' using "<>
@@ -73,7 +68,7 @@ DGREMContract::usage =
 DGREMObject::usage =
   "DGREMObject[type, payload] and DGREMObject[type, payload, meta] build the uniform "<>
   "tagged-Association DGREM object: the universal envelope keys \"Type\", \"Provenance\", "<>
-  "\"Frame\", \"Validation\", \"CodeGenMeta\" (arch \[Section]4.1) joined with the object-specific "<>
+  "\"Frame\", \"Validation\", \"CodeGenMeta\" joined with the object-specific "<>
   "'payload' keys.  'meta' (an Association) may supply any of the envelope values; "<>
   "missing ones default sensibly.";
 
@@ -82,7 +77,7 @@ DGREMObjectType::usage =
 
 DGREMProvenance::usage =
   "DGREMProvenance[obj] returns the \"Provenance\" sub-Association (Metric, Coordinates, "<>
-  "Tetrad, Observer) recorded on a DGREM object (INV-4).";
+  "Tetrad, Observer) recorded on a DGREM object.";
 
 DGREMValidateObject::usage =
   "DGREMValidateObject[obj] returns True if 'obj' carries the universal envelope keys, "<>
@@ -91,15 +86,15 @@ DGREMValidateObject::usage =
 
 DGREMCollectionLabel::usage =
   "DGREMCollectionLabel is the inert tag marking the NON-TENSORIAL hatted field label "<>
-  "\[Alpha]\:0302 carried by u_a, t_a, T_a, \[Rho]_a, E,B,D,H (frozen \[Section]8.4, INV-3).  The covariant "<>
-  "exterior derivative is forbidden from acting on a slot tagged this way.";
+  "\[Alpha]\:0302 carried by u_a, t_a, T_a, \[Rho]_a, E,B,D,H.  The covariant "<>
+  "exterior derivative must not act on a slot tagged this way.";
 
 DGREMCollectionLabelQ::usage =
   "DGREMCollectionLabelQ[expr] returns True if 'expr' is tagged DGREMCollectionLabel.";
 
 DGREMFailure::usage =
   "DGREMFailure[tag, message] and DGREMFailure[tag, message, data] build the uniform "<>
-  "Failure object used across the framework (arch \[Section]3 error protocol).";
+  "Failure object used across the package.";
 
 DGREMClearCache::usage =
   "DGREMClearCache[] clears the DGREMCore memoization cache.";
@@ -107,7 +102,7 @@ DGREMClearCache::usage =
 (* ------------------------------------------------------------------ *)
 Begin["`Private`"];
 
-DGREMCore$Version = "1.0.0 (Phase 1)";
+DGREMCore$Version = "1.0.0 (geometry core)";
 
 (* ---- memoization harness ------------------------------------------ *)
 $DGREMMemo = <||>;
@@ -121,7 +116,7 @@ DGREMClearCache[] := ($DGREMMemo = <||>;);
 DGREMFailure[tag_String, msg_String, data_Association : <||>] :=
   Failure[tag, <|"MessageTemplate" -> msg, "MessageParameters" -> {}, "Data" -> data|>];
 
-(* ---- index families (frozen spec 1.1) ----------------------------- *)
+(* ---- index families ------------------------------------------------ *)
 $DGREMIndexFamilies = <|
   "Generic" ->
      <|"Letters" -> "a,b,c,d,e", "Range" -> {0, 3}, "Frame" -> "Any",        "Metric" -> None|>,
@@ -142,15 +137,11 @@ DGREMIndexSignature[name_String] :=
   Lookup[$DGREMIndexFamilies, name,
     DGREMFailure["DGREMUnknownIndexFamily", "Unknown index family.", <|"Name" -> name|>]];
 
-(* ---- Levi-Civita symbol and volume tensor (INV-2) ----------------- *)
-(* ORIENTATION (Phase-4 closure): the 4D Levi-Civita SYMBOL is fixed to the      *)
-(* O22 orientation \[Epsilon]_{0123} = -1 (O22 App. A: (A18)+(A20)+(A22) with     *)
-(* \[Alpha] Sqrt[\[Gamma]] = Sqrt[-g] force [0123] = -1), NOT Mathematica's       *)
-(* default +1.  This single rank-4 knob flips \[Star]F, B=\[Star]F.n, the         *)
-(* geometric u/H, and the quarantined \[CapitalSigma]/GEM-B, so the constitutive  *)
-(* D^{0\:0302} matches the geometric D^{0\:0302} natively (closes (77)/(78)/(117c)). *)
-(* The rank-3 spatial symbol stays +1 (\[Epsilon]_{123}=+1, agreeing with O22     *)
-(* (A22)/(A24)).  RANK 4 ONLY -- do not generalise to other ranks.                *)
+(* ---- Levi-Civita symbol and volume tensor ------------------------- *)
+(* Orientation: epsilon_0123 = -1, epsilon_123 = +1.  The rank-4 symbol is  *)
+(* minus Mathematica's LeviCivitaTensor[4]; other ranks are unchanged.      *)
+(* Signs and coefficients are those that follow from this orientation; they *)
+(* are checked against the second route, through the Nester-Witten form.    *)
 DGREMLeviCivitaSymbol[4] :=
   withMemo[{"LC", 4}, -Normal[LeviCivitaTensor[4]]];
 DGREMLeviCivitaSymbol[rank_Integer?Positive] :=
@@ -187,10 +178,10 @@ DGREMContract[t1_?ArrayQ, t2_?ArrayQ, {s1_Integer, s2_Integer}] :=
 DGREMContract[tensors_List, slotPairs : {{_Integer, _Integer} ..}] :=
   TensorContract[TensorProduct @@ tensors, slotPairs];
 
-(* ---- CollectionLabel (INV-3) -------------------------------------- *)
+(* ---- CollectionLabel ----------------------------------------------- *)
 DGREMCollectionLabelQ[expr_] := MatchQ[expr, DGREMCollectionLabel[___]];
 
-(* ---- object envelope (arch 4.1) ----------------------------------- *)
+(* ---- object envelope ----------------------------------------------- *)
 $DGREMEnvelopeKeys = {"Type", "Provenance", "Frame", "Validation", "CodeGenMeta"};
 
 DGREMObject[type_, payload_Association] := DGREMObject[type, payload, <||>];
